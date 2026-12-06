@@ -1467,10 +1467,10 @@ func draw_routes() -> void:
 			benefit += "\nCó thể nhận Sinh Cơ Diệp sau trận."
 		if run.version >= Run.EARLY_GU_VERSION:
 			benefit += "\nCổ có thể chọn sau trận: " + str(Run.REWARD_NAMES[Run.ROUTE_GU_OFFERS[id]])
-		var route_benefit := text(card, benefit, Rect2(24, 164, 441, 65), 18, GREEN if not elite else GOLD)
+		var route_benefit := text(card, benefit, Rect2(24, 150, 441, 84), 18, GREEN if not elite else GOLD)
 		route_benefit.name = "route_benefit_" + str(id)
 		var choose := button(card, "Chọn tuyến tinh anh" if elite else "Đi qua khe đá",
-			Rect2(23, 231, 444, 45), choose_route.bind(id))
+			Rect2(23, 242, 444, 45), choose_route.bind(id))
 		choose.name = id
 		i += 1
 	draw_vitals(621)
@@ -1481,16 +1481,17 @@ func draw_rewards() -> void:
 	var i := 0
 	var width := (1008.0 - 15.0 * (options.size() - 1)) / options.size()
 	var title_size := 24 if options.size() > 4 else 27
+	var delta_size := 16 if options.size() > 4 else 18
 	for id in options:
 		var option: Array = options[id]
 		var preview: Dictionary = run.reward_preview(id)
 		var card := panel(menu, Rect2(96 + i * (width + 15), 316, width, 269), Color("#1a2b25"), Color("#586c54"))
 		var inner := width - 36
 		text(card, option[0], Rect2(18, 18, inner, 66), title_size, GOLD, true)
-		text(card, option[1], Rect2(18, 94, inner, 54), 17)
-		var delta := text(card, reward_delta(id, preview), Rect2(18, 160, inner, 44), 18, GREEN)
+		text(card, option[1], Rect2(18, 85, inner, 64), 17)
+		var delta := text(card, reward_delta(id, preview), Rect2(18, 162, inner, 48), delta_size, GREEN)
 		delta.name = id + "_delta"
-		var choose := button(card, "Nhận", Rect2(18, 207, inner, 44), choose_reward.bind(id))
+		var choose := button(card, "Nhận", Rect2(18, 217, inner, 44), choose_reward.bind(id))
 		choose.name = id
 		i += 1
 	draw_vitals(606)

@@ -221,6 +221,18 @@ func check_early_gu_rewards() -> void:
 			check(reloaded != null and reloaded.owned_gu.small_light == 1 and reloaded.phase == "rest",
 				"Route ingredient did not survive replay")
 
+	var elite_save := {"version": Run.EARLY_GU_VERSION, "hero": "huyen-bao", "depth": 40, "seed": 9,
+		"journal": [["moon", -1], ["moon", -1], ["elite"], ["brew"], ["brew", -1],
+			["moon", -1], ["moon", -1], ["guard", -1], ["moon", -1]]}
+	var elite: RefCounted = Run.restore(elite_save)
+	check(elite != null and elite.phase == "reward", "Could not replay the elite route with Tửu Trùng")
+	if elite != null:
+		check(not elite.reward_options().has("small_light") and elite.reward("white_boar"),
+			"The elite route must grant Bạch Thỉ and exclude Tiểu Quang")
+		var reloaded: RefCounted = Run.restore(elite.snapshot())
+		check(reloaded != null and reloaded.owned_gu.white_boar == 1 and reloaded.battle.starter_gu == "brew",
+			"Elite ingredient replay lost the early Cổ or the selected Bạch Thỉ")
+
 
 func play_early_gu_reward() -> void:
 	for pair in [[9, "brew"], [18, "stone_veil"]]:

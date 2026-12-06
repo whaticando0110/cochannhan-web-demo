@@ -450,9 +450,9 @@ func reward_options() -> Dictionary:
 		"stone": [REWARD_NAMES.stone, "Hồi tối đa %d chân nguyên." % energy],
 	}
 	if moon_bonus == 0:
-		options.refine = [REWARD_NAMES.refine, "Nguyệt Quang mạnh hơn trong lượt chơi này."]
+		options.refine = [REWARD_NAMES.refine, "Tăng sát thương Nguyệt Quang."]
 	if elite_reward:
-		options.expand = [REWARD_NAMES.expand, "Thêm 1 sức chứa. Lượng chân nguyên giữ nguyên."]
+		options.expand = [REWARD_NAMES.expand, "Tăng trần, giữ chân nguyên."]
 	if version >= 3:
 		if floor == 0:
 			var id := "jade_skin"
