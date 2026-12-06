@@ -304,10 +304,13 @@ func build_hud() -> void:
 		descriptions.append(["strike", "2   Tay không\n%d sát thương · +1 CN" % (Rules.STRIKE_DAMAGE + state.strike_bonus)])
 	if state.moon_equipped:
 		descriptions.append(["moon", "3   Nguyệt Quang\nTầm %d ô · −%d CN" % [Rules.MOON_RANGE, Rules.MOON_COST]])
-	elif state.starter_gu == "brew":
-		descriptions.append(["brew", "3   Tửu Trùng\n+%d chân nguyên" % Gu.BREW_QI])
-	elif state.starter_gu == "stone_veil":
-		descriptions.append(["stone_veil", "3   Ẩn Thạch\nBước ẩn 3 ô · −%d CN" % Gu.STONE_VEIL_COST])
+	if not state.moon_equipped or state.refined_gu.is_empty():
+		var slot := 7 if state.moon_equipped else 3
+		match state.starter_gu:
+			"brew":
+				descriptions.append(["brew", "%d   Tửu Trùng\n+%d chân nguyên" % [slot, Gu.BREW_QI]])
+			"stone_veil":
+				descriptions.append(["stone_veil", "%d   Ẩn Thạch\nBước ẩn 3 ô · −%d CN" % [slot, Gu.STONE_VEIL_COST]])
 	descriptions.append(["guard", "4   Thủ thế\nGiảm %d%% · +1 CN" % roundi(Rules.GUARD_REDUCTION * 100)])
 	if state.jade_skin:
 		descriptions.append(["jade_skin", "5   Ngọc Bì Cổ\nChặn %d · −%d CN" % [Rules.JADE_ABSORB, Rules.JADE_COST]])
@@ -478,7 +481,8 @@ func update_hud() -> void:
 	report_label.text = "\n".join(report.slice(0, 3))
 	actions.move.text = "1   Di chuyển\nTối đa %d ô" % state.movement_range()
 	if actions.has("brew"):
-		actions.brew.text = "3   Tửu Trùng\n+%d CN · còn %d" % [Gu.BREW_QI, state.brew_left]
+		var slot := 7 if state.moon_equipped else 3
+		actions.brew.text = "%d   Tửu Trùng\n+%d CN · còn %d" % [slot, Gu.BREW_QI, state.brew_left]
 	if actions.has("white_jade"):
 		var block := state.white_jade_absorb() + (Gu.WHITE_JADE_BONUS if state.can_upgrade_ward() else 0)
 		actions.white_jade.text = "7   Bạch Ngọc\nChặn %d · −%d CN" % [block, state.white_jade_cost()]
@@ -896,15 +900,18 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			return
 		get_viewport().set_input_as_handled()
 		return
-	var third := state.starter_gu if state.starter_gu in ["brew", "stone_veil"] else "moon"
+	var third := state.starter_gu if not state.moon_equipped and state.starter_gu in ["brew", "stone_veil"] else "moon"
+	var seventh := state.refined_gu
+	if seventh.is_empty() and state.moon_equipped and state.starter_gu in ["brew", "stone_veil"]:
+		seventh = state.starter_gu
 	if state.tactic == "kennel":
 		third = "bind_hound"
 	var key_actions := {KEY_1: "move", KEY_2: "strike", KEY_3: third,
 		KEY_4: "guard", KEY_5: "jade_skin", KEY_6: "vital_leaf"}
 	if key_actions.has(event.keycode):
 		choose(key_actions[event.keycode])
-	elif event.keycode == KEY_7 and not state.refined_gu.is_empty():
-		choose(state.refined_gu)
+	elif event.keycode == KEY_7 and actions.has(seventh):
+		choose(seventh)
 	elif event.keycode == KEY_8 and (state.moon_link_equipped or state.white_light_equipped):
 		choose("white_light" if state.white_light_equipped else "moon_link")
 	elif event.keycode == KEY_R and run == null:

@@ -264,6 +264,8 @@ func show_result() -> void:
 		"reward":
 			title = "Chọn chiến lợi phẩm"
 			description = "Đã hạ %s. Chọn một món trước khi tới %s." % [floor.enemy, run.stage_at(run.floor + 1).name]
+			if run.version >= Run.EARLY_GU_VERSION:
+				description += " Cổ thưởng tùy mã lượt và lối đi."
 		"rest":
 			title = "Dừng chân trước cửa hang"
 			description = "Còn một khoảng yên tĩnh trước khi vào hang. Chọn một việc để chuẩn bị."
@@ -1463,7 +1465,10 @@ func draw_routes() -> void:
 			benefit += "\nCó món tăng sức chứa chân nguyên."
 		elif run.version >= 3:
 			benefit += "\nCó thể nhận Sinh Cơ Diệp sau trận."
-		text(card, benefit, Rect2(24, 164, 441, 57), 18, GREEN if not elite else GOLD)
+		if run.version >= Run.EARLY_GU_VERSION:
+			benefit += "\nCổ có thể chọn sau trận: " + str(Run.REWARD_NAMES[Run.ROUTE_GU_OFFERS[id]])
+		var route_benefit := text(card, benefit, Rect2(24, 164, 441, 65), 18, GREEN if not elite else GOLD)
+		route_benefit.name = "route_benefit_" + str(id)
 		var choose := button(card, "Chọn tuyến tinh anh" if elite else "Đi qua khe đá",
 			Rect2(23, 231, 444, 45), choose_route.bind(id))
 		choose.name = id
@@ -1475,12 +1480,13 @@ func draw_rewards() -> void:
 	var options: Dictionary = run.reward_options()
 	var i := 0
 	var width := (1008.0 - 15.0 * (options.size() - 1)) / options.size()
+	var title_size := 24 if options.size() > 4 else 27
 	for id in options:
 		var option: Array = options[id]
 		var preview: Dictionary = run.reward_preview(id)
 		var card := panel(menu, Rect2(96 + i * (width + 15), 316, width, 269), Color("#1a2b25"), Color("#586c54"))
 		var inner := width - 36
-		text(card, option[0], Rect2(18, 18, inner, 66), 27, GOLD, true)
+		text(card, option[0], Rect2(18, 18, inner, 66), title_size, GOLD, true)
 		text(card, option[1], Rect2(18, 94, inner, 54), 17)
 		var delta := text(card, reward_delta(id, preview), Rect2(18, 160, inner, 44), 18, GREEN)
 		delta.name = id + "_delta"
@@ -1501,7 +1507,13 @@ func reward_delta(id: String, preview: Dictionary) -> String:
 		"expand":
 			return "Sức chứa %d → %d" % [run.battle.max_qi, preview.max_qi]
 		"jade_skin":
-			return "Mở lệnh Ngọc Bì cho lượt chơi"
+			return "Mở lệnh Ngọc Bì ở phím 5"
+		"brew":
+			return "+%d CN · %d lần/trận · phím 7" % [Gu.BREW_QI, Gu.BREW_CHARGES]
+		"stone_veil":
+			return "Lần đi kế tiếp: 3 ô · phím 7"
+		"small_light", "white_boar":
+			return "Sổ Cổ %d → %d" % [run.owned_gu.get(id, 0), run.owned_gu.get(id, 0) + 1]
 		"vital_leaf":
 			return "Số lá %d → %d" % [run.battle.leaves, preview.leaves]
 	return ""

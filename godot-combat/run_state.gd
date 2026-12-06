@@ -7,7 +7,8 @@ const Goods = preload("res://waypoint_goods.gd")
 const Pack = preload("res://kennel_pack.gd")
 const TinRefinement = preload("res://tin_refinement.gd")
 const BaoTrial = preload("res://bao_trial.gd")
-const CURRENT_VERSION := 29
+const CURRENT_VERSION := 30
+const EARLY_GU_VERSION := 30
 const KENNEL_EIGHT_VERSION := 29
 const KENNEL_SEVEN_VERSION := 28
 const KENNEL_SIX_VERSION := 27
@@ -187,6 +188,23 @@ const REWARD_NAMES := {
 	"expand": "Mở rộng Nguyên Hải",
 	"jade_skin": "Ngọc Bì Cổ",
 	"vital_leaf": "Sinh Cơ Diệp",
+	"brew": "Tửu Trùng",
+	"stone_veil": "Ẩn Thạch Cổ",
+	"small_light": "Tiểu Quang Cổ",
+	"white_boar": "Bạch Thỉ Cổ",
+}
+const EARLY_GU_OFFERS := {
+	"jade_skin": "Chặn đòn bằng lớp ngọc.",
+	"brew": "Hồi chân nguyên trong trận.",
+	"stone_veil": "Chuẩn bị bước đi xa.",
+}
+const ROUTE_GU_OFFERS := {
+	"ravine": "small_light",
+	"elite": "white_boar",
+}
+const ROUTE_GU_DETAILS := {
+	"small_light": "Dành để hợp luyện Nguyệt Mang.",
+	"white_boar": "Dành để hợp luyện Bạch Ngọc.",
 }
 const REST_OPTIONS := {"rest_hp": "Băng bó", "rest_qi": "Tĩnh tọa", "rest_skip": "Đi tiếp"}
 const NORMAL_HEAL := 18
@@ -437,9 +455,17 @@ func reward_options() -> Dictionary:
 		options.expand = [REWARD_NAMES.expand, "Thêm 1 sức chứa. Lượng chân nguyên giữ nguyên."]
 	if version >= 3:
 		if floor == 0:
-			options.jade_skin = [REWARD_NAMES.jade_skin, "Học tạo lớp ngọc chặn một đòn."]
+			var id := "jade_skin"
+			if version >= EARLY_GU_VERSION:
+				var pool := EARLY_GU_OFFERS.keys()
+				# Use a different digit of the seed than either of the first two arena layouts.
+				id = pool[floori(seed / 9.0) % pool.size()]
+			options[id] = [REWARD_NAMES[id], EARLY_GU_OFFERS[id]]
 		elif route == "ravine":
 			options.vital_leaf = [REWARD_NAMES.vital_leaf, "Mang một lá trị thương vào hang."]
+	if version >= EARLY_GU_VERSION and floor == 1 and ROUTE_GU_OFFERS.has(route):
+		var id: String = ROUTE_GU_OFFERS[route]
+		options[id] = [REWARD_NAMES[id], ROUTE_GU_DETAILS[id]]
 	return options
 
 
@@ -447,7 +473,7 @@ func reward_preview(id: String) -> Dictionary:
 	if not reward_options().has(id):
 		return {}
 	var outcome := {"hp": battle.hp, "qi": battle.qi, "max_qi": battle.max_qi, "moon_bonus": moon_bonus,
-		"jade_skin": battle.jade_skin, "leaves": battle.leaves}
+		"jade_skin": battle.jade_skin, "leaves": battle.leaves, "starter_gu": battle.starter_gu}
 	var elite_reward := floor == 1 and route == "elite"
 	match id:
 		"medicine":
@@ -465,6 +491,8 @@ func reward_preview(id: String) -> Dictionary:
 			outcome.max_qi += 1
 		"jade_skin":
 			outcome.jade_skin = true
+		"brew", "stone_veil":
+			outcome.starter_gu = id
 		"vital_leaf":
 			outcome.leaves += 1
 	return outcome
@@ -475,7 +503,7 @@ func reward(id: String) -> bool:
 	if outcome.is_empty():
 		return false
 	moon_bonus = outcome.moon_bonus
-	if id == "jade_skin":
+	if EARLY_GU_OFFERS.has(id) or ROUTE_GU_DETAILS.has(id):
 		change_owned_gu(id, 1, "Thưởng · " + str(current_stage().name))
 	floor += 1
 	phase = "rest" if floor == 2 and version >= 3 else "battle"
@@ -512,7 +540,8 @@ func begin_chapter() -> bool:
 	if not can_begin_chapter():
 		return false
 	if version == 3:
-		version = CURRENT_VERSION
+		# Old journals must continue to replay their original Thanh Mao rewards.
+		version = KENNEL_EIGHT_VERSION
 	phase = "refinement"
 	journal.append(["chapter_two"])
 	return true

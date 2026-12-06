@@ -175,6 +175,82 @@ func check_third_save() -> void:
 	check(not fresh.battle.jade_skin and fresh.battle.leaves == 0, "A new run inherited Gu")
 
 
+func check_early_gu_rewards() -> void:
+	var early_moons := [["moon", -1], ["moon", -1], ["ravine"]]
+	for pair in [[0, "jade_skin"], [9, "brew"], [18, "stone_veil"]]:
+		var saved := {"version": Run.EARLY_GU_VERSION, "hero": "huyen-bao", "depth": 40,
+			"seed": pair[0], "journal": early_moons.duplicate(true)}
+		var selected: String = pair[1]
+		var run: RefCounted = Run.restore(saved)
+		check(run != null, "Could not load early Gu reward")
+		if run == null:
+			continue
+		var offered: Array = run.reward_options().keys().filter(func(id): return Run.EARLY_GU_OFFERS.has(id))
+		check(offered == [selected], "Early Gu did not match its seed")
+		check(run.reward_preview(selected).size() > 0 and run.owned_gu.get(selected, 0) == 0,
+			"Preview changed the Gu inventory")
+		check(run.reward(selected) and not run.reward(selected) and run.owned_gu.get(selected, 0) == 1,
+			"Early Gu must be acquired exactly once")
+		var reloaded: RefCounted = Run.restore(run.snapshot())
+		check(reloaded != null and reloaded.battle.moon_equipped and reloaded.owned_gu.get(selected, 0) == 1
+			and reloaded.battle.starter_gu == ("moon" if selected == "jade_skin" else selected),
+			"Journal did not preserve the acquired Gu or Nguyệt Quang")
+		check(not run.perform(selected).has("error"), "Awarded Gu is missing its battle action")
+		var replay: RefCounted = Run.restore(run.snapshot())
+		check(replay != null and replay.battle.qi == run.battle.qi and replay.battle.turn == run.battle.turn,
+			"Reload did not replay the early Gu action")
+
+	var legacy := {"version": 29, "hero": "huyen-bao", "depth": 40, "seed": 9, "journal": early_moons.duplicate(true)}
+	var old_run: RefCounted = Run.restore(legacy)
+	check(old_run != null and old_run.reward_options().has("jade_skin") and not old_run.reward_options().has("brew"),
+		"An existing v29 journal must retain its original Gu reward")
+	for version_number in [29, Run.EARLY_GU_VERSION]:
+		var fork := {"version": version_number, "hero": "huyen-bao", "depth": 12, "seed": 0,
+			"journal": [["moon", -1], ["moon", -1], ["ravine"], ["refine"], ["move", 19], ["move", 28],
+				["strike", -1], ["strike", -1], ["moon", -1]]}
+		var run: RefCounted = Run.restore(fork)
+		check(run != null and run.phase == "reward", "Could not replay the Khe đá reward checkpoint")
+		if run == null:
+			continue
+		check(run.reward_options().has("small_light") == (version_number == Run.EARLY_GU_VERSION),
+			"Tiểu Quang reward must be restricted to the new rules")
+		if version_number == Run.EARLY_GU_VERSION:
+			check(not run.reward_options().has("white_boar") and run.reward("small_light"),
+				"The Khe đá reward must grant Tiểu Quang and exclude Bạch Thỉ")
+			var reloaded: RefCounted = Run.restore(run.snapshot())
+			check(reloaded != null and reloaded.owned_gu.small_light == 1 and reloaded.phase == "rest",
+				"Route ingredient did not survive replay")
+
+
+func play_early_gu_reward() -> void:
+	for pair in [[9, "brew"], [18, "stone_veil"]]:
+		var saved := {"version": Run.EARLY_GU_VERSION, "hero": "huyen-bao", "depth": 40,
+			"seed": pair[0], "journal": [["moon", -1], ["moon", -1]]}
+		var selected: String = pair[1]
+		flow.run = Run.restore(saved)
+		check(flow.run != null and flow.run.phase == "route", "Early Gu selection checkpoint failed")
+		if flow.run == null:
+			return
+		flow.show_run()
+		for route_id: String in Run.ROUTE_GU_OFFERS:
+			var benefit := flow.find_child("route_benefit_" + route_id, true, false) as Label
+			var gu_name: String = Run.REWARD_NAMES[Run.ROUTE_GU_OFFERS[route_id]]
+			check(benefit != null and benefit.text.contains(gu_name), "Route does not preview its Gu reward")
+		await click_button("elite")
+		await capture("godot-v30-thuong-%s.png" % selected)
+		await click_button(selected)
+		check(flow.current.actions.has("moon") and flow.current.actions.has(selected),
+			"The regular combat HUD must show both Cổ")
+		if not flow.current.actions.has(selected):
+			continue
+		check(flow.current.actions[selected].text.begins_with("7"), "The new Cổ must advertise key 7")
+		await shoot(KEY_7)
+		check(flow.run.journal.back() == [selected, -1], "Key 7 did not activate the selected Cổ")
+		await launch()
+		check(flow.run.battle.starter_gu == selected and flow.current.actions.has("moon"),
+			"Reopening the run did not restore both combat actions")
+
+
 func check_rank_two_gu() -> void:
 	var lunar := Rules.new({"refined_gu": "moon_edge", "wolf_hp": 110, "qi": 7, "max_qi": 7})
 	var sneak := Rules.new({"refined_gu": "moon_edge", "moon_equipped": false, "jade_skin": true, "qi": 3})
@@ -213,7 +289,7 @@ func check_rank_two_gu() -> void:
 func play_rank_two() -> void:
 	check(flow.run.version == 3 and flow.run.can_begin_chapter(), "v3 victory did not expose rank two")
 	await click_button("chapter_two")
-	check(flow.run.version == Run.CURRENT_VERSION and flow.run.phase == "refinement", "Opening the workshop did not upgrade/save the run")
+	check(flow.run.version == Run.KENNEL_EIGHT_VERSION and flow.run.phase == "refinement", "Opening the workshop did not preserve the legacy reward rules")
 	await launch()
 	check(flow.run.phase == "refinement" and not flow.run.equip_build("wrong", "moon"), "Reload lost the workshop or accepted an unknown Gu")
 	await capture("godot-rank2-bo-co.png")
@@ -2340,6 +2416,7 @@ func exercise() -> void:
 	check_owned_art_slots()
 	check_white_light_balance()
 	check_third_save()
+	check_early_gu_rewards()
 	check_rank_two_gu()
 	check_ford_gu()
 	check_ambush_kit()
@@ -2444,7 +2521,8 @@ func exercise() -> void:
 	await play_rest_and_leaf()
 	await play_rank_two()
 	await play_elite_detour()
+	await play_early_gu_reward()
 	DirAccess.remove_absolute(path)
 	if not failed:
-		print("Godot run passed: legacy journals, Rank III boss, Tam Xoa camp, lunge replay, both hide routes, Gu ledger, owned Gu recipes, both arts, eight Khuyển Vương trials, Tín Vương duel and Bạo Vương blast trial")
+		print("Godot run passed: seeded Gu rewards, legacy journals, Rank III boss, Tam Xoa camp, lunge replay, both hide routes, Gu ledger, owned Gu recipes, both arts, eight Khuyển Vương trials, Tín Vương duel and Bạo Vương blast trial")
 	quit(1 if failed else 0)

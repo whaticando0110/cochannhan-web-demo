@@ -13,6 +13,8 @@ Chạy `npm run preview` trong repo và mở [demo local](http://127.0.0.1:4173)
 
 ## Bản Godot
 
+Nhân vật người chơi là một cổ sư riêng, có hành trình lấy cảm hứng từ các giai đoạn Phương Nguyên trải qua.
+
 Mở `godot-combat/project.godot` bằng Godot 4.7.2 Standard rồi bấm **F5**, hoặc chạy `godot --path godot-combat` từ thư mục repo. **F6** với cảnh `combat_preview.tscn` vẫn mở trận Điện Lang độc lập.
 
 Chọn Huyền bào hoặc Áo rêu, qua đoạn nước nông ở Hang Nguyệt Lan và đi theo lối giữa để mở Không Khiếu. Dải tư chất cho biết độ sâu đã đạt, còn hình tròn ở kết quả thể hiện mức Nguyên Hải. Dùng **WASD**, phím mũi tên hoặc bấm một ô để tới. Trong ba trận theo lượt, dùng **1–4**. Sau khi chọn Di chuyển, bấm ô hoặc dùng **phím mũi tên + Enter**. Hình thoi xanh đánh dấu ô có thể tới. Ô có sọc và nhãn cảnh báo nằm trong vùng đánh, kể cả khi đồng thời có hình thoi. Rê chuột hoặc dùng Tab vào lệnh để xem sát thương và chân nguyên dự kiến. Qua mỗi màn đầu chọn một chiến lợi phẩm để mang sang màn sau.
@@ -20,6 +22,8 @@ Chọn Huyền bào hoặc Áo rêu, qua đoạn nước nông ở Hang Nguyệt
 Sau trận đầu, chọn **Khe đá Hoang Nha** hoặc **Lối săn tinh anh**. Vách đá ở Khe đá chặn Nguyệt Quang. Tinh anh luân phiên vồ và lao xuyên một hàng. Mũi tên đánh dấu hàng sắp bị quét. Thắng màn hai, chọn chiến lợi phẩm rồi dừng chân để hồi sinh lực, hồi chân nguyên hoặc đi thẳng vào hang. Cuồng Điện Lang luân phiên vồ và quét hành lang, nghỉ một lượt sau đòn nặng và đổi nhịp dưới nửa sinh lực.
 
 **Ngọc Bì Cổ** là một lựa chọn thưởng sau màn đầu. Dùng phím **5** để tốn 1 chân nguyên và tạo lớp ngọc chặn tối đa 5 sát thương của đòn kế tiếp trong hai lượt. Có thể nhận **Sinh Cơ Diệp** sau trận Khe đá. Dùng phím **6** để tiêu một lá và hồi tối đa 12 sinh lực trước đòn đáp trả. Luyện Nguyệt Quang, hồi phục và Mở rộng Nguyên Hải vẫn có tác dụng như ghi trên thẻ thưởng.
+
+Từ v30, sau trận đầu người chơi chọn giữa hồi phục, nâng Nguyệt Quang hoặc nhận một Cổ theo mã lượt. **Ngọc Bì** chặn đòn ở phím **5**. **Tửu Trùng** hồi chân nguyên và **Ẩn Thạch** chuẩn bị bước xa ở phím **7** trong các trận đầu, vẫn dùng Nguyệt Quang ở phím **3**. Sau màn hai, **Khe đá Hoang Nha** có thể thưởng một **Tiểu Quang** để luyện Nguyệt Mang, còn **Lối săn tinh anh** có thể thưởng một **Bạch Thỉ** để luyện Bạch Ngọc. Chọn nguyên liệu tốn lượt nhận thưởng của màn, đổi lại nguyên liệu đi vào Sổ Cổ. Bản lưu v29 trở về trước giữ danh sách thưởng ban đầu.
 
 Sau khi hạ Cuồng Điện Lang, chọn **Sang Nhị chuyển**. Ghép một Cổ Nhất chuyển với một Cổ Nhị chuyển rồi lần lượt đi qua **Sườn đá Mù Sương**, **Bãi Đá Suối Sấm** và **Hẻm Đá Phục Kích**. Có thể đổi bộ ở điểm nghỉ. Tại Suối Sấm, nước tím báo trước đòn dẫn lôi. Tại Hẻm Đá, ô nứt màu hổ phách báo trước đá rơi. Cả hai bên cần đường bắn thoáng để phóng đòn.
 
