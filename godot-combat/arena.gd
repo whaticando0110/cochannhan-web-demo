@@ -7,6 +7,8 @@ signal exchange_cue(cue: String)
 const Rules = preload("res://battle_rules.gd")
 const Pack = preload("res://kennel_pack.gd")
 const Art = preload("res://combat_art.gd")
+const ThemeUI = preload("res://ui_theme.gd")
+
 const HERO = preload("res://assets/huyen-bao.png")
 const TRAVEL = preload("res://assets/huyen-bao-travel.png")
 const CAST = preload("res://assets/huyen-bao-combat.png")
@@ -16,14 +18,15 @@ const WOLF_KING = preload("res://assets/cuong-dien-lang-motion.png")
 const REU_TRAVEL = preload("res://assets/ao-reu-travel.png")
 const REU_CAST = preload("res://assets/ao-reu-combat.png")
 const REU_GUARD = preload("res://assets/ao-reu-guard.png")
+const ROCK = preload("res://assets/rock-ridge.png")
+
 const ORIGIN := Vector2(39, 35)
 const TILE := Vector2(91, 82)
-const ORDINARY_DOG_SPAN := 56.0
-const GREEN := Color("#a9e2bb")
+const ORDINARY_DOG_SPAN := 58.0
+const GREEN := ThemeUI.GREEN
+const CYAN := ThemeUI.CYAN
+const GOLD := ThemeUI.GOLD
 const AMBER := Color("#efae82")
-const GROUNDS := [Color("#294034"), Color("#344237"), Color("#3c4036"), Color("#384234"),
-	Color("#303e39"), Color("#403d34")]
-const KENNEL_GROUND := Color("#3d4433")
 
 var rules: Rules
 var room := 0
@@ -33,6 +36,9 @@ var wolf_point := Vector2.ZERO
 var hound_point := Vector2.ZERO
 var hound_frame := 0
 var hound_visible := false
+var ally_hound_point := Vector2.ZERO
+var ally_hound_frame := 0
+var ally_hound_visible := false
 var aim_cell := -1
 var hero_frame := 13
 var wolf_frame := 0
@@ -45,6 +51,9 @@ var projectile: AtlasTexture
 var projectile_point := Vector2.ZERO
 var projectile_angle := 0.0
 var projectile_span := 50.0
+var egg_flight := false
+var egg_burst_point := Vector2.ZERO
+var egg_burst_progress := 1.0
 var pack_pieces: Array[Dictionary] = []
 var binding_progress := -1.0
 var bound_visible := false
@@ -54,12 +63,16 @@ var shock_progress := 1.0
 var shock_cold := true
 var shock_guarded := false
 var shock_caption := ""
+var shock_slash_dir := 0
 var shock_tween: Tween
 var ward_kind := ""
 var mark_visible := false
 var brew_prepared := false
 var brew_stacks := 0
 var stone_prepared := false
+var loop_time := 0.0
+var shake_timer := 0.0
+var shake_amp := 0.0
 var effects: Array[Dictionary] = []
 var warned_row := -1
 var charge_direction := 1
@@ -85,6 +98,14 @@ func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	focus_mode = Control.FOCUS_CLICK
 	mouse_exited.connect(point_to.bind(-1))
+	set_process(true)
+
+
+func _process(delta: float) -> void:
+	loop_time += delta * 1000.0
+	if shake_timer > 0.0:
+		shake_timer = maxf(0.0, shake_timer - delta)
+	queue_redraw()
 
 
 func set_state(state: Rules) -> void:
@@ -103,6 +124,10 @@ func set_state(state: Rules) -> void:
 	if hound_visible:
 		hound_point = cell_center(rules.hound_cell)
 		hound_frame = 0
+	ally_hound_visible = rules.live_ally_hound() >= 0
+	if ally_hound_visible:
+		ally_hound_point = cell_center(rules.ally_hound_cell)
+		ally_hound_frame = 0
 	hero_art = "ready"
 	hero_frame = 13
 	if room == 2:
@@ -155,11 +180,14 @@ func clear_effects() -> void:
 	if shock_tween != null and shock_tween.is_valid():
 		shock_tween.kill()
 	shock_progress = 1.0
+	egg_flight = false
+	egg_burst_progress = 1.0
 	projectile = null
 	bolt.clear()
 	flood_active = false
 	area_active = false
 	rubble_progress = 1.0
+	shake_timer = 0.0
 	for effect in effects:
 		effect.tween.kill()
 	effects.clear()
@@ -190,128 +218,224 @@ func _gui_input(event: InputEvent) -> void:
 			accept_event()
 
 
-func paint_marker(rect: Rect2, color: Color, striped: bool, destination: bool) -> void:
-	draw_rect(rect.grow(-1), Color(color, 0.25))
-	draw_rect(rect.grow(-1), Color(color, 0.92), false, 1.5)
+func biome_palette() -> Dictionary:
+	var tactic := rules.tactic if rules != null else ""
+	if tactic in ["kennel", "kennel_boss", "nodo", "kennel_pack"]:
+		return {"base": Color("#2a3e28"), "alt": Color("#2e442c"), "accent": Color("#46693e"), "rock": Color("#b4bca8")}
+	if tactic == "bao_volcano":
+		return {"base": Color("#2c1e1d"), "alt": Color("#332321"), "accent": Color("#5c342b"), "rock": Color("#a98780")}
+	if tactic in ["ford", "marsh"]:
+		return {"base": Color("#253632"), "alt": Color("#283b36"), "accent": Color("#426158"), "rock": Color("#b3c5cd")}
+	if tactic in ["ambush", "wind_pass"]:
+		return {"base": Color("#322f28"), "alt": Color("#37342c"), "accent": Color("#5c5345"), "rock": Color("#cbbba8")}
+	if room == 2 or tactic in ["seal_altar", "pulse_boss", "tin_guardian", "thunder_boss"]:
+		return {"base": Color("#222b2b"), "alt": Color("#263030"), "accent": Color("#445753"), "rock": Color("#aebbc4")}
+	if room == 1 or tactic in ["ravine", "elite", "den", "armored_hound"]:
+		return {"base": Color("#28342d"), "alt": Color("#2c3932"), "accent": Color("#495d51"), "rock": Color("#bdc7bd")}
+	return {"base": Color("#213429"), "alt": Color("#253a2d"), "accent": Color("#3c5e47"), "rock": Color("#c8d1be")}
+
+
+func paint_marker(rect: Rect2, color: Color, striped: bool, destination: bool, badge_diamond: bool = true) -> void:
+	draw_rect(rect.grow(-2), Color(color, 0.16))
+	draw_rect(rect.grow(-2), Color(color, 0.86), false, 1.5)
 	if striped:
-		for line in range(10, int(rect.size.x + rect.size.y), 14):
+		for line in range(12, int(rect.size.x + rect.size.y), 16):
 			var start := Vector2(maxf(0, line - rect.size.y), minf(line, rect.size.y))
 			var end := Vector2(minf(line, rect.size.x), maxf(0, line - rect.size.x))
-			draw_line(rect.position + start, rect.position + end, Color(color, 0.24), 1.5, true)
-	if destination:
+			draw_line(rect.position + start, rect.position + end, Color(color, 0.22), 1.5)
+	if destination and badge_diamond:
 		var center := rect.get_center()
-		draw_colored_polygon(PackedVector2Array([center + Vector2(0, -5), center + Vector2(5, 0),
-			center + Vector2(0, 5), center + Vector2(-5, 0)]), color)
+		draw_colored_polygon(PackedVector2Array([
+			center + Vector2(0, -6), center + Vector2(6, 0),
+			center + Vector2(0, 6), center + Vector2(-6, 0)
+		]), color)
+
+
+func draw_tile_detail(cell: int, rect: Rect2, palette: Dictionary) -> void:
+	var h := (cell * 37 + 17) % 13
+	var p1 := rect.position + Vector2(float(10 + (h * 7) % 58), float(12 + (h * 11) % 48))
+	var p2 := rect.position + Vector2(float(52 - (h * 5) % 42), float(56 - (h * 9) % 40))
+	var accent: Color = palette.accent
+	var soft := Color(accent.r, accent.g, accent.b, 0.42)
+	var mid := Color(accent.r, accent.g, accent.b, 0.68)
+	if room == 2:
+		draw_rect(rect.grow(-5), Color(accent.r, accent.g, accent.b, 0.24), false, 1.0)
+	draw_rect(Rect2(p2, Vector2(6, 3)), soft)
+	if h < 5:
+		draw_rect(Rect2(p1, Vector2(3, 7)), mid)
+		draw_rect(Rect2(p1 + Vector2(4, 2), Vector2(3, 5)), mid)
+		draw_rect(Rect2(p1 + Vector2(-4, 3), Vector2(3, 4)), soft)
+	elif h < 9:
+		draw_rect(Rect2(p1, Vector2(7, 3)), mid)
+		draw_rect(Rect2(p1 + Vector2(9, 4), Vector2(4, 3)), soft)
+		draw_rect(Rect2(p2 + Vector2(8, -6), Vector2(3, 3)), mid)
+	else:
+		draw_rect(Rect2(p1, Vector2(3, 3)), soft)
+		draw_rect(Rect2(p2 + Vector2(-6, 5), Vector2(4, 4)), soft)
 
 
 func paint_tiles() -> void:
-	draw_rect(Rect2(Vector2.ZERO, size), Color("#17231f"))
+	var shake_offset := Vector2.ZERO
+	if shake_timer > 0.0:
+		shake_offset = Vector2(sin(loop_time * 0.14), cos(loop_time * 0.19)) * shake_amp * (shake_timer / 0.16)
+	draw_set_transform(shake_offset)
+
+	draw_rect(Rect2(Vector2.ZERO, size), Color("#101a17"))
 	var grid_rect := Rect2(ORIGIN, TILE * Vector2(Rules.COLUMNS, Rules.ROWS))
-	draw_rect(grid_rect.grow(1), Color("#65756b"))
-	var kennel := rules != null and rules.tactic in ["kennel", "kennel_pack"]
-	var ground: Color = KENNEL_GROUND if kennel else GROUNDS[mini(room, GROUNDS.size() - 1)]
+	draw_rect(grid_rect.grow(3), Color("#1d2b26"))
+	draw_rect(grid_rect.grow(1), Color("#587365"), false, 2.0)
+
+	var palette := biome_palette()
 	var charge_cells: Array = rules.intent.get("charge_cells", []) if rules is Pack else []
 	var hazard := hazard_style()
+
 	for cell in range(Rules.ROWS * Rules.COLUMNS):
 		var point := Rules.grid(cell)
 		var rect := Rect2(ORIGIN + Vector2(point) * TILE, TILE)
-		var fill := ground.lightened(.025) if (point.x + point.y) % 2 == 0 else ground
-		draw_rect(rect, fill)
-		draw_rect(rect, Color("#74857969"), false)
+		var even := (point.x + point.y) % 2 == 0
+		draw_rect(rect, palette.alt if even else palette.base)
+		draw_tile_detail(cell, rect, palette)
+		draw_rect(rect, Color("#6e847626"), false, 1.0)
+
 		if rules != null:
-			paint_terrain(cell, rect)
+			paint_terrain(cell, rect, palette)
+
 		var accessible := selecting and cell in available
+		var is_quick := accessible and rules != null and rules.can_quick_step(cell)
+
 		if cell in charge_cells:
-			paint_hazard(rect, Color("#efb6ff"), "LAO", 0, accessible, false)
+			paint_hazard(rect, Color("#efb6ff"), 0, accessible, false, is_quick, "bolt")
 		elif cell in threatened:
-			paint_hazard(rect, hazard[0], hazard[1], hazard[2], accessible, hazard[3])
+			paint_hazard(rect, hazard[0], hazard[1], accessible, hazard[2], is_quick, hazard[3])
 		elif accessible:
-			paint_marker(rect, GREEN, false, true)
+			paint_marker(rect, CYAN if is_quick else GREEN, false, true, true)
+			if is_quick:
+				draw_rect(rect.grow(-5), Color(CYAN.r, CYAN.g, CYAN.b, 0.35), false, 1.0)
+
 		if mouse_cell == cell:
-			draw_rect(rect.grow(-3), Color("#f4dfbc"), false, 2)
+			draw_rect(rect.grow(-3), GOLD, false, 2.0)
+
+	# Dotted path preview to hovered tile during movement selection
+	if selecting and rules != null and mouse_cell in available:
+		var preview := rules.preview_action("move", mouse_cell)
+		var path: Array = preview.get("path", [])
+		var prev_pt := hero_point
+		var path_col := CYAN if preview.get("quick_step", false) else GREEN
+		for step_cell in path:
+			var next_pt := cell_center(int(step_cell))
+			draw_dashed_line(prev_pt, next_pt, path_col, 2.5, 6.0, true)
+			prev_pt = next_pt
+
 	for index in range(Rules.COLUMNS):
-		draw_string(ThemeDB.fallback_font, Vector2(ORIGIN.x + TILE.x * index, 26), char(65 + index),
-			HORIZONTAL_ALIGNMENT_CENTER, TILE.x, 14, Color("#e0dfcf"))
+		draw_string(ThemeDB.fallback_font, Vector2(ORIGIN.x + TILE.x * index, 25), char(65 + index),
+			HORIZONTAL_ALIGNMENT_CENTER, TILE.x, 14, Color("#c8d6cd"))
 	for index in range(Rules.ROWS):
 		draw_string(ThemeDB.fallback_font, Vector2(0, ORIGIN.y + TILE.y * index + 45), str(index + 1),
-			HORIZONTAL_ALIGNMENT_CENTER, ORIGIN.x, 14, Color("#e0dfcf"))
+			HORIZONTAL_ALIGNMENT_CENTER, ORIGIN.x, 14, Color("#c8d6cd"))
 
 
-func paint_terrain(cell: int, rect: Rect2) -> void:
+func paint_terrain(cell: int, rect: Rect2, palette: Dictionary) -> void:
 	var center := rect.get_center()
 	if cell in rules.rocks:
-		draw_rect(rect.grow(-3), Color("#50565b"))
-		var block := Rect2(center - Vector2(21, 16), Vector2(42, 32))
-		draw_rect(block, Color("#787f82"))
-		draw_line(block.position, block.position + Vector2(block.size.x, 0), Color("#aab1b2"), 2)
-		if rules.uses_cover():
-			tile_caption(rect, "CHẮN", Color("#e4e9e8"))
+		draw_set_transform(center + Vector2(0, 18), 0, Vector2(1, 0.32))
+		draw_circle(Vector2.ZERO, 30.0, Color("#060c09aa"))
+		draw_set_transform(Vector2.ZERO)
+		draw_texture_rect(ROCK, Rect2(center - Vector2(36, 40), Vector2(72, 72)), false, palette.rock)
 	elif cell in rules.water:
-		draw_rect(rect.grow(-2), Color("#315769"))
+		var marsh := rules.tactic == "marsh"
+		var deep := Color("#234935") if marsh else Color("#1c4658")
+		var mid := Color("#366b47") if marsh else Color("#2a6278")
+		var foam := Color("#8bc576") if marsh else Color("#8ad3e8")
+		draw_rect(rect, deep)
+		draw_rect(rect.grow(-3), mid)
 		var mask := water_mask(Rules.grid(cell))
-		var left := -23 if (mask & 8) != 0 else -13
-		var right := 23 if (mask & 2) != 0 else 13
-		for offset in [-5, 5]:
-			draw_line(center + Vector2(left, offset), center + Vector2(right, offset), Color("#96d0df"), 2)
+		if (mask & 1) == 0:
+			draw_line(rect.position + Vector2(2, 3), rect.position + Vector2(rect.size.x - 2, 3), foam, 2.0)
+		if (mask & 4) == 0:
+			draw_line(rect.position + Vector2(2, rect.size.y - 3), rect.end - Vector2(2, 3), foam, 2.0)
+		if (mask & 8) == 0:
+			draw_line(rect.position + Vector2(3, 2), rect.position + Vector2(3, rect.size.y - 2), foam, 2.0)
+		if (mask & 2) == 0:
+			draw_line(rect.position + Vector2(rect.size.x - 3, 2), rect.end - Vector2(3, 2), foam, 2.0)
+		var drift := sin(loop_time * 0.003 + float(cell)) * 4.0
+		draw_line(center + Vector2(-16 + drift, -6), center + Vector2(4 + drift, -6), Color(foam.r, foam.g, foam.b, 0.72), 2.0)
+		draw_line(center + Vector2(-4 - drift, 8), center + Vector2(16 - drift, 8), Color(foam.r, foam.g, foam.b, 0.65), 2.0)
 	elif cell in rules.cracks:
-		draw_rect(rect.grow(-2), Color("#4e4038"))
-		draw_polyline(PackedVector2Array([center + Vector2(-18, -8), center + Vector2(-5, 2),
-			center + Vector2(4, -3), center + Vector2(18, 8)]), Color("#d2ab8a"), 2, true)
+		var volcanic := rules.tactic == "bao_volcano"
+		draw_rect(rect.grow(-3), Color("#41241c") if volcanic else Color("#3c3029"))
+		var fissure := Color("#ff7e3a") if volcanic else Color("#c99d7a")
+		draw_polyline(PackedVector2Array([
+			center + Vector2(-22, -10), center + Vector2(-6, 3),
+			center + Vector2(6, -5), center + Vector2(22, 10)
+		]), fissure, 2.5, true)
+		if volcanic:
+			draw_circle(center + Vector2(-4, 2), 4.0, Color("#ffb24c88"))
 	if rules is Pack and (rules as Pack).round_number == 3 and cell == Pack.PIT_CELL:
-		draw_rect(rect.grow(-3), Color("#292b25"))
-		draw_arc(center, 17, 0, TAU, 20, Color("#c9b18e"), 2, true)
-		tile_caption(rect, "HỐ", Color("#e0ccac"))
+		draw_rect(rect.grow(-4), Color("#1d201a"))
+		draw_arc(center, 18, 0, TAU, 20, Color("#c9b18e"), 2.0, true)
 	if cell in rules.runes:
-		var rune := PackedVector2Array([center + Vector2(0, -12), center + Vector2(12, 0),
-			center + Vector2(0, 12), center + Vector2(-12, 0), center + Vector2(0, -12)])
-		draw_colored_polygon(rune.slice(0, 4), Color("#5e4b8c"))
-		draw_polyline(rune, Color("#dfcbff"), 2, true)
+		var pulse := 0.7 + 0.3 * sin(loop_time * 0.005)
+		var rune := PackedVector2Array([
+			center + Vector2(0, -14), center + Vector2(14, 0),
+			center + Vector2(0, 14), center + Vector2(-14, 0), center + Vector2(0, -14)
+		])
+		draw_colored_polygon(rune.slice(0, 4), Color("#4f3e7c"))
+		draw_polyline(rune, Color(0.86, 0.78, 1.0, pulse), 2.0, true)
 
 
 func hazard_style() -> Array:
 	if warned_row >= 0:
-		return [AMBER, "LAO", charge_direction, false]
+		return [AMBER, charge_direction, false, "arrow"]
 	if flood_warning:
-		return [Color("#d9bdff"), "NƯỚC", 0, flood_active]
+		return [Color("#c99dff"), 0, flood_active, "bolt"]
 	if rubble_warning:
-		return [AMBER, "ĐÁ RƠI", 0, rubble_progress >= .65 and rubble_progress < 1.0]
+		return [Color("#ff9d5c"), 0, rubble_progress >= .65 and rubble_progress < 1.0, "rock"]
 	if thunder_warning or bolt_warning:
-		return [Color("#c1d4ff"), "SÉT", 0, area_active]
+		return [Color("#b2ccff"), 0, area_active, "bolt"]
 	if poison_warning:
-		return [Color("#edf692"), "ĐỘC", 0, area_active]
+		return [Color("#d9ee7e"), 0, area_active, "drop"]
 	if seal_warning:
-		return [Color("#ffc0d0"), "ẤN", 0, area_active]
+		return [Color("#ff9cb2"), 0, area_active, "ring"]
 	if pulse_warning:
-		return [Color("#ffe0a0"), "SÓNG", 0, area_active]
+		return [Color("#ffd88f"), 0, area_active, "ring"]
 	if hound_warning:
-		return [AMBER, "VỒ", rules.hound_facing, false]
+		return [AMBER, rules.hound_facing, false, "arrow"]
 	if wind_direction != 0:
-		return [Color("#aee5ff"), "GIÓ", wind_direction, area_active]
-	return [AMBER, "ĐÒN", 0, false]
+		return [Color("#8ed8f8"), wind_direction, area_active, "arrow"]
+	return [Color("#f08870"), 0, false, "strike"]
 
 
-func paint_hazard(rect: Rect2, tone: Color, caption: String, direction: int, reachable: bool, active: bool) -> void:
-	paint_marker(rect, tone, true, false)
+func paint_hazard(rect: Rect2, tone: Color, direction: int, reachable: bool, active: bool, is_quick: bool, motif: String) -> void:
+	paint_marker(rect, tone, true, false, false)
 	if active:
-		draw_rect(rect.grow(-4), Color(tone, .35))
-	tile_caption(rect, caption, tone)
-	var right := rect.end.x - 12
-	var top := rect.position.y + 12
+		draw_rect(rect.grow(-4), Color(tone, 0.38))
+	var center := rect.get_center()
+	match motif:
+		"arrow":
+			if direction != 0:
+				var tip := center + Vector2(direction * 12, 0)
+				draw_polyline(PackedVector2Array([
+					tip + Vector2(-direction * 10, -7), tip, tip + Vector2(-direction * 10, 7)
+				]), tone, 2.2, true)
+		"bolt":
+			draw_polyline(PackedVector2Array([
+				rect.position + Vector2(18, 10), rect.position + Vector2(12, 20),
+				rect.position + Vector2(20, 20), rect.position + Vector2(14, 30)
+			]), tone, 2.0, true)
+		"rock":
+			var ratio := clampf(rubble_progress, 0.15, 0.9) if rubble_progress < 1.0 else 0.35
+			draw_arc(center, 16.0 * (1.0 - ratio * 0.4), 0.0, TAU, 16, Color(tone.r, tone.g, tone.b, 0.65), 1.8, true)
+		"ring":
+			draw_arc(center, 14.0, 0.0, TAU, 18, Color(tone.r, tone.g, tone.b, 0.65), 1.5, true)
+		"drop":
+			draw_circle(rect.position + Vector2(16, 16), 3.5, tone)
 	if reachable:
-		var dest := Vector2(right, top)
-		draw_colored_polygon(PackedVector2Array([dest + Vector2(0, -5), dest + Vector2(5, 0),
-			dest + Vector2(0, 5), dest + Vector2(-5, 0)]), GREEN)
-	if direction != 0:
-		var tip := rect.position + Vector2(20 + direction * 7, 15)
-		draw_polyline(PackedVector2Array([tip + Vector2(-direction * 8, -5), tip,
-			tip + Vector2(-direction * 8, 5)]), tone, 2, true)
-
-
-func tile_caption(rect: Rect2, caption: String, tone: Color) -> void:
-	var label := Rect2(rect.position + Vector2(7, rect.size.y - 16), Vector2(rect.size.x - 14, 14))
-	draw_rect(label, Color("#141d1ee8"))
-	draw_string(ThemeDB.fallback_font, label.position + Vector2(0, 11), caption,
-		HORIZONTAL_ALIGNMENT_CENTER, label.size.x, 12, tone)
+		var dest := Vector2(rect.end.x - 13, rect.position.y + 13)
+		var r_col := CYAN if is_quick else GREEN
+		draw_colored_polygon(PackedVector2Array([
+			dest + Vector2(0, -6), dest + Vector2(6, 0),
+			dest + Vector2(0, 6), dest + Vector2(-6, 0)
+		]), r_col)
 
 
 func water_mask(point: Vector2i) -> int:
@@ -336,7 +460,7 @@ func atlas_frame(texture: Texture2D, cols: int, rows: int, frame: int, center: V
 
 func actor_ring(center: Vector2, tone: Color) -> void:
 	draw_set_transform(center + Vector2(0, 19), 0, Vector2(1, .31))
-	draw_circle(Vector2.ZERO, 22.0, Color("#090f0bb8"))
+	draw_circle(Vector2.ZERO, 22.0, Color("#070d0ab8"))
 	draw_arc(Vector2.ZERO, 22.0, 0, TAU, 30, tone, 2.0, true)
 	draw_set_transform(Vector2.ZERO)
 
@@ -346,7 +470,16 @@ func draw_effect(clip: Dictionary, elapsed: float, at: Vector2, span: float, fac
 	var pivot := Vector2(-size * .5, -size * float(clip.get("pivot", .77)))
 	draw_set_transform(at, 0, Vector2(face, 1))
 	draw_texture_rect_region(clip.texture, Rect2(pivot, Vector2.ONE * size), Art.frame_region(clip, elapsed),
-		Color(1, 1, 1, .85))
+		Color(1, 1, 1, .90))
+	draw_set_transform(Vector2.ZERO)
+
+
+func draw_loop_aura(clip: Dictionary, at: Vector2, span: float, face: int, offset_y: float = 0.0) -> void:
+	var size := span * .72
+	var pivot := Vector2(-size * .5, -size * float(clip.get("pivot", .77)))
+	draw_set_transform(at + Vector2(0, offset_y), 0, Vector2(face, 1))
+	draw_texture_rect_region(clip.texture, Rect2(pivot, Vector2.ONE * size), Art.frame_region(clip, loop_time, true),
+		Color(1, 1, 1, 0.88))
 	draw_set_transform(Vector2.ZERO)
 
 
@@ -376,6 +509,8 @@ func _draw() -> void:
 	var opponent_face := 1 if hero_point.x > wolf_point.x else -1
 	var facing_point := hound_point if hound_visible and aim_cell == rules.hound_cell and not selecting else wolf_point
 	var direction := 1 if hero_point.x <= facing_point.x else -1
+	var breath := sin(loop_time * 0.004) * 1.1 if hero_art == "ready" and rules.result.is_empty() else 0.0
+
 	actor_ring(hero_point, GREEN)
 	if not rules is Pack:
 		actor_ring(wolf_point, GREEN if bound_visible else AMBER)
@@ -389,38 +524,70 @@ func _draw() -> void:
 			draw_dashed_line(hero_point, stop, Color("#c5f7ffb0"), 2.0, 7.0, true, true)
 			draw_line(stop - Vector2(7, 7), stop + Vector2(7, 7), Color("#c5f7ff"), 3, true)
 			draw_line(stop + Vector2(-7, 7), stop + Vector2(7, -7), Color("#c5f7ff"), 3, true)
+
+	# Allied Hound companion (if active)
+	if ally_hound_visible:
+		actor_ring(ally_hound_point, GOLD)
+		var ally_face := 1 if ally_hound_point.x <= wolf_point.x else -1
+		atlas_frame(WOLF, 4, 4, ally_hound_frame, ally_hound_point + Vector2(0, 9), ORDINARY_DOG_SPAN, ally_face, Color("#ead8a8"))
+		var ally_bar := Rect2(ally_hound_point + Vector2(-20, -24), Vector2(40, 4))
+		draw_rect(ally_bar, Color("#15201b"))
+		draw_rect(Rect2(ally_bar.position, Vector2(40.0 * clampf(float(rules.ally_hound_hp) / float(rules.ally_hound_max), 0.0, 1.0), 4)), GOLD)
+
+	# Hero sprite
 	var hero_tint := Color("#7f8b86") if rules.result == Rules.DEFEAT and hero_art == "ready" else Color.WHITE
 	if veiled:
 		hero_tint = Color("#b6e7e7a6")
 	var female := skin == "ao-reu"
+	var draw_hero_pt := hero_point + Vector2(0, breath)
 	if hero_art == "cast":
-		atlas_frame(REU_CAST if female else CAST, 8, 2, hero_frame, hero_point, 112, direction, hero_tint)
+		atlas_frame(REU_CAST if female else CAST, 8, 2, hero_frame, draw_hero_pt, 112, direction, hero_tint)
 	elif female and hero_art == "guard":
-		atlas_frame(REU_GUARD, 1, 1, 0, hero_point, 112, direction, hero_tint)
+		atlas_frame(REU_GUARD, 1, 1, 0, draw_hero_pt, 112, direction, hero_tint)
 	elif female or hero_art == "move":
 		atlas_frame(REU_TRAVEL if female else TRAVEL, 8, 4, hero_frame if hero_art == "move" else 0,
-			hero_point, 109, direction, hero_tint)
+			draw_hero_pt, 109, direction, hero_tint)
 	else:
-		atlas_frame(HERO, 8, 6, hero_frame, hero_point, 113, direction, hero_tint)
+		atlas_frame(HERO, 8, 6, hero_frame, draw_hero_pt, 113, direction, hero_tint)
+
+	# Restored pixel-art Gu aura loops around hero
+	if not ward_kind.is_empty() and Art.LOOPS.has(ward_kind):
+		draw_loop_aura(Art.LOOPS[ward_kind], draw_hero_pt, 112, direction)
+	if brew_stacks >= 2:
+		draw_loop_aura(Art.LOOPS.stack_two, draw_hero_pt, 112, direction)
+	elif brew_stacks == 1:
+		draw_loop_aura(Art.LOOPS.stack_one, draw_hero_pt, 112, direction)
+	elif brew_prepared:
+		draw_loop_aura(Art.LOOPS.brew, draw_hero_pt, 112, direction)
+	if veiled:
+		draw_loop_aura(Art.LOOPS.scale_veil, draw_hero_pt, 112, direction)
+	elif stone_prepared:
+		draw_loop_aura(Art.LOOPS.stone_veil, draw_hero_pt, 112, direction)
+
+	# Enemy / Rival sprite
 	var fallen := rules.wolf_hp == 0 and wolf_frame == (13 if room == 2 else 8)
 	var wolf_tint := Color("#818985") if fallen else Color.WHITE
-	if not fallen and rules.tactic == "thunder_boss":
-		wolf_tint = Color("#c9bcff") if rules.wolf_hp * 2 <= rules.wolf_max else Color("#acc9ff")
-	elif not fallen and rules.tactic == "marsh":
-		wolf_tint = Color("#bddf9b")
-	elif not fallen and rules.tactic == "wind_pass":
-		wolf_tint = Color("#bbdeff")
-	elif not fallen and rules.tactic == "seal_altar":
-		wolf_tint = Color("#bdb2dc") if rules.seal_turns == 0 else Color("#edd2b8")
-	elif not fallen and rules.tactic == "pulse_boss":
-		wolf_tint = Color("#f49c73") if rules.wolf_hp * 2 <= rules.wolf_max else Color("#ded0b1")
-	elif not fallen and rules.tactic == "armored_hound":
-		wolf_tint = Color("#8a8981")
+	if not fallen:
+		if rules.tactic == "thunder_boss":
+			wolf_tint = Color("#c9bcff") if rules.wolf_hp * 2 <= rules.wolf_max else Color("#acc9ff")
+		elif rules.tactic == "marsh":
+			wolf_tint = Color("#bddf9b")
+		elif rules.tactic == "wind_pass":
+			wolf_tint = Color("#bbdeff")
+		elif rules.tactic == "seal_altar":
+			wolf_tint = Color("#bdb2dc") if rules.seal_turns == 0 else Color("#edd2b8")
+		elif rules.tactic == "pulse_boss":
+			wolf_tint = Color("#f49c73") if rules.wolf_hp * 2 <= rules.wolf_max else Color("#ded0b1")
+		elif rules.tactic == "armored_hound":
+			wolf_tint = Color("#8a8981")
+		elif rules.tactic == "bao_volcano":
+			wolf_tint = Color("#f38e66")
+
 	if rules is Pack:
 		paint_pack()
-	elif rules.tactic == "nodo":
-		var opponent_female := skin != "ao-reu"
-		var opponent_tint := Color("#dec49b") if not fallen else Color("#818985")
+	elif rules.tactic in ["nodo", "tin_guardian"]:
+		var opponent_female := skin != "ao-reu" if rules.tactic == "nodo" else true
+		var opponent_tint := (Color("#b8d7ee") if rules.tactic == "tin_guardian" else Color("#dec49b")) if not fallen else Color("#818985")
 		var fight_clip := wolf_frame in [10, 12, 13, 14, 15]
 		if fight_clip:
 			atlas_frame(REU_CAST if opponent_female else CAST, 8, 2, 9 if wolf_frame >= 12 else 0,
@@ -433,27 +600,26 @@ func _draw() -> void:
 			var hound_face := 1 if hound_point.x < hero_point.x else -1
 			atlas_frame(WOLF, 4, 4, hound_frame, hound_point + Vector2(0, 11), 119, hound_face, Color("#cca986"))
 			if rules.hound_mark:
-				status_badges(hound_point, ["Ấn"])
+				draw_loop_aura(Art.LOOPS.moon_mark, hound_point, 90, 1, -36.0)
 	elif room == 2:
 		atlas_frame(WOLF_KING, 4, 5, wolf_frame, wolf_point + Vector2(0, 25), 193, -direction, wolf_tint)
 	else:
-		var wolf_size := 142 if rules.tactic in ["den", "marsh", "wind_pass", "armored_hound"] else 118
+		var wolf_size := 142 if rules.tactic in ["den", "marsh", "wind_pass", "armored_hound", "bao_volcano"] else 118
 		if rules.tactic == "kennel":
 			wolf_size = int(ORDINARY_DOG_SPAN)
 			wolf_tint = Color("#c6c7bc")
 		var face := rules.hound_facing if rules.tactic == "armored_hound" else -direction
 		atlas_frame(WOLF, 4, 4, wolf_frame, wolf_point + Vector2(0, 11), wolf_size, face, wolf_tint)
-	var statuses: Array[String] = []
-	if not ward_kind.is_empty():
-		statuses.append("Hộ")
-	if brew_stacks > 0 or brew_prepared:
-		statuses.append("Rượu" if brew_stacks <= 1 else "Rượu ×%d" % brew_stacks)
-	if veiled or stone_prepared:
-		statuses.append("Ẩn" if veiled else "Bước")
-	if not statuses.is_empty():
-		status_badges(hero_point, statuses)
-	if mark_visible:
-		status_badges(wolf_point, ["Ấn"])
+		if hound_visible:
+			actor_ring(hound_point, Color("#df8f64"))
+			var hound_face := 1 if hound_point.x < hero_point.x else -1
+			atlas_frame(WOLF, 4, 4, hound_frame, hound_point + Vector2(0, 11), ORDINARY_DOG_SPAN, hound_face, Color("#cca986"))
+
+	# Moon mark above targeted enemy
+	if mark_visible and rules.result != Rules.VICTORY:
+		draw_loop_aura(Art.LOOPS.moon_mark, wolf_point, 96, 1, -44.0)
+
+	# Active VFX & projectiles
 	for effect in effects:
 		draw_effect(effect.clip, effect.elapsed, effect.at, effect.span, effect.face)
 	if projectile != null:
@@ -461,6 +627,15 @@ func _draw() -> void:
 		var span := Vector2.ONE * projectile_span * .78
 		draw_texture_rect(projectile, Rect2(-span * .5, span), false)
 		draw_set_transform(Vector2.ZERO)
+	if egg_flight:
+		draw_circle(projectile_point, 9.0, Color("#a33622"))
+		draw_circle(projectile_point + Vector2(-2, -2), 4.5, Color("#ffaa5a"))
+		draw_arc(projectile_point, 11.0, 0.0, TAU, 16, Color("#ffd17e"), 1.5, true)
+	if egg_burst_progress < 1.0:
+		var a := 1.0 - egg_burst_progress
+		var rad := 16.0 + egg_burst_progress * 64.0
+		draw_circle(egg_burst_point, rad * 0.45, Color(1.0, 0.56, 0.25, a * 0.48))
+		draw_arc(egg_burst_point, rad, 0.0, TAU, 28, Color(1.0, 0.82, 0.42, a * 0.9), 3.0, true)
 	if binding_progress >= 0.0:
 		var origin := hero_point + Vector2(0, -18)
 		var goal := wolf_point + Vector2(0, 3)
@@ -471,24 +646,19 @@ func _draw() -> void:
 		draw_circle(spark, 7, Color("#74e7bc66"))
 		draw_circle(spark, 3, Color("#e0fff4"))
 	if not bolt.is_empty():
-		draw_polyline(bolt, Color("#e4f2ff"), 2.0, true)
+		draw_polyline(bolt, Color("#e4f2ff"), 2.5, true)
 	if shock_progress < 1.0:
 		var tone := Color("#f8d68c") if shock_guarded else Color("#c5f7ff") if shock_cold else Color("#ffb994")
 		var alpha := 1.0 - shock_progress
-		draw_arc(shock_point, 6 + shock_progress * 26, 0, TAU, 24, Color(tone, alpha * 0.8), 2.0, true)
+		draw_arc(shock_point, 6 + shock_progress * 28, 0, TAU, 24, Color(tone, alpha * 0.85), 2.2, true)
+		if shock_slash_dir != 0:
+			var arc_ang := 0.0 if shock_slash_dir > 0 else PI
+			draw_arc(shock_point, 26.0, arc_ang - 0.85, arc_ang + 0.85, 14, Color("#e9fff8", alpha), 3.5, true)
 		var marker := shock_caption if not shock_caption.is_empty() else ("Đỡ  −%d" % shock_damage if shock_guarded else "−%d" % shock_damage)
-		draw_string(ThemeDB.fallback_font, shock_point + Vector2(-12, -10 - 26 * shock_progress), marker,
+		draw_string(ThemeDB.fallback_font, shock_point + Vector2(-12, -10 - 28 * shock_progress), marker,
 			HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color(tone, alpha))
 
-
-func status_badges(at: Vector2, statuses: Array[String]) -> void:
-	var caption := " · ".join(statuses)
-	var font := ThemeDB.fallback_font
-	var width := font.get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x + 12
-	var top := maxf(at.y - 43, ORIGIN.y + 2)
-	var box := Rect2(Vector2(at.x - width * .5, top), Vector2(width, 17))
-	draw_rect(box, Color("#152722ed"))
-	draw_string(font, box.position + Vector2(6, 13), caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, GREEN)
+	draw_set_transform(Vector2.ZERO)
 
 
 func paint_pack() -> void:
@@ -508,20 +678,10 @@ func paint_pack() -> void:
 		draw_rect(hp_bar, Color("#16211b"))
 		hp_bar.size.x *= float(dog.hp) / float(dog.max_hp)
 		draw_rect(hp_bar, tone)
-		var marker := ("A" if id == 0 else "B") if dog.allied else str(pack.wild_label(id))
 		if id == int(pack.intent.get("howler", Pack.NO_ACTOR)):
-			marker = "HÚ"
 			draw_arc(center + Vector2(0, 8), 29, 0, TAU, 32, Color("#ffd48e"), 2, true)
 		elif id == int(pack.intent.get("charger", Pack.NO_ACTOR)):
-			marker = "LAO"
 			draw_arc(center + Vector2(0, 4), 24, 0, TAU, 32, Color("#f1baff"), 2, true)
-		elif not dog.allied and pack.turn < int(pack.dogs[id].get("wake_turn", 1)):
-			marker = "CHỜ"
-		elif pack.round_number in [5, 7] and id == pack.first_wild_id and not dog.allied:
-			marker = "ĐẦU"
-		draw_rect(Rect2(Vector2(center.x - 24, hp_y - 16), Vector2(48, 15)), Color("#141d1ee8"))
-		draw_string(ThemeDB.fallback_font, Vector2(center.x - 20, hp_y - 4), marker,
-			HORIZONTAL_ALIGNMENT_CENTER, 40, 14, tone)
 
 
 func set_hero_frame(frame: float) -> void:
@@ -534,25 +694,30 @@ func set_wolf_frame(frame: float) -> void:
 	queue_redraw()
 
 
-func impact(point: Vector2, damage: int, cold: bool, guarded: bool = false, caption: String = "") -> void:
+func impact(point: Vector2, damage: int, cold: bool, guarded: bool = false, caption: String = "", slash_dir: int = 0) -> void:
 	shock_point = point
 	shock_damage = damage
 	shock_cold = cold
 	shock_guarded = guarded
 	shock_caption = caption
+	shock_slash_dir = slash_dir
+	if damage > 0:
+		shake_timer = 0.16
+		shake_amp = 4.0 if damage >= 18 else 2.5
 	if shock_tween != null and shock_tween.is_valid():
 		shock_tween.kill()
 	shock_tween = create_tween()
 	shock_tween.tween_method(func(progress: float): shock_progress = progress; queue_redraw(), 0.0, 1.0, .38)
 
 
-func slide_hero(path: Array[int]) -> void:
+func slide_hero(path: Array[int], fast: bool = false) -> void:
 	var tween := create_tween()
 	var step_start := hero_point
+	var step_sec := 0.12 if fast else 0.15
 	for cell in path:
 		var step_end := cell_center(cell)
-		tween.tween_method(func(value: Vector2): hero_point = value; queue_redraw(), step_start, step_end, .15)
-		tween.parallel().tween_method(set_hero_frame, 0.0, 7.9, .15)
+		tween.tween_method(func(value: Vector2): hero_point = value; queue_redraw(), step_start, step_end, step_sec)
+		tween.parallel().tween_method(set_hero_frame, 0.0, 7.9, step_sec)
 		step_start = step_end
 	await tween.finished
 
@@ -560,7 +725,7 @@ func slide_hero(path: Array[int]) -> void:
 func cast(at: Vector2, refined: bool, empowered: bool) -> void:
 	hero_art = "cast"
 	var cast_pose := create_tween()
-	cast_pose.tween_method(set_hero_frame, 0.0, 4.0, .31)
+	cast_pose.tween_method(set_hero_frame, 0.0, 4.0, .28)
 	await cast_pose.finished
 	var to := at - Vector2(0, 6)
 	var launch := hero_point + Vector2(23 if to.x >= hero_point.x else -23, -8)
@@ -569,7 +734,7 @@ func cast(at: Vector2, refined: bool, empowered: bool) -> void:
 	projectile_span = (73.0 if empowered else 61.0) if refined else 50.0
 	var cell := 64 if refined else 32
 	var row := 2 if refined and empowered else 0
-	var duration := .32 if refined else .24
+	var duration := .30 if refined else .23
 	projectile.region = Rect2(0, row * cell, cell, cell)
 	projectile_angle = launch.angle_to_point(to)
 	var flight := create_tween().set_parallel()
@@ -585,19 +750,41 @@ func cast(at: Vector2, refined: bool, empowered: bool) -> void:
 	hero_frame = 13
 
 
+func cast_egg(at: Vector2) -> void:
+	hero_art = "cast"
+	var windup := create_tween()
+	windup.tween_method(set_hero_frame, 0.0, 4.0, 0.18)
+	await windup.finished
+	var launch := hero_point + Vector2(0, -14)
+	egg_flight = true
+	var arc := create_tween().set_parallel()
+	arc.tween_method(func(t: float):
+		projectile_point = launch.lerp(at, t) + Vector2(0, -sin(t * PI) * 34.0)
+		queue_redraw(), 0.0, 1.0, 0.24)
+	arc.tween_method(set_hero_frame, 4.0, 7.9, 0.24)
+	await arc.finished
+	egg_flight = false
+	egg_burst_point = at
+	egg_burst_progress = 0.0
+	var burst := create_tween()
+	burst.tween_method(func(p: float): egg_burst_progress = p; queue_redraw(), 0.0, 1.0, 0.26)
+	hero_art = "ready"
+	hero_frame = 13
+
+
 func play_binding() -> void:
 	hero_art = "cast"
 	var cast_pose := create_tween()
-	cast_pose.tween_method(set_hero_frame, 0.0, 4.0, .28)
+	cast_pose.tween_method(set_hero_frame, 0.0, 4.0, .26)
 	await cast_pose.finished
 	var travel := create_tween().set_parallel()
-	travel.tween_method(func(progress: float): binding_progress = progress; queue_redraw(), 0.0, 1.0, .26)
-	travel.tween_method(set_hero_frame, 4.0, 7.9, .26)
+	travel.tween_method(func(progress: float): binding_progress = progress; queue_redraw(), 0.0, 1.0, .24)
+	travel.tween_method(set_hero_frame, 4.0, 7.9, .24)
 	await travel.finished
 	binding_progress = -1.0
 	bound_visible = true
 	impact(wolf_point + Vector2(-29, -10), 0, true, false, "Thu phục")
-	await get_tree().create_timer(.38).timeout
+	await get_tree().create_timer(.34).timeout
 
 
 func enemy_contact(exchange: Dictionary, point: Vector2, guarding: bool, recoil: bool = false) -> void:
@@ -628,7 +815,7 @@ func enemy_contact(exchange: Dictionary, point: Vector2, guarding: bool, recoil:
 
 func storm_shot(target: Vector2, exchange: Dictionary, guarding: bool) -> void:
 	set_wolf_frame(8)
-	await get_tree().create_timer(.20).timeout
+	await get_tree().create_timer(.18).timeout
 	var origin := wolf_point + Vector2(0, -22)
 	var end := target + Vector2(0, -19)
 	var cross := (end - origin).normalized().orthogonal() * 12
@@ -637,10 +824,10 @@ func storm_shot(target: Vector2, exchange: Dictionary, guarding: bool) -> void:
 	set_wolf_frame(10)
 	enemy_contact(exchange, end, guarding, true)
 	queue_redraw()
-	await get_tree().create_timer(.16).timeout
+	await get_tree().create_timer(.15).timeout
 	bolt.clear()
 	queue_redraw()
-	await get_tree().create_timer(.14).timeout
+	await get_tree().create_timer(.12).timeout
 
 
 func play_hound_lunge(exchange: Dictionary, guarding: bool) -> void:
@@ -649,13 +836,37 @@ func play_hound_lunge(exchange: Dictionary, guarding: bool) -> void:
 	var landing := target - (target - start).normalized() * 34
 	hound_frame = 8
 	var rush := create_tween()
-	rush.tween_method(func(p: Vector2): hound_point = p; queue_redraw(), start, landing, .25)
+	rush.tween_method(func(p: Vector2): hound_point = p; queue_redraw(), start, landing, .22)
 	await rush.finished
 	hound_frame = 10
 	enemy_contact(exchange, hero_point, guarding, true)
 	var retreat := create_tween()
-	retreat.tween_method(func(p: Vector2): hound_point = p; queue_redraw(), landing, start, .20)
+	retreat.tween_method(func(p: Vector2): hound_point = p; queue_redraw(), landing, start, .18)
 	await retreat.finished
+
+
+func play_ally_events(events: Array) -> void:
+	for event: Dictionary in events:
+		if event.kind == "move":
+			var to_pt := cell_center(int(event.to))
+			var step := create_tween().set_parallel()
+			step.tween_method(func(p: Vector2): ally_hound_point = p; queue_redraw(), ally_hound_point, to_pt, 0.16)
+			step.tween_method(func(f: float): ally_hound_frame = int(f); queue_redraw(), 4.0, 7.9, 0.16)
+			await step.finished
+			ally_hound_frame = 0
+		elif event.kind == "bite":
+			var target_pt := cell_center(int(event.to))
+			var from_pt := ally_hound_point
+			var rush_pt := from_pt.lerp(target_pt, 0.45)
+			ally_hound_frame = 9
+			var rush := create_tween()
+			rush.tween_method(func(p: Vector2): ally_hound_point = p; queue_redraw(), from_pt, rush_pt, 0.11)
+			await rush.finished
+			impact(target_pt, int(event.damage), true, false, "", 1)
+			var back := create_tween()
+			back.tween_method(func(p: Vector2): ally_hound_point = p; queue_redraw(), rush_pt, from_pt, 0.12)
+			await back.finished
+			ally_hound_frame = 0
 
 
 func gu_contact(exchange: Dictionary) -> void:
@@ -782,27 +993,49 @@ func play_exchange(exchange: Dictionary) -> void:
 	var direction := 1 if hero_point.x <= aimed_at.x else -1
 	if exchange.action == "move":
 		hero_art = "move"
-		await slide_hero(exchange.hero_path)
+		var is_quick := bool(exchange.get("quick_step", false))
+		await slide_hero(exchange.hero_path, is_quick)
 		if stone_prepared and not veiled:
 			play_effect(Art.CONTACTS.step_reveal, hero_point, 112, direction)
 		stone_prepared = false
+		if is_quick:
+			hero_art = "ready"
+			set_state(rules)
+			return
 	elif exchange.action == "bind_hound":
 		await play_binding()
+	elif exchange.action == "exploding_egg":
+		await cast_egg(aimed_at)
+	elif exchange.action == "dog_control":
+		hero_art = "cast"
+		var summon_pose := create_tween()
+		summon_pose.tween_method(set_hero_frame, 0.0, 5.0, 0.20)
+		await summon_pose.finished
+		ally_hound_visible = true
+		ally_hound_point = cell_center(rules.ally_hound_cell)
+		impact(ally_hound_point, 0, true, false, "Khuyển thú")
 	elif exchange.action in ["moon", "moon_edge", "moon_link"]:
 		await cast(aimed_at, exchange.action != "moon", exchange.set_trigger or exchange.action == "moon_link")
 		mark_visible = rules.moon_mark
 	elif exchange.action == "strike":
+		hero_art = "cast"
 		var rally := hero_point
-		var forward := (aimed_at - hero_point).normalized() * 15
-		var strike := create_tween()
-		strike.tween_method(func(p: Vector2): hero_point = p; queue_redraw(), rally, rally + forward, .11)
-		strike.tween_method(func(p: Vector2): hero_point = p; queue_redraw(), rally + forward, rally, .10)
-		await strike.finished
+		var lunge_to := rally.lerp(aimed_at, 0.42)
+		var strike_in := create_tween().set_parallel()
+		strike_in.tween_method(func(p: Vector2): hero_point = p; queue_redraw(), rally, lunge_to, 0.11)
+		strike_in.tween_method(set_hero_frame, 0.0, 4.9, 0.11)
+		await strike_in.finished
+		impact(aimed_at, exchange.wolf_damage + exchange.hound_damage, true, false, "", direction)
+		await get_tree().create_timer(0.045).timeout
+		var strike_out := create_tween().set_parallel()
+		strike_out.tween_method(func(p: Vector2): hero_point = p; queue_redraw(), lunge_to, rally, 0.11)
+		strike_out.tween_method(set_hero_frame, 5.0, 7.9, 0.11)
+		await strike_out.finished
 		brew_stacks = rules.strong_strikes
 	elif guarding:
 		hero_art = "guard"
 		var brace := create_tween()
-		brace.tween_method(set_hero_frame, 6.0, 13.0, .23)
+		brace.tween_method(set_hero_frame, 6.0, 13.0, .20)
 		await brace.finished
 	elif has_cast_art:
 		await play_effect(Art.CASTS[exchange.action], hero_point, 112, direction, gu_contact.bind(exchange)).finished
@@ -815,7 +1048,8 @@ func play_exchange(exchange: Dictionary) -> void:
 			var empowered: bool = exchange.set_trigger or exchange.action == "moon_link"
 			var clip: Dictionary = Art.CONTACTS.marked_edge if empowered else Art.CONTACTS.moon_edge
 			play_effect(clip, aimed_at + Vector2(0, 12), 94 if empowered else 78, direction)
-		impact(aimed_at, exchange.wolf_damage + exchange.hound_damage, true)
+		if exchange.action != "strike":
+			impact(aimed_at, exchange.wolf_damage + exchange.hound_damage, true, false, "", direction)
 		var hit := create_tween()
 		if exchange.hound_damage > 0:
 			hit.tween_method(func(f: float): hound_frame = int(f); queue_redraw(), 12.0, 15.9, .18)
@@ -825,41 +1059,44 @@ func play_exchange(exchange: Dictionary) -> void:
 		if exchange.hound_damage > 0 and rules.live_hound() < 0:
 			hound_visible = false
 		hound_frame = 0
+	var ally_events: Array = exchange.get("ally_events", [])
+	if not ally_events.is_empty():
+		await play_ally_events(ally_events)
 	if not exchange.reaction.is_empty():
 		exchange_cue.emit("enemy")
 	if exchange.reaction == "advance":
 		var approach := create_tween().set_parallel()
-		approach.tween_method(func(p: Vector2): wolf_point = p; queue_redraw(), wolf_point, cell_center(rules.wolf), .26)
+		approach.tween_method(func(p: Vector2): wolf_point = p; queue_redraw(), wolf_point, cell_center(rules.wolf), .24)
 		var walk_start := 0.0 if room == 2 else 4.0
-		approach.tween_method(set_wolf_frame, walk_start, walk_start + 3.99, .26)
+		approach.tween_method(set_wolf_frame, walk_start, walk_start + 3.99, .24)
 		await approach.finished
 	elif exchange.enemy_intent.kind in ["thunder", "poison", "wind", "seal_burst", "core_wave"] and not exchange.reaction.is_empty():
-		await get_tree().create_timer(.18).timeout
+		await get_tree().create_timer(.16).timeout
 		area_active = true
 		queue_redraw()
 		enemy_contact(exchange, hero_point + Vector2(0, -15), guarding)
-		await get_tree().create_timer(.3).timeout
+		await get_tree().create_timer(.28).timeout
 		area_active = false
 	elif exchange.enemy_intent.kind == "flood" and not exchange.reaction.is_empty():
-		await get_tree().create_timer(.18).timeout
+		await get_tree().create_timer(.16).timeout
 		flood_active = true
 		queue_redraw()
 		enemy_contact(exchange, hero_point + Vector2(0, -15), guarding)
-		await get_tree().create_timer(.35).timeout
+		await get_tree().create_timer(.32).timeout
 		flood_active = false
 	elif exchange.enemy_intent.kind == "fall" and not exchange.reaction.is_empty():
 		var rubble := create_tween()
-		rubble.tween_method(func(p: float): rubble_progress = p; queue_redraw(), 0.0, .64, .31)
+		rubble.tween_method(func(p: float): rubble_progress = p; queue_redraw(), 0.0, .64, .28)
 		await rubble.finished
 		rubble_progress = .75
 		queue_redraw()
 		enemy_contact(exchange, hero_point + Vector2(0, -15), guarding)
-		await get_tree().create_timer(.22).timeout
+		await get_tree().create_timer(.20).timeout
 		rubble_progress = 1.0
 	elif exchange.reaction == "hound_advance":
 		var step := create_tween().set_parallel()
-		step.tween_method(func(p: Vector2): hound_point = p; queue_redraw(), hound_point, cell_center(rules.hound_cell), .23)
-		step.tween_method(func(f: float): hound_frame = int(f); queue_redraw(), 4.0, 7.9, .23)
+		step.tween_method(func(p: Vector2): hound_point = p; queue_redraw(), hound_point, cell_center(rules.hound_cell), .21)
+		step.tween_method(func(f: float): hound_frame = int(f); queue_redraw(), 4.0, 7.9, .21)
 		await step.finished
 	elif exchange.enemy_intent.kind == "nodo_hound" and not exchange.reaction.is_empty():
 		await play_hound_lunge(exchange, guarding)
@@ -884,23 +1121,23 @@ func play_exchange(exchange: Dictionary) -> void:
 			landing = Vector2(clampf(target.x, first.x, last.x), first.y)
 		var windup := create_tween().set_parallel()
 		var coil := 14.0 if room == 2 else 8.0
-		windup.tween_method(set_wolf_frame, coil, coil, .20)
+		windup.tween_method(set_wolf_frame, coil, coil, .18)
 		var windup_end := charge_start if row >= 0 else start - vector.normalized() * 10
-		windup.tween_method(func(p: Vector2): wolf_point = p; queue_redraw(), start, windup_end, .20)
+		windup.tween_method(func(p: Vector2): wolf_point = p; queue_redraw(), start, windup_end, .18)
 		await windup.finished
 		var attack := create_tween().set_parallel()
-		attack.tween_method(func(p: Vector2): wolf_point = p; queue_redraw(), wolf_point, landing, .17)
+		attack.tween_method(func(p: Vector2): wolf_point = p; queue_redraw(), wolf_point, landing, .16)
 		var strike_start := 14.0 if room == 2 else 8.0
-		attack.tween_method(set_wolf_frame, strike_start, strike_start + (1.0 if room == 2 else 2.0), .17)
+		attack.tween_method(set_wolf_frame, strike_start, strike_start + (1.0 if room == 2 else 2.0), .16)
 		await attack.finished
 		enemy_contact(exchange, hero_point + (Vector2(0, -9) if guarding else Vector2.ZERO), guarding, true)
 		var recover := create_tween()
 		if row >= 0 and not landing.is_equal_approx(charge_end):
-			recover.tween_method(func(p: Vector2): wolf_point = p; queue_redraw(), landing, charge_end, .18)
-		recover.tween_method(func(p: Vector2): wolf_point = p; queue_redraw(), charge_end if row >= 0 else landing, start, .17)
+			recover.tween_method(func(p: Vector2): wolf_point = p; queue_redraw(), landing, charge_end, .17)
+		recover.tween_method(func(p: Vector2): wolf_point = p; queue_redraw(), charge_end if row >= 0 else landing, start, .16)
 		await recover.finished
 	if guarding:
 		var lower := create_tween()
-		lower.tween_method(set_hero_frame, 14.0, 18.0, .20)
+		lower.tween_method(set_hero_frame, 14.0, 18.0, .18)
 		await lower.finished
 	set_state(rules)

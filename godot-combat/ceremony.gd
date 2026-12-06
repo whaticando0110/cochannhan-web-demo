@@ -5,6 +5,8 @@ signal back_requested
 
 const Rules = preload("res://awakening_rules.gd")
 const Aperture = preload("res://aperture.gd")
+const ThemeUI = preload("res://ui_theme.gd")
+const CAVE = preload("res://assets/cave-tiles.png")
 const FLOWERS = preload("res://assets/nguyet-lan-tiles.png")
 const HOPE_ART = preload("res://assets/hy-vong-gu.png")
 const SPRING = preload("res://assets/cave-spring.png")
@@ -12,18 +14,12 @@ const HERO = preload("res://assets/huyen-bao-travel.png")
 const REU = preload("res://assets/ao-reu-travel.png")
 const BOARD := Rect2(34, 144, 1132, 459)
 const TILE := 51.0
-const GOLD := Color("#f1d89f")
-const CYAN := Color("#91d8db")
-const PALE := Color("#d0e0d6")
-const GREEN := Color("#a9e2bb")
-const MUTE := Color("#95a89d")
-const BACKDROP := Color("#17231f")
-const ROCK_DARK := Color("#121b19")
-const PATH_BANK := Color("#23342f")
-const PATH_LANE := Color("#283f35")
-const PATH_SIDE := Color("#21342c")
-const WATER_COLOR := Color("#1e404e")
-const FORD_COLOR := Color("#365047")
+const GOLD := ThemeUI.GOLD
+const CYAN := ThemeUI.CYAN
+const PALE := ThemeUI.PALE
+const GREEN := ThemeUI.GREEN
+const MUTE := ThemeUI.MUTE
+const BACKDROP := ThemeUI.BG_DEEP
 const TEXT := [
 	"Thuở hoang sơ, bầy thú Khốn Cảnh săn đuổi Nhân Tổ khắp mọi nẻo.",
 	"Nhân Tổ đổi tuổi trẻ lấy Sức Mạnh Cổ, rồi đổi tuổi trung niên lấy Trí Tuệ Cổ.",
@@ -59,43 +55,17 @@ var result: Dictionary
 func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	state = Rules.new(fixed_limit)
-	add_text("CỔ NGUYỆT SƠN TRẠI    /    HANG NGUYỆT LAN", Rect2(34, 22, 870, 25), 16, CYAN)
-	add_text("Đại điển Khai Khiếu", Rect2(32, 51, 830, 58), 46, GOLD, true)
-	heading = add_text("0 bước  ·  Qua sông", Rect2(830, 71, 330, 34), 20, PALE)
+	ThemeUI.label(self, "CỔ NGUYỆT SƠN TRẠI    /    HANG NGUYỆT LAN", Rect2(34, 22, 870, 25), 16, CYAN)
+	ThemeUI.label(self, "Đại điển Khai Khiếu", Rect2(32, 51, 830, 58), 46, GOLD, true)
+	heading = ThemeUI.label(self, "0 bước  ·  Qua sông", Rect2(810, 71, 354, 34), 20, PALE)
 	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	var back := add_button(self, "Quay lại", Rect2(1001, 21, 165, 42))
-	back.pressed.connect(func(): back_requested.emit())
-	add_text("Tư chất", Rect2(846, 108, 108, 22), 14, MUTE).horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	add_text("NHÂN TỔ TRUYỆN", Rect2(38, 623, 270, 24), 15, GOLD)
-	story = add_text("Qua sông ngầm ở đoạn nước nông để bắt đầu nghi lễ.", Rect2(38, 650, 1126, 46), 19, PALE)
-	story.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	add_text("WASD / Phím mũi tên · Bấm một ô để tự đi", Rect2(38, 716, 1122, 27), 15, MUTE)
-
-
-func add_text(text: String, bounds: Rect2, font_size: int, tint: Color, serif: bool = false, parent: Control = null) -> Label:
-	var node := Label.new()
-	node.text = text
-	node.position = bounds.position
-	node.size = bounds.size
-	node.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	node.add_theme_color_override("font_color", tint)
-	node.add_theme_font_size_override("font_size", font_size)
-	if serif:
-		var font := SystemFont.new()
-		font.font_names = PackedStringArray(["Cambria", "Georgia"])
-		node.add_theme_font_override("font", font)
-	(self if parent == null else parent).add_child(node)
-	return node
-
-
-func add_button(parent: Control, text: String, bounds: Rect2) -> Button:
-	var node := Button.new()
-	node.text = text
-	node.position = bounds.position
-	node.size = bounds.size
-	node.add_theme_font_size_override("font_size", 19)
-	parent.add_child(node)
-	return node
+	var back := ThemeUI.styled_button(self, "Quay lại", Rect2(1001, 21, 165, 42), func(): back_requested.emit())
+	back.name = "ceremony_back"
+	ThemeUI.label(self, "Tư chất", Rect2(846, 108, 108, 22), 14, MUTE).horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	ThemeUI.styled_panel(self, Rect2(34, 614, 1132, 92), ThemeUI.PANEL_BG, ThemeUI.BORDER_JADE, 4, 1)
+	ThemeUI.label(self, "NHÂN TỔ TRUYỆN", Rect2(50, 623, 270, 24), 14, GOLD)
+	story = ThemeUI.label(self, "Qua sông ngầm ở đoạn nước nông để bắt đầu nghi lễ.", Rect2(50, 650, 1100, 48), 19, PALE)
+	ThemeUI.label(self, "WASD / Phím mũi tên · Bấm một ô để tự đi", Rect2(38, 716, 1122, 27), 15, MUTE)
 
 
 func camera() -> float:
@@ -219,47 +189,48 @@ func draw_map() -> void:
 		for x in range(first, last + 1):
 			var p := BOARD.position + Vector2(x * TILE - offset, y * TILE)
 			var rect := Rect2(p, Vector2.ONE * TILE)
-			var even := (x + y) % 2 == 0
+			var v := (x * 13 + y * 11 + x * y) % 12
 			var cell := Vector2i(x, y)
 			var kind := Rules.terrain(cell)
+			var src: Vector2
+			var tile_tint := Color("#dbe5e0")
 			match kind:
 				"bank":
-					draw_rect(rect, PATH_BANK.lightened(.025) if even else PATH_BANK)
-					draw_rect(rect, Color("#6e857a2e"), false)
+					src = Vector2(v % 3, 1)
 				"ford":
-					draw_rect(rect, FORD_COLOR.lightened(.03) if even else FORD_COLOR)
-					draw_line(p, p + Vector2(TILE, 0), Color("#88b7a4"), 2.0)
-					draw_line(p + Vector2(0, TILE), p + Vector2(TILE, TILE), Color("#88b7a4"), 2.0)
-					draw_chevron(rect.get_center(), Vector2(4, 6), Color("#a9e2bb9c"), 2.0)
+					src = Vector2(x + 2, 1)
+					tile_tint = Color("#e8f2ed")
 				"water":
-					draw_rect(rect, WATER_COLOR)
-					draw_rect(rect, Color("#49768740"), false)
-					var mid := rect.get_center()
-					for dy in [-7.0, 7.0]:
-						draw_line(mid + Vector2(-13, dy), mid + Vector2(13, dy), Color("#69aec2"), 2.0)
+					src = Vector2(3 + v % 2, 1)
+					tile_tint = Color("#d2e8f2")
 				"garden":
-					var ground := PATH_LANE if y == 4 else PATH_SIDE
-					draw_rect(rect, ground.lightened(.02) if even else ground)
-					draw_rect(rect, Color("#6e857a2b"), false)
-					if x > 6 and x < 55 and y in [2, 6] and (x * 5 + y * 3) % 4 == 0:
-						var accent := TILE * 0.62
-						tile_art(FLOWERS, Vector2((x + y) % 4, 0), 32,
-							p + Vector2((TILE - accent) * .5, TILE - accent - 3.0), accent, Color(0.74, 0.86, 0.84, 0.55))
+					src = Vector2(4 + v % 2 if y == 4 else v % 4, 2)
+					tile_tint = Color("#e3efe9") if y == 4 else Color("#bfd2ca")
 				_:
-					draw_rect(rect, ROCK_DARK)
-					if y == 1:
-						draw_line(p + Vector2(0, TILE), p + Vector2(TILE, TILE), Color("#4b635a"), 2.0)
-					elif y == 7:
-						draw_line(p, p + Vector2(TILE, 0), Color("#4b635a"), 2.0)
+					src = Vector2(v % 3, 0)
+					tile_tint = Color("#adbcb6")
+			tile_art(CAVE, src, 32, p, TILE, tile_tint)
+			if y in [1, 7]:
+				tile_art(CAVE, Vector2(3 + v % 3 if y == 1 else 6 + v % 2, 0), 32, p, TILE, Color("#c8d6d0"))
+			if kind == "ford":
+				draw_chevron(rect.get_center(), Vector2(4, 6), Color("#bdeed070"), 1.8)
+			elif kind == "water":
+				var shimmer := sin(time * 2.5 + float(x + y)) * 2.0
+				draw_line(p + Vector2(10 + shimmer, 25), p + Vector2(34 + shimmer, 25), Color("#8fd4e855"), 1.5)
+			elif kind == "garden" and x < 55 and y in [2, 3, 5, 6] and (x * 5 + y * 3) % 3 != 1:
+				var accent := TILE * 0.72
+				tile_art(FLOWERS, Vector2((x + y) % 4, 0), 32,
+					p + Vector2((TILE - accent) * 0.5, TILE - accent - 2.0), accent, Color(0.86, 0.94, 0.96, 0.82))
 			if cell in Rules.HOPE and cell not in state.gathered:
-				draw_rect(rect.grow(-4), Color("#91d8db70"), false, 1.5)
-				var hover := sin(time * 3.0 + x) * 2.0
-				var fly := rect.get_center() + Vector2(0.0, hover)
+				var pulse := 0.5 + 0.5 * sin(time * 3.4 + float(x))
+				var fly := rect.get_center() + Vector2(sin(time * 2.4 + x) * 3.0, cos(time * 3.1 + x) * 3.0)
+				draw_circle(fly, 15.0 + pulse * 3.0, Color(0.55, 0.88, 0.86, 0.08 + 0.05 * pulse))
+				draw_circle(fly, 9.0 + pulse * 1.5, Color(0.65, 0.95, 0.92, 0.16 + 0.06 * pulse))
 				tile_art(HOPE_ART, Vector2(floori(time * 8) % 4, 0), 16, fly - Vector2(13, 13), 26)
 	if last >= 55:
 		draw_texture_rect(SPRING, Rect2(BOARD.position + Vector2(55 * TILE - offset, 2 * TILE), Vector2(2, 5) * TILE), false)
 	elif not state.finished() and result_panel == null:
-		draw_chevron(Vector2(BOARD.end.x - 16.0, BOARD.position.y + 4.5 * TILE), Vector2(5, 8), Color("#a9e2bb75"), 2.0)
+		draw_chevron(Vector2(BOARD.end.x - 16.0, BOARD.position.y + 4.5 * TILE), Vector2(5, 8), Color("#a9e2bb96"), 2.0)
 	if not route.is_empty():
 		for step_index in range(route.size()):
 			var step_center := BOARD.position + (Vector2(route[step_index]) + Vector2(.5, .5)) * TILE - Vector2(offset, 0)
@@ -269,21 +240,26 @@ func draw_map() -> void:
 					step_center + Vector2(0, 5), step_center + Vector2(-5, 0),
 				]), GREEN)
 			else:
-				draw_circle(step_center, 2.5, Color("#a9e2bb66"))
+				draw_circle(step_center, 2.5, Color("#a9e2bb80"))
 	var center := BOARD.position + (world_point + Vector2(.5, .5)) * TILE - Vector2(offset, 0)
 	draw_set_transform(center + Vector2(0, 14), 0, Vector2(1, .30))
-	draw_circle(Vector2.ZERO, 16.0, Color("#090f0bb8"))
+	draw_circle(Vector2.ZERO, 16.0, Color("#06110ec8"))
 	draw_arc(Vector2.ZERO, 16.0, 0, TAU, 24, GREEN, 1.5, true)
 	draw_set_transform(center, 0, Vector2(facing, 1))
 	var anim := mini(7, floori(8.0 * (1 - remaining / duration))) if remaining > 0 else 0
-	tile_art(REU if hero_id == "ao-reu" else HERO, Vector2(anim, 0), 64, Vector2(-50, -72), 100)
+	var bob := sin(time * 3.0) * 0.8 if remaining == 0.0 else 0.0
+	tile_art(REU if hero_id == "ao-reu" else HERO, Vector2(anim, 0), 64, Vector2(-50, -72 + bob), 100)
 	draw_set_transform(Vector2.ZERO)
+	for i in range(state.gathered.size()):
+		var orbit := Vector2.from_angle(time * 2.2 + i * TAU / state.gathered.size())
+		var fly := center + Vector2(orbit.x * 30, orbit.y * 15 - 16)
+		tile_art(HOPE_ART, Vector2(floori(time * 8 + i) % 4, 0), 16, fly - Vector2(8, 8), 16, Color(1, 1, 1, 0.9))
 	if convergence > 0.0 and result_panel == null:
 		var progress := clampf(convergence / .62, 0, 1)
-		draw_arc(center - Vector2(0, 22), 14.0 + 26.0 * progress, 0, TAU, 36, Color(CYAN, 1.0 - progress * 0.35), 1.5, true)
+		draw_arc(center - Vector2(0, 22), 14.0 + 26.0 * progress, 0, TAU, 36, Color(CYAN, 1.0 - progress * 0.35), 1.8, true)
 	draw_rect(Rect2(0, BOARD.position.y, BOARD.position.x, BOARD.size.y), BACKDROP)
 	draw_rect(Rect2(BOARD.end.x, BOARD.position.y, 34, BOARD.size.y), BACKDROP)
-	draw_rect(BOARD, Color("#65756b"), false, 1)
+	draw_rect(BOARD, ThemeUI.BORDER_JADE, false, 1.5)
 
 
 func _draw() -> void:
@@ -296,30 +272,23 @@ func show_result() -> void:
 	held.clear()
 	route.clear()
 	var shade := ColorRect.new()
-	shade.color = Color("#0c1412cc")
+	shade.color = Color("#0a1210cc")
 	shade.size = size
 	add_child(shade)
-	result_panel = Panel.new()
-	result_panel.position = Vector2(306, 177)
-	result_panel.size = Vector2(588, 409)
-	var box := StyleBoxFlat.new()
-	box.bg_color = Color("#162822")
-	box.border_color = Color("#c8b282")
-	box.set_border_width_all(1)
-	box.set_corner_radius_all(3)
-	result_panel.add_theme_stylebox_override("panel", box)
-	add_child(result_panel)
-	add_text("Không Khiếu đã mở", Rect2(34, 26, 524, 52), 37, GOLD, true, result_panel)
+	result_panel = ThemeUI.styled_panel(self, Rect2(290, 158, 620, 444), Color("#152520"), ThemeUI.BORDER_GOLD, 6, 1)
+	ThemeUI.label(result_panel, "Không Khiếu đã mở", Rect2(34, 24, 552, 50), 36, GOLD, true)
 	var aperture := Aperture.new()
 	aperture.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	aperture.position = Vector2(30, 106)
-	aperture.size = Vector2(190, 190)
+	aperture.position = Vector2(30, 102)
+	aperture.size = Vector2(194, 194)
 	aperture.target = result.sea_pct / 100.0
 	result_panel.add_child(aperture)
-	add_text("%s  ·  %d bước" % [result.grade, result.depth], Rect2(241, 114, 312, 38), 23, PALE, false, result_panel)
-	add_text("Thanh Đồng Nguyên Hải  %d%%" % result.sea_pct, Rect2(241, 166, 312, 38), 21, CYAN, false, result_panel)
-	add_text("Sức chứa khởi điểm   %d chân nguyên" % result.max_qi,
-		Rect2(241, 219, 321, 34), 18, PALE, false, result_panel)
-	result_confirm = add_button(result_panel, "Bắt đầu lượt chơi", Rect2(36, 320, 516, 52))
+	ThemeUI.label(result_panel, "%s  ·  %d bước" % [result.grade, result.depth], Rect2(242, 102, 348, 34), 24, PALE)
+	ThemeUI.label(result_panel, "Thanh Đồng Nguyên Hải  %d%%" % result.sea_pct, Rect2(242, 144, 348, 32), 21, CYAN)
+	ThemeUI.label(result_panel, "Sức chứa khởi điểm: %d chân nguyên" % result.max_qi, Rect2(242, 186, 348, 30), 18, PALE)
+	ThemeUI.label(result_panel, "Mang theo: %d nguyên thạch · %d Sinh Cơ Diệp" % [result.stones, result.leaves],
+		Rect2(242, 226, 348, 44), 16, GREEN)
+	ThemeUI.label(result_panel, result.trait, Rect2(242, 278, 348, 54), 15, MUTE)
+	result_confirm = ThemeUI.styled_button(result_panel, "Bắt đầu hành trình", Rect2(36, 354, 548, 52), Callable(), true, 20)
 	result_confirm.pressed.connect(func(): awakened.emit(result))
 	result_confirm.grab_focus()

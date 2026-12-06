@@ -15,6 +15,7 @@ const MOON_RANGE := 4
 const MOON_COST := 2
 const STRIKE_DAMAGE := 14
 const GUARD_REDUCTION := .7
+const GUARD_QI := 2
 const JADE_COST := 1
 const JADE_ABSORB := 5
 const JADE_TURNS := 2
@@ -78,6 +79,15 @@ var steps_bonus := 0
 var veil_turns := 0
 var relic := ""
 var relic_ready := false
+var relics: Array = []
+var relic_ready_map: Dictionary = {}
+var attack_gu := ""
+var defense_gu := ""
+var support_gu := ""
+var killer_gu := ""
+var realm := 1
+var allow_quick_step := true
+var step_used := false
 var strike_bonus := 0
 var runes: Array = []
 var seal_turns := 0
@@ -88,6 +98,9 @@ var hound_hp := 0
 var hound_max := 0
 var hound_mark := false
 var ordered_cell := -1
+var ally_hound_cell := -1
+var ally_hound_hp := 0
+var ally_hound_max := Gu.ALLY_HOUND_HP
 
 
 func _init(options: Dictionary = {}) -> void:
@@ -102,33 +115,157 @@ func _init(options: Dictionary = {}) -> void:
 	bite_damage = options.get("bite", bite_damage)
 	pace = options.get("pace", pace)
 	moon_damage += int(options.get("moon_bonus", 0))
-	jade_skin = options.get("jade_skin", false)
 	leaves = options.get("leaves", 0)
 	tactic = options.get("tactic", "")
 	wolf = options.get("wolf_cell", wolf)
 	hound_cell = options.get("hound_cell", -1)
 	hound_max = options.get("hound_hp", 0)
 	hound_hp = hound_max
-	moon_equipped = options.get("moon_equipped", true)
-	refined_gu = options.get("refined_gu", "")
-	moon_link_equipped = refined_gu == "moon_edge" and options.get("moon_link", false)
-	white_light_equipped = refined_gu == "white_jade" and options.get("white_light", false)
-	var starter := "moon" if moon_equipped else "jade_skin" if jade_skin else ""
-	starter_gu = options.get("starter_gu", starter)
+	realm = options.get("realm", 1)
+	allow_quick_step = options.get("allow_quick_step", true)
+
+	# Normalize legacy + new 4-slot loadout fields cleanly
+	var raw_refined: String = options.get("refined_gu", "")
+	var raw_starter: String = options.get("starter_gu", "")
+	var raw_moon: bool = options.get("moon_equipped", true)
+	var raw_jade: bool = options.get("jade_skin", false)
+	var raw_moon_link: bool = options.get("moon_link", false)
+	var raw_white_light: bool = options.get("white_light", false)
+
+	attack_gu = options.get("attack_gu", "")
+	if attack_gu.is_empty():
+		if raw_refined in Gu.ATTACK_POOL:
+			attack_gu = raw_refined
+		elif raw_moon:
+			attack_gu = "moon"
+
+	defense_gu = options.get("defense_gu", "")
+	if defense_gu.is_empty():
+		if raw_refined in Gu.DEFENSE_POOL:
+			defense_gu = raw_refined
+		elif raw_jade:
+			defense_gu = "jade_skin"
+
+	support_gu = options.get("support_gu", "")
+	if support_gu.is_empty():
+		if raw_refined in Gu.SUPPORT_POOL:
+			support_gu = raw_refined
+		elif raw_starter in Gu.SUPPORT_POOL:
+			support_gu = raw_starter
+
+	killer_gu = options.get("killer_gu", "")
+	if killer_gu.is_empty():
+		if raw_moon_link or raw_refined == "moon_link":
+			killer_gu = "moon_link"
+		elif raw_white_light or raw_refined == "white_light":
+			killer_gu = "white_light"
+
+	# Legacy mirrors for compatibility with tests and animations
+	moon_equipped = attack_gu == "moon"
+	jade_skin = defense_gu == "jade_skin"
+	refined_gu = raw_refined
+	if refined_gu.is_empty():
+		for candidate in [attack_gu, defense_gu, support_gu]:
+			if candidate in ["moon_edge", "white_jade", "four_flavors", "scale_veil", "exploding_egg"]:
+				refined_gu = candidate
+				break
+	starter_gu = raw_starter
 	if starter_gu.is_empty():
-		starter_gu = starter
-	build_family = Gu.build_family(refined_gu, starter_gu)
-	revised_ward = options.get("revised_ward", false)
+		if support_gu in ["brew", "stone_veil"]:
+			starter_gu = support_gu
+		elif moon_equipped:
+			starter_gu = "moon"
+		elif jade_skin:
+			starter_gu = "jade_skin"
+
+	moon_link_equipped = killer_gu == "moon_link" and attack_gu == "moon_edge"
+	white_light_equipped = killer_gu == "white_light" and defense_gu == "white_jade"
+
+	if attack_gu == "moon_edge" and options.get("small_light_owned", false):
+		moon_mark = true
+	if Gu.build_family(refined_gu, starter_gu) != "":
+		build_family = Gu.build_family(refined_gu, starter_gu)
+	elif not attack_gu.is_empty() and attack_gu == "moon_edge":
+		build_family = "lunar"
+	elif defense_gu == "white_jade":
+		build_family = "ward"
+	elif support_gu in ["brew", "four_flavors"]:
+		build_family = "brew"
+	elif support_gu in ["stone_veil", "scale_veil"]:
+		build_family = "veil"
+
+	revised_ward = options.get("revised_ward", true)
 	water = options.get("water", [])
 	cracks = options.get("cracks", [])
 	runes = options.get("runes", [])
 	strike_bonus = options.get("strike_bonus", 0)
-	brew_left = Gu.BREW_CHARGES if starter_gu == "brew" else 0
+	brew_left = Gu.BREW_CHARGES if support_gu == "brew" or starter_gu == "brew" else 0
+
 	relic = options.get("relic", "")
-	relic_ready = relic in ["reed_boots", "jade_token", "elite_fang", "wind_seal", "pulse_pearl", "iron_hide"]
-	if relic == "essence_pin":
+	var raw_relics: Array = options.get("relics", [])
+	for entry in raw_relics:
+		var r := str(entry)
+		if not r.is_empty() and r not in relics:
+			relics.append(r)
+	if not relic.is_empty() and relic not in relics:
+		relics.append(relic)
+	elif not relics.is_empty():
+		relic = relics[0]
+
+	for r in relics:
+		if r in ["reed_boots", "jade_token", "elite_fang", "wind_seal", "pulse_pearl", "iron_hide", "crane_crest", "blast_crest"]:
+			relic_ready_map[r] = true
+	relic_ready = has_ready_relic(relic) if not relic.is_empty() else not relic_ready_map.is_empty()
+	if has_relic("essence_pin"):
 		qi = mini(max_qi, qi + 1)
+
+	var start_ally_hp := int(options.get("ally_hound_hp", 0))
+	if start_ally_hp <= 0 and (has_relic("hound_crest") or tactic == "kennel_boss"):
+		start_ally_hp = Gu.ALLY_HOUND_HP
+	if start_ally_hp > 0:
+		ally_hound_hp = start_ally_hp
+		ally_hound_max = maxi(Gu.ALLY_HOUND_HP, start_ally_hp)
+		ally_hound_cell = int(options.get("ally_hound_cell", -1))
+		if ally_hound_cell < 0 or ally_hound_cell in rocks or ally_hound_cell in [hero, wolf, hound_cell]:
+			ally_hound_cell = pick_open_neighbor(hero)
+
 	forecast()
+
+
+func has_gu(id: String) -> bool:
+	if id.is_empty():
+		return false
+	if id in [attack_gu, defense_gu, support_gu, killer_gu]:
+		return true
+	match id:
+		"moon":
+			return moon_equipped
+		"jade_skin":
+			return jade_skin
+		"moon_link":
+			return moon_link_equipped
+		"white_light":
+			return white_light_equipped
+	return refined_gu == id or starter_gu == id
+
+
+func has_relic(id: String) -> bool:
+	return not id.is_empty() and (id == relic or id in relics)
+
+
+func has_ready_relic(id: String) -> bool:
+	return bool(relic_ready_map.get(id, false))
+
+
+func spend_relic(ready_map: Dictionary, id: String) -> void:
+	ready_map[id] = false
+
+
+func pick_open_neighbor(origin: int) -> int:
+	for candidate in neighbors(origin):
+		if candidate not in rocks and candidate != wolf and candidate != live_hound() and candidate != hero:
+			return candidate
+	return -1
 
 
 static func grid(cell: int) -> Vector2i:
@@ -174,12 +311,23 @@ func reach(start: int, budget: int, blocker: int = -1, parents: Dictionary = {},
 	return walked
 
 
+func occupied_allies_excluded() -> Array:
+	var list: Array = []
+	if live_ally_hound() >= 0:
+		list.append(ally_hound_cell)
+	return list
+
+
 func move_targets() -> Array:
-	return [] if not result.is_empty() else reach(hero, movement_range(), wolf, {}, live_hound()).keys()
+	return [] if not result.is_empty() else reach(hero, movement_range(), wolf, {}, live_hound(), occupied_allies_excluded()).keys()
 
 
 func movement_range() -> int:
-	return MOVE_RANGE + steps_bonus + int(relic_ready and relic == "reed_boots")
+	return MOVE_RANGE + steps_bonus + int(has_ready_relic("reed_boots"))
+
+
+func can_quick_step(target: int) -> bool:
+	return allow_quick_step and not step_used and result.is_empty() and distance(hero, target) == 1 and target in move_targets()
 
 
 func can_extend_veil() -> bool:
@@ -194,8 +342,16 @@ func live_hound() -> int:
 	return hound_cell if hound_hp > 0 else -1
 
 
+func live_ally_hound() -> int:
+	return ally_hound_cell if ally_hound_hp > 0 else -1
+
+
 func attack_cell(target: int = -1) -> int:
-	return wolf if tactic != "nodo" or target == -1 else target
+	return wolf if tactic not in ["nodo", "kennel_boss"] or target == -1 else target
+
+
+func attack_range_bonus() -> int:
+	return 1 if has_relic("crane_crest") else 0
 
 
 func shot_blocker(target: int) -> int:
@@ -210,7 +366,6 @@ func ray_blocker(from: int, to: int, other: int = -1) -> int:
 	var step := delta.sign()
 	var span := delta.abs()
 	var crossed := Vector2i.ZERO
-	# Exact corner crossings enter the diagonal cell. Grazing a corner does not hit it.
 	while point != end:
 		var decision := (2 * crossed.x + 1) * span.y - (2 * crossed.y + 1) * span.x
 		if decision <= 0:
@@ -227,7 +382,7 @@ func ray_blocker(from: int, to: int, other: int = -1) -> int:
 
 func forecast() -> void:
 	var gap := distance(hero, wolf)
-	var ranged := tactic in ["storm", "ford", "ambush"]
+	var ranged := tactic in ["storm", "ford", "ambush", "tin_guardian", "bao_volcano"]
 	var enraged := enraged_phase()
 	var heavy_turn := (turn - 1) % 2 == 0 or enraged
 	if recovering:
@@ -236,6 +391,10 @@ func forecast() -> void:
 			name = "Hở hàm"
 		elif pulse_open:
 			name = "Hở mạch"
+		elif tactic == "tin_guardian":
+			name = "Thu hạc lộ sơ hở"
+		elif tactic == "bao_volcano":
+			name = "Tán hỏa"
 		intent = {"kind": "recover", "name": name, "cells": [], "damage": 0}
 	elif tactic == "thunder_boss" and gap <= 5:
 		forecast_thunder()
@@ -249,8 +408,12 @@ func forecast() -> void:
 		forecast_pulse()
 	elif tactic == "armored_hound":
 		forecast_hound(gap)
-	elif tactic == "nodo":
+	elif tactic in ["nodo", "kennel_boss"]:
 		forecast_nodo(gap)
+	elif tactic == "tin_guardian":
+		forecast_tin_guardian(gap)
+	elif tactic == "bao_volcano":
+		forecast_bao_volcano(gap)
 	elif tactic == "kennel":
 		if gap == 1:
 			intent = {"kind": "strike", "name": "Chó hoang táp", "cells": [hero], "damage": bite_damage}
@@ -288,6 +451,43 @@ func forecast() -> void:
 
 func enraged_phase() -> bool:
 	return tactic == "king" and wolf_hp * 2 < wolf_max
+
+
+func forecast_tin_guardian(gap: int) -> void:
+	if turn % 3 == 1:
+		var cells: Array[int] = []
+		var row := grid(hero).y
+		for col in range(COLUMNS):
+			var c := row * COLUMNS + col
+			if c not in rocks:
+				cells.append(c)
+		intent = {"kind": "heavy", "name": "Tín Hạc Trảm Hàng", "cells": cells,
+			"damage": heavy_damage, "pattern": "row", "row": row,
+			"direction": 1 if grid(wolf).x <= grid(hero).x else -1}
+	elif gap <= 5 and ray_blocker(wolf, hero) < 0:
+		intent = {"kind": "shot", "name": "Phi Hạc Phóng Tiễn", "cells": [hero], "damage": heavy_damage - 2, "pattern": "bolt"}
+	elif gap == 1:
+		intent = {"kind": "strike", "name": "Chưởng kích", "cells": [hero], "damage": bite_damage}
+	else:
+		intent = {"kind": "advance", "name": "Hộ pháp áp sát", "cells": [], "damage": 0}
+
+
+func forecast_bao_volcano(gap: int) -> void:
+	if turn % 3 == 1 and not cracks.is_empty():
+		var cells: Array[int] = []
+		for c in cracks:
+			if c not in rocks:
+				cells.append(int(c))
+				for n in neighbors(int(c)):
+					if n not in rocks and n not in cells and distance(hero, n) <= 2:
+						cells.append(n)
+		if hero not in cells and distance(hero, wolf) <= 4:
+			cells.append(hero)
+		intent = {"kind": "fall", "name": heavy_name, "cells": cells, "damage": heavy_damage, "pattern": "rubble"}
+	elif gap <= 3:
+		intent = {"kind": "ambush", "name": "Bạo Hỏa Vồ", "cells": cells_around_hero(), "damage": heavy_damage}
+	else:
+		intent = {"kind": "advance", "name": "Thú lửa áp sát", "cells": [], "damage": 0}
 
 
 func forecast_pulse() -> void:
@@ -338,9 +538,9 @@ func forecast_nodo(gap: int) -> void:
 	elif live_hound() >= 0 and (turn - 1) % 3 == 0:
 		intent = {"kind": "nodo_command", "name": "Ra lệnh khuyển thú", "cells": [], "damage": 0}
 	elif gap == 1:
-		intent = {"kind": "strike", "name": "Cổ sư đánh tay không", "cells": [hero], "damage": bite_damage}
+		intent = {"kind": "strike", "name": "Đánh tay không", "cells": [hero], "damage": bite_damage}
 	elif gap <= Gu.MOON_EDGE_RANGE and ray_blocker(wolf, hero, live_hound()) < 0:
-		intent = {"kind": "nodo_shot", "name": "Cổ sư phóng Cổ", "cells": [hero], "damage": bite_damage, "pattern": "bolt"}
+		intent = {"kind": "nodo_shot", "name": "Phóng Cổ công kích", "cells": [hero], "damage": bite_damage, "pattern": "bolt"}
 	else:
 		intent = {"kind": "advance", "name": "Cổ sư áp sát", "cells": [], "damage": 0}
 
@@ -422,7 +622,7 @@ func cells_around_hero() -> Array[int]:
 
 
 func uses_cover() -> bool:
-	return tactic in ["ravine", "storm", "ford", "ambush", "den", "thunder_boss", "marsh", "wind_pass", "seal_altar", "pulse_boss", "armored_hound", "nodo", "kennel"]
+	return tactic in ["ravine", "storm", "ford", "ambush", "den", "thunder_boss", "marsh", "wind_pass", "seal_altar", "pulse_boss", "armored_hound", "nodo", "kennel", "tin_guardian", "bao_volcano", "kennel_boss"]
 
 
 func aim_can_be_lost() -> bool:
@@ -438,7 +638,7 @@ func white_jade_cost() -> int:
 
 
 func can_upgrade_ward() -> bool:
-	return build_family == "ward" and jade_turns > 0 and ward_strength == JADE_ABSORB
+	return (build_family == "ward" or has_gu("white_jade")) and jade_turns > 0 and ward_strength == JADE_ABSORB
 
 
 func counter_bonus() -> int:
@@ -447,15 +647,20 @@ func counter_bonus() -> int:
 
 func shot_unavailable(action: String, cost: int, attack_range: int, target: int) -> String:
 	if qi < cost:
-		return "Cần %d chân nguyên để phóng %s." % [cost, Gu.GU[action].name]
-	if distance(hero, target) > attack_range:
-		return "Đối thủ ở ngoài tầm %d ô." % attack_range
+		return "Cần %d chân nguyên để phóng %s." % [cost, Gu.gu_name(action)]
+	var effective_range := attack_range + attack_range_bonus()
+	if distance(hero, target) > effective_range:
+		return "Đối thủ ở ngoài tầm %d ô." % effective_range
+	if action == "exploding_egg":
+		if distance(hero, target) < 2:
+			return "Bạo Trứng Cổ cần ném cách tối thiểu 2 ô."
+		return ""
 	if uses_cover():
 		var cover := shot_blocker(target)
 		if cover >= 0 and (cover == live_hound() or cover == wolf):
 			return "Đối thủ ở %s chắn đường phóng." % cell_name(cover)
 		if cover >= 0:
-			return "Vách đá ở %s chặn %s." % [cell_name(cover), Gu.GU[action].name]
+			return "Vách đá ở %s chặn %s." % [cell_name(cover), Gu.gu_name(action)]
 	return ""
 
 
@@ -464,7 +669,7 @@ func unavailable(action: String, target: int = -1) -> String:
 		return "Trận đấu đã kết thúc."
 	if action == "bind_hound":
 		if tactic != "kennel":
-			return "Không có Ngự Khuyển Cổ cho trận này."
+			return "Không phải trận thu phục chó hoang."
 		if target not in [-1, wolf]:
 			return "Chọn đúng ô của chó hoang."
 		if qi < BIND_COST:
@@ -473,10 +678,10 @@ func unavailable(action: String, target: int = -1) -> String:
 			return "Chó hoang ở ngoài tầm %d ô." % BIND_RANGE
 		var cover := ray_blocker(hero, wolf)
 		return "Tảng đá ở %s chắn đường thu phục." % cell_name(cover) if cover >= 0 else ""
-	if tactic == "kennel" and action not in ["move", "guard"]:
-		return "Phúc địa đang phong cấm bộ Cổ và đòn đánh của cổ sư."
+	if tactic == "kennel" and action not in ["move", "guard", "dog_control"]:
+		return "Dùng Ngự Khuyển Cổ hoặc di chuyển để tiếp cận."
 	var aim := attack_cell(target)
-	if action in ["strike", "moon", "moon_edge", "moon_link"] and aim != wolf and (aim < 0 or aim != live_hound()):
+	if action in ["strike", "moon", "moon_edge", "moon_link", "exploding_egg"] and aim != wolf and (aim < 0 or aim != live_hound()):
 		return "Chọn một đối thủ còn trên sân."
 	match action:
 		"move":
@@ -486,30 +691,34 @@ func unavailable(action: String, target: int = -1) -> String:
 			if distance(hero, aim) != 1:
 				return "Tay không cần đứng kề đối thủ."
 		"moon":
-			if not moon_equipped:
+			if not has_gu("moon"):
 				return "Nguyệt Quang Cổ chưa được trang bị."
 			return shot_unavailable(action, MOON_COST, MOON_RANGE, aim)
 		"moon_edge":
-			if refined_gu != action:
+			if not has_gu("moon_edge"):
 				return "Nguyệt Mang Cổ chưa được trang bị."
 			return shot_unavailable(action, Gu.MOON_EDGE_COST, Gu.MOON_EDGE_RANGE, aim)
 		"moon_link":
 			if not moon_link_equipped:
-				return "Cần hợp thành Liên Nguyệt và mang Nguyệt Mang."
+				return "Cần mang Nguyệt Mang và sát chiêu Liên Nguyệt."
 			if moon_link_used:
 				return "Liên Nguyệt đã dùng trong trận này."
 			return shot_unavailable(action, Gu.MOON_LINK_COST, Gu.MOON_LINK_RANGE, aim)
+		"exploding_egg":
+			if not has_gu("exploding_egg"):
+				return "Bạo Trứng Cổ chưa được trang bị."
+			return shot_unavailable(action, Gu.EGG_COST, Gu.EGG_RANGE, aim)
 		"guard":
 			pass
 		"jade_skin":
-			if not jade_skin:
-				return "Bạn chưa có Ngọc Bì Cổ."
+			if not has_gu("jade_skin"):
+				return "Ngọc Bì Cổ chưa được trang bị."
 			if jade_turns > 0:
 				return "Lớp ngọc vẫn còn hiệu lực."
 			if qi < JADE_COST:
 				return "Cần %d chân nguyên để dùng Ngọc Bì Cổ." % JADE_COST
 		"white_jade":
-			if refined_gu != action:
+			if not has_gu("white_jade"):
 				return "Bạch Ngọc Cổ chưa được trang bị."
 			if jade_turns > 0 and (ward_strength >= white_jade_absorb() or white_light_hits > 0):
 				return "Lớp phòng hộ vẫn còn hiệu lực."
@@ -517,7 +726,7 @@ func unavailable(action: String, target: int = -1) -> String:
 				return "Cần %d chân nguyên để dùng Bạch Ngọc Cổ." % white_jade_cost()
 		"white_light":
 			if not white_light_equipped:
-				return "Cần phối Bạch Quang Hộ Thể và mang Bạch Ngọc."
+				return "Cần mang Bạch Ngọc và sát chiêu Bạch Quang Hộ Thể."
 			if white_light_used:
 				return "Bạch Quang Hộ Thể đã dùng trong trận này."
 			if jade_turns > 0:
@@ -525,33 +734,40 @@ func unavailable(action: String, target: int = -1) -> String:
 			if qi < Gu.WHITE_LIGHT_COST:
 				return "Cần %d chân nguyên để mở Bạch Quang Hộ Thể." % Gu.WHITE_LIGHT_COST
 		"brew":
-			if starter_gu != action:
+			if not has_gu("brew"):
 				return "Tửu Trùng chưa được trang bị."
 			if brew_left <= 0:
 				return "Tửu Trùng đã dùng hết lượt trong trận."
 			if qi >= max_qi:
 				return "Chân nguyên đang đầy."
 		"four_flavors":
-			if refined_gu != action:
+			if not has_gu("four_flavors"):
 				return "Tứ Vị Tửu Trùng chưa được trang bị."
 			if strong_strikes > 0:
 				return "Cú Tay không vẫn đang được cường hóa."
 			if qi < Gu.FOUR_FLAVORS_COST:
 				return "Cần %d chân nguyên để dùng Tứ Vị Tửu Trùng." % Gu.FOUR_FLAVORS_COST
 		"stone_veil":
-			if starter_gu != action:
+			if not has_gu("stone_veil"):
 				return "Ẩn Thạch Cổ chưa được trang bị."
 			if steps_bonus > 0:
 				return "Bước ẩn đang được chuẩn bị."
 			if qi < Gu.STONE_VEIL_COST:
 				return "Cần %d chân nguyên để dùng Ẩn Thạch Cổ." % Gu.STONE_VEIL_COST
 		"scale_veil":
-			if refined_gu != action:
+			if not has_gu("scale_veil"):
 				return "Ẩn Lân Cổ chưa được trang bị."
 			if veil_turns > 0:
 				return "Ẩn Lân vẫn còn hiệu lực."
 			if qi < scale_veil_cost():
 				return "Cần %d chân nguyên để dùng Ẩn Lân Cổ." % scale_veil_cost()
+		"dog_control":
+			if not has_gu("dog_control"):
+				return "Ngự Khuyển Cổ chưa được trang bị."
+			if qi < Gu.DOG_CONTROL_COST:
+				return "Cần %d chân nguyên để thôi động Ngự Khuyển." % Gu.DOG_CONTROL_COST
+			if live_ally_hound() < 0 and pick_open_neighbor(hero) < 0:
+				return "Không có ô trống bên cạnh để gọi Khuyển thú."
 		"vital_leaf":
 			if leaves <= 0:
 				return "Đã hết Sinh Cơ Diệp."
@@ -582,21 +798,25 @@ func preview_action(action: String, target: int = -1) -> Dictionary:
 	var path: Array[int] = []
 	if action == "move":
 		var parents := {}
-		steps = reach(hero, movement_range(), wolf, parents, live_hound()).get(target, 0)
+		steps = reach(hero, movement_range(), wolf, parents, live_hound(), occupied_allies_excluded()).get(target, 0)
 		if steps == 0:
 			return {"error": "Chọn ô có ký hiệu chỉ đường để di chuyển."}
 		var cell := target
 		while cell != hero:
 			path.push_front(cell)
 			cell = parents[cell]
+
+	var ready_map: Dictionary = relic_ready_map.duplicate()
 	var position_after := target if action == "move" else hero
+	var is_quick := action == "move" and can_quick_step(target)
 	var dealt := 0
+	var splash_dealt := 0
 	var qi_after := qi
 	var healed := 0
 	var ward := jade_turns
 	var protection := ward_strength
 	var light_hits := white_light_hits
-	var attack := action in ["strike", "moon", "moon_edge", "moon_link"]
+	var attack := action in ["strike", "moon", "moon_edge", "moon_link", "exploding_egg"]
 	var aim := attack_cell(target) if attack else wolf
 	var hits_hound := attack and aim != wolf
 	var defender_hp := hound_hp if hits_hound else wolf_hp
@@ -606,21 +826,22 @@ func preview_action(action: String, target: int = -1) -> Dictionary:
 	var boosted := strong_strikes
 	var extra_steps := steps_bonus
 	var concealment := veil_turns
-	var ready_relic := relic_ready
 	var set_trigger := false
 	var relic_qi := 0
-	var next_seal_turns := maxi(0, seal_turns - 1)
+	var next_seal_turns := seal_turns if is_quick else maxi(0, seal_turns - 1)
 	match action:
 		"move":
 			extra_steps = 0
 			if target in runes:
 				next_seal_turns = ALTAR_BREAK_TURNS
-			if relic == "reed_boots":
-				ready_relic = false
-			elif relic == "wind_seal" and ready_relic and hero in intent.cells and target not in intent.cells:
-				relic_qi = mini(Goods.WIND_SEAL_QI, max_qi - qi)
-				qi_after += relic_qi
-				ready_relic = relic_qi == 0
+			if not is_quick and has_ready_relic("reed_boots"):
+				spend_relic(ready_map, "reed_boots")
+			if has_ready_relic("wind_seal") and hero in intent.cells and target not in intent.cells:
+				var gained := mini(Goods.WIND_SEAL_QI, max_qi - qi_after)
+				if gained > 0:
+					relic_qi += gained
+					qi_after += gained
+					spend_relic(ready_map, "wind_seal")
 		"strike":
 			set_trigger = counter_ready or boosted > 0
 			var bonus := counter_bonus() if counter_ready else Gu.BREW_STRIKE_BONUS if boosted > 0 else 0
@@ -628,10 +849,12 @@ func preview_action(action: String, target: int = -1) -> Dictionary:
 			boosted = maxi(0, boosted - 1)
 			counter = false
 			qi_after = mini(max_qi, qi + 1)
+			if has_gu("moon_edge"):
+				mark = true
 		"moon":
 			dealt = moon_damage
 			qi_after = qi - MOON_COST
-			mark = build_family == "lunar"
+			mark = build_family == "lunar" or has_gu("moon_edge")
 		"moon_edge":
 			set_trigger = mark
 			dealt = Gu.MOON_EDGE_DAMAGE + (Gu.MOON_MARK_BONUS if set_trigger else 0)
@@ -640,10 +863,18 @@ func preview_action(action: String, target: int = -1) -> Dictionary:
 		"moon_link":
 			dealt = Gu.MOON_LINK_DAMAGE
 			qi_after -= Gu.MOON_LINK_COST
+		"exploding_egg":
+			dealt = Gu.EGG_CENTER_DAMAGE
+			qi_after -= Gu.EGG_COST
+			var other_cell := wolf if hits_hound else live_hound()
+			if other_cell >= 0 and distance(aim, other_cell) == 1:
+				splash_dealt = Gu.EGG_SPLASH_DAMAGE
 		"bind_hound":
 			qi_after -= BIND_COST
+		"dog_control":
+			qi_after -= Gu.DOG_CONTROL_COST
 		"guard":
-			qi_after = mini(max_qi, qi + 1)
+			qi_after = mini(max_qi, qi + GUARD_QI)
 		"jade_skin":
 			qi_after -= JADE_COST
 			ward = JADE_TURNS
@@ -660,7 +891,7 @@ func preview_action(action: String, target: int = -1) -> Dictionary:
 			light_hits = Gu.WHITE_LIGHT_HITS
 		"brew":
 			qi_after = mini(max_qi, qi + Gu.BREW_QI)
-			brew_setup = build_family == "brew"
+			brew_setup = build_family == "brew" or has_gu("four_flavors")
 		"four_flavors":
 			set_trigger = brew_ready
 			qi_after -= Gu.FOUR_FLAVORS_COST
@@ -677,12 +908,15 @@ func preview_action(action: String, target: int = -1) -> Dictionary:
 				extra_steps = 2
 		"vital_leaf":
 			healed = mini(LEAF_HEAL, MAX_HP - hp)
+
 	var armor_block := 0
-	if tactic == "seal_altar" and seal_turns == 0:
-		armor_block = mini(dealt, ALTAR_ARMOR)
-	elif hound_guards(hero):
-		armor_block = mini(dealt, HOUND_FRONT_ARMOR)
+	if action != "exploding_egg":
+		if tactic == "seal_altar" and seal_turns == 0:
+			armor_block = mini(dealt, ALTAR_ARMOR)
+		elif hound_guards(hero):
+			armor_block = mini(dealt, HOUND_FRONT_ARMOR)
 	dealt = mini(defender_hp, dealt - armor_block)
+
 	var exposed_damage := 0
 	if recovering and dealt > 0:
 		if tactic == "thunder_boss":
@@ -696,22 +930,41 @@ func preview_action(action: String, target: int = -1) -> Dictionary:
 	elif tactic == "armored_hound" and action == "strike" and not hound_guards(hero):
 		exposed_damage = mini(HOUND_FLANK_STRIKE, defender_hp - dealt)
 	dealt += exposed_damage
+
 	var relic_damage := 0
-	if relic == "elite_fang" and ready_relic and dealt > 0:
-		relic_damage = mini(Goods.FANG_BONUS, defender_hp - dealt)
-		dealt += relic_damage
-		ready_relic = false
-	if relic == "pulse_pearl" and ready_relic and qi_after < qi:
-		relic_qi = mini(Goods.PULSE_PEARL_QI, qi - qi_after)
-		qi_after += relic_qi
-		ready_relic = false
+	if has_ready_relic("elite_fang") and dealt > 0:
+		var fang := mini(Goods.FANG_BONUS, defender_hp - dealt)
+		if fang > 0:
+			relic_damage += fang
+			dealt += fang
+			spend_relic(ready_map, "elite_fang")
+	if action in ["moon", "moon_edge", "moon_link", "exploding_egg"] and has_ready_relic("blast_crest") and dealt > 0:
+		var blast := mini(Goods.BLAST_CREST_BONUS, defender_hp - dealt)
+		if blast > 0:
+			relic_damage += blast
+			dealt += blast
+			spend_relic(ready_map, "blast_crest")
+
+	if action in ["moon", "moon_edge", "moon_link", "exploding_egg"] and has_ready_relic("crane_crest") and qi_after < qi:
+		var refund := mini(1, qi - qi_after)
+		if refund > 0:
+			relic_qi += refund
+			qi_after += refund
+			spend_relic(ready_map, "crane_crest")
+	if has_ready_relic("pulse_pearl") and qi_after < qi:
+		var refund := mini(Goods.PULSE_PEARL_QI, qi - qi_after)
+		if refund > 0:
+			relic_qi += refund
+			qi_after += refund
+			spend_relic(ready_map, "pulse_pearl")
+
 	var receives := 0
 	var absorbed := 0
 	var relic_block := 0
-	var ends_fight := action == "bind_hound" or (dealt >= defender_hp and not hits_hound)
+	var ends_fight := action == "bind_hound" or (dealt >= defender_hp and not hits_hound) or (hits_hound and splash_dealt >= wolf_hp)
 	var interrupts: bool = intent.kind == "nodo_command" and dealt > 0 and not hits_hound
 	var stops_hound := hits_hound and dealt >= defender_hp
-	var hit: bool = not ends_fight and not (stops_hound and intent.kind == "nodo_hound") and position_after in intent.cells
+	var hit: bool = (not is_quick) and (not ends_fight) and (not (stops_hound and intent.kind == "nodo_hound")) and (position_after in intent.cells)
 	var evaded := hit and concealment > 0 and aim_can_be_lost()
 	if evaded:
 		concealment = 0
@@ -727,27 +980,59 @@ func preview_action(action: String, target: int = -1) -> Dictionary:
 					ward = 0
 			else:
 				ward = 0
-				if absorbed > 0 and build_family == "ward" and protection >= white_jade_absorb():
+				if absorbed > 0 and (build_family == "ward" or has_gu("white_jade")) and protection >= white_jade_absorb():
 					counter = true
-		if relic == "jade_token" and ready_relic and damage > absorbed:
-			relic_block = mini(Goods.TOKEN_BLOCK, damage - absorbed)
-			ready_relic = false
-		elif relic == "iron_hide" and ready_relic and action == "guard" and damage > absorbed:
-			relic_block = mini(Goods.IRON_HIDE_BLOCK, damage - absorbed)
-			ready_relic = false
+		if has_ready_relic("jade_token") and damage > absorbed:
+			var tok := mini(Goods.TOKEN_BLOCK, damage - absorbed)
+			relic_block += tok
+			spend_relic(ready_map, "jade_token")
+		if has_ready_relic("iron_hide") and action == "guard" and damage > absorbed + relic_block:
+			var hide := mini(Goods.IRON_HIDE_BLOCK, damage - absorbed - relic_block)
+			relic_block += hide
+			spend_relic(ready_map, "iron_hide")
 		receives = mini(hp + healed, damage - absorbed - relic_block)
-	var qi_drained := int(receives > 0 and intent.kind == "poison" and qi_after > 0)
+
+	var qi_drained := int((not is_quick) and receives > 0 and intent.kind == "poison" and qi_after > 0)
 	qi_after -= qi_drained
-	var ward_left := maxi(0, ward - 1) if not ends_fight else 0
-	return {"dealt": dealt, "receives": receives, "qi": qi_after, "steps": steps, "path": path,
-		"healed": healed, "absorbed": absorbed, "jade_turns": ward_left, "white_light_hits": light_hits if ward_left > 0 else 0,
-		"target_cell": aim, "hits_hound": hits_hound, "interrupts": interrupts, "stops_hound": stops_hound,
-		"ward_strength": protection, "moon_mark": mark and dealt < defender_hp, "set_trigger": set_trigger,
-		"counter_ready": counter and not ends_fight, "brew_ready": brew_setup, "strong_strikes": boosted,
-		"steps_bonus": extra_steps, "veil_turns": maxi(0, concealment - 1), "evaded": evaded,
-		"relic_ready": ready_relic, "relic_block": relic_block, "relic_damage": relic_damage,
-		"exposed_damage": exposed_damage, "qi_drained": qi_drained, "relic_qi": relic_qi,
-		"armor_block": armor_block, "seal_turns": next_seal_turns}
+	var ward_left := ward if is_quick else (maxi(0, ward - 1) if not ends_fight else 0)
+	var veil_left := concealment if is_quick else maxi(0, concealment - 1)
+	var ready_any := not ready_map.values().filter(func(v): return bool(v)).is_empty()
+	return {
+		"dealt": dealt,
+		"splash_dealt": splash_dealt,
+		"receives": receives,
+		"qi": qi_after,
+		"steps": steps,
+		"path": path,
+		"free_step": is_quick,
+		"quick_step": is_quick,
+		"healed": healed,
+		"absorbed": absorbed,
+		"jade_turns": ward_left,
+		"white_light_hits": light_hits if ward_left > 0 else 0,
+		"target_cell": aim,
+		"hits_hound": hits_hound,
+		"interrupts": interrupts,
+		"stops_hound": stops_hound,
+		"ward_strength": protection,
+		"moon_mark": mark and dealt < defender_hp,
+		"set_trigger": set_trigger,
+		"counter_ready": counter and not ends_fight,
+		"brew_ready": brew_setup,
+		"strong_strikes": boosted,
+		"steps_bonus": extra_steps,
+		"veil_turns": veil_left,
+		"evaded": evaded,
+		"relic_ready": ready_any,
+		"relic_ready_map": ready_map,
+		"relic_block": relic_block,
+		"relic_damage": relic_damage,
+		"exposed_damage": exposed_damage,
+		"qi_drained": qi_drained,
+		"relic_qi": relic_qi,
+		"armor_block": armor_block,
+		"seal_turns": next_seal_turns,
+	}
 
 
 func take_turn(action: String, target: int = -1) -> Dictionary:
@@ -755,16 +1040,35 @@ func take_turn(action: String, target: int = -1) -> Dictionary:
 	if preview.has("error"):
 		return preview
 
-	var exchange := {"action": action, "hero_from": hero, "wolf_from": wolf,
-		"wolf_damage": 0, "hound_damage": 0, "target_cell": preview.target_cell, "hero_damage": 0, "reaction": "", "notes": [], "hero_path": preview.path,
-		"healed": preview.healed, "absorbed": preview.absorbed, "enemy_intent": intent,
-		"set_trigger": preview.set_trigger, "evaded": preview.evaded}
+	var is_quick := bool(preview.get("quick_step", false))
+	var exchange := {
+		"action": action,
+		"hero_from": hero,
+		"wolf_from": wolf,
+		"wolf_damage": 0,
+		"hound_damage": 0,
+		"hero_damage": 0,
+		"target_cell": preview.target_cell,
+		"reaction": "",
+		"quick_step": is_quick,
+		"notes": [],
+		"ally_events": [],
+		"hero_path": preview.path,
+		"healed": preview.healed,
+		"absorbed": preview.absorbed,
+		"enemy_intent": intent,
+		"set_trigger": preview.set_trigger,
+		"evaded": preview.evaded,
+	}
 	var notes: Array = exchange.notes
 	var previous_qi := qi
 	qi = preview.qi
 	seal_turns = preview.seal_turns
 	var action_qi: int = qi + preview.qi_drained
-	pulse_open = intent.kind == "core_wave" and action == "move" and hero in intent.cells and target not in intent.cells
+	if intent.kind == "core_wave" and action == "move" and hero in intent.cells and target not in intent.cells:
+		pulse_open = true
+	elif not is_quick:
+		pulse_open = false
 	jade_turns = preview.jade_turns
 	white_light_hits = preview.white_light_hits
 	ward_strength = preview.ward_strength if jade_turns > 0 else 0
@@ -779,8 +1083,20 @@ func take_turn(action: String, target: int = -1) -> Dictionary:
 	strong_strikes = preview.strong_strikes
 	steps_bonus = preview.steps_bonus
 	veil_turns = preview.veil_turns
-	var used_relic: bool = relic_ready and not preview.relic_ready
+	var had_reed_ready := has_ready_relic("reed_boots")
+	relic_ready_map = preview.relic_ready_map.duplicate()
 	relic_ready = preview.relic_ready
+
+	if is_quick:
+		hero = target
+		step_used = true
+		notes.append("Bước nhẹ đến %s · Còn lượt hành động." % cell_name(hero))
+		if target in runes:
+			notes.append("Ấn đá vô hiệu Thạch Giáp trong %d lượt." % seal_turns)
+		if preview.relic_qi > 0:
+			notes.append("Ấn Dẫn Phong hồi %d chân nguyên." % preview.relic_qi)
+		return exchange
+
 	match action:
 		"move":
 			hero = target
@@ -789,21 +1105,30 @@ func take_turn(action: String, target: int = -1) -> Dictionary:
 				notes.append("Ấn đá vô hiệu Thạch Giáp trong %d lượt kế tiếp." % seal_turns)
 			if preview.relic_qi > 0:
 				notes.append("Ấn Dẫn Phong hồi %d chân nguyên." % preview.relic_qi)
-			elif used_relic:
-				notes.append("Giày cỏ lau đã hỗ trợ bước đầu.")
-		"strike", "moon", "moon_edge", "moon_link":
+			elif had_reed_ready and not has_ready_relic("reed_boots"):
+				notes.append("Giày Cỏ Lau đã hỗ trợ bước đầu.")
+		"strike", "moon", "moon_edge", "moon_link", "exploding_egg":
 			if action == "moon_link":
 				moon_link_used = true
 			var damage: int = preview.dealt
 			if preview.hits_hound:
-				hound_hp -= damage
+				hound_hp = maxi(0, hound_hp - damage)
 				exchange.hound_damage = damage
 			else:
-				wolf_hp -= damage
+				wolf_hp = maxi(0, wolf_hp - damage)
 				exchange.wolf_damage = damage
-			var name: String = Gu.GU[action].name if Gu.GU.has(action) else "Tay không"
-			if tactic == "nodo":
-				var recipient := "khuyển thú" if preview.hits_hound else "cổ sư Nô đạo"
+			if preview.splash_dealt > 0:
+				var splash := int(preview.splash_dealt)
+				if preview.hits_hound:
+					wolf_hp = maxi(0, wolf_hp - splash)
+					exchange.wolf_damage += splash
+				else:
+					hound_hp = maxi(0, hound_hp - splash)
+					exchange.hound_damage += splash
+				notes.append("Vụ nổ lan gây thêm %d sát thương!" % splash)
+			var name: String = Gu.gu_name(action) if Gu.GU.has(action) else "Tay không"
+			if tactic in ["nodo", "kennel_boss"]:
+				var recipient := "khuyển thú địch" if preview.hits_hound else "chủ tướng"
 				notes.append("%s gây %d sát thương lên %s." % [name, damage, recipient])
 			else:
 				notes.append("%s gây %d sát thương." % [name, damage])
@@ -817,15 +1142,23 @@ func take_turn(action: String, target: int = -1) -> Dictionary:
 					opening_name = "Đánh sườn"
 				notes.append("%s cộng %d sát thương." % [opening_name, preview.exposed_damage])
 			if preview.relic_damage > 0:
-				notes.append("Nanh Tinh Anh cộng %d sát thương." % preview.relic_damage)
+				notes.append("Bảo vật cộng thêm %d sát thương." % preview.relic_damage)
 			if action == "moon_edge" and preview.set_trigger:
 				notes.append("Nguyệt Mang kích phát Nguyệt Ấn.")
 			elif action == "strike" and preview.set_trigger:
 				notes.append("Bạn dùng thế Phản đòn." if had_counter else "Đòn tay không được tinh nguyên cường hóa.")
 			elif preview.moon_mark and not had_mark:
 				notes.append("Nguyệt Ấn bám trên đối thủ.")
+		"dog_control":
+			if live_ally_hound() >= 0:
+				ally_hound_hp = mini(ally_hound_max, ally_hound_hp + 12)
+				notes.append("Ngự Khuyển tiếp sức cho Khuyển thú (+12 SL).")
+			else:
+				ally_hound_hp = ally_hound_max
+				ally_hound_cell = pick_open_neighbor(hero)
+				notes.append("Triệu hồi Khuyển thú đồng hành (%d SL)!" % ally_hound_hp)
 		"guard":
-			notes.append("Thủ thế và hồi 1 chân nguyên." if action_qi > previous_qi else "Bạn vào thế thủ.")
+			notes.append("Thủ thế · Hồi %d chân nguyên." % (action_qi - previous_qi) if action_qi > previous_qi else "Bạn vào thế thủ.")
 		"jade_skin":
 			notes.append("Ngọc Bì Cổ tạo một lớp bảo hộ.")
 		"white_jade":
@@ -848,32 +1181,73 @@ func take_turn(action: String, target: int = -1) -> Dictionary:
 			leaves -= 1
 			hp += int(preview.healed)
 			notes.append("Sinh Cơ Diệp hồi %d sinh lực." % preview.healed)
-	if relic == "pulse_pearl" and preview.relic_qi > 0:
-		notes.append("Châu Hoàn Nguyên hoàn lại %d chân nguyên." % preview.relic_qi)
+
+	if preview.relic_qi > 0:
+		notes.append("Bảo vật hoàn lại %d chân nguyên." % preview.relic_qi)
 	if pulse_open:
-		notes.append("Né đúng nhịp. Đòn trúng lượt sau được cộng %d sát thương." % PULSE_OPEN_BONUS)
+		notes.append("Né đúng nhịp. Đòn trúng lượt sau cộng %d sát thương." % PULSE_OPEN_BONUS)
+
+	# Allied hound acts after player's main turn if target is still alive
+	if live_ally_hound() >= 0 and wolf_hp > 0 and action != "bind_hound":
+		var ally_target_cell := live_hound() if live_hound() >= 0 and distance(ally_hound_cell, live_hound()) < distance(ally_hound_cell, wolf) else wolf
+		if distance(ally_hound_cell, ally_target_cell) > 1:
+			var best_step := ally_hound_cell
+			var best_d := distance(ally_hound_cell, ally_target_cell)
+			var occupied := [hero, wolf]
+			if live_hound() >= 0:
+				occupied.append(live_hound())
+			for first in neighbors(ally_hound_cell):
+				if first in rocks or first in occupied:
+					continue
+				if distance(first, ally_target_cell) < best_d:
+					best_d = distance(first, ally_target_cell)
+					best_step = first
+				for second in neighbors(first):
+					if second in rocks or second in occupied:
+						continue
+					if distance(second, ally_target_cell) < best_d:
+						best_d = distance(second, ally_target_cell)
+						best_step = second
+			if best_step != ally_hound_cell:
+				var from_cell := ally_hound_cell
+				ally_hound_cell = best_step
+				exchange.ally_events.append({"kind": "move", "from": from_cell, "to": best_step})
+		if distance(ally_hound_cell, ally_target_cell) == 1:
+			var bite := Gu.ALLY_HOUND_BITE
+			if ally_target_cell == live_hound():
+				var dmg := mini(hound_hp, bite)
+				hound_hp -= dmg
+				exchange.hound_damage += dmg
+				exchange.ally_events.append({"kind": "bite", "to": ally_target_cell, "damage": dmg})
+				notes.append("Khuyển thú của bạn táp %d ST vào chó địch." % dmg)
+			elif wolf_hp > 0:
+				var dmg := mini(wolf_hp, bite)
+				wolf_hp -= dmg
+				exchange.wolf_damage += dmg
+				exchange.ally_events.append({"kind": "bite", "to": ally_target_cell, "damage": dmg})
+				notes.append("Khuyển thú của bạn táp %d ST." % dmg)
 
 	if action == "bind_hound":
 		result = VICTORY
-		notes.append("Ngự Khuyển đã thu phục chó hoang. Sinh lực của nó giữ nguyên.")
+		notes.append("Ngự Khuyển đã thu phục chó hoang!")
 	elif wolf_hp <= 0:
 		result = VICTORY
-		notes.append("Cổ sư Nô đạo bại trận. Khuyển thú còn sống rút đi." if live_hound() >= 0 else "Đối thủ đã gục.")
+		notes.append("Đối thủ đã gục.")
 	elif preview.stops_hound and intent.kind in ["nodo_command", "nodo_hound", "nodo_hound_advance"]:
-		notes.append("Khuyển thú đã gục. Lệnh vồ mất hiệu lực.")
+		notes.append("Khuyển thú địch đã gục. Lệnh vồ mất hiệu lực.")
 	elif intent.kind == "nodo_command":
 		if preview.interrupts:
-			notes.append("Đòn trúng cổ sư, ngắt lệnh vồ.")
+			notes.append("Đòn trúng đối thủ, ngắt lệnh vồ.")
 		else:
 			ordered_cell = hero
-			notes.append("Khuyển thú nhận lệnh nhắm ô %s." % cell_name(ordered_cell))
+			notes.append("Khuyển thú địch nhắm ô %s." % cell_name(ordered_cell))
 	elif intent.kind == "nodo_hound_advance":
 		if intent.destination != hound_cell and intent.destination != hero:
 			hound_cell = intent.destination
 			exchange.reaction = "hound_advance"
-			notes.append("Khuyển thú áp sát tới %s." % cell_name(hound_cell))
+			notes.append("Khuyển thú địch áp sát tới %s." % cell_name(hound_cell))
 		else:
-			notes.append("Khuyển thú giữ vị trí.")
+			notes.append("Khuyển thú địch giữ vị trí.")
 	elif intent.kind == "recover":
 		notes.append("Đối thủ hồi thế. Bạn có một lượt an toàn.")
 	elif intent.kind == "advance":
@@ -898,7 +1272,7 @@ func take_turn(action: String, target: int = -1) -> Dictionary:
 		if preview.absorbed > 0:
 			notes.append("Lớp ngọc chặn %d sát thương." % preview.absorbed)
 		if preview.relic_block > 0:
-			notes.append("%s chặn thêm %d sát thương." % [Goods.RELICS[relic][0], preview.relic_block])
+			notes.append("Bảo vật chặn thêm %d sát thương." % preview.relic_block)
 		if preview.qi_drained > 0:
 			notes.append("Độc rút %d chân nguyên." % preview.qi_drained)
 		if counter_ready and (not had_counter or action == "strike"):
@@ -910,13 +1284,14 @@ func take_turn(action: String, target: int = -1) -> Dictionary:
 		notes.append("Bạn đứng ngoài vùng nước nhiễm điện." if intent.kind == "flood" else "Bạn né được %s." % str(intent.name).to_lower())
 
 	if preview.stops_hound and intent.kind not in ["nodo_hound", "nodo_hound_advance", "nodo_command"]:
-		notes.append("Khuyển thú đã gục.")
+		notes.append("Khuyển thú địch đã gục.")
 	if intent.kind in ["nodo_hound", "nodo_hound_advance"] or not result.is_empty():
 		ordered_cell = -1
 	if result.is_empty():
 		if intent.kind in ["heavy", "shot", "flood", "ambush", "fall", "core_wave"]:
 			heavy_count += 1
-		recovering = (intent.kind == "heavy" and tactic in ["king", "den", "armored_hound"]) or intent.kind in ["shot", "flood", "ambush", "fall", "thunder", "seal_burst", "core_wave"]
+		recovering = (intent.kind == "heavy" and tactic in ["king", "den", "armored_hound", "tin_guardian"]) or intent.kind in ["shot", "flood", "ambush", "fall", "thunder", "seal_burst", "core_wave"]
+		step_used = false
 		turn += 1
 		forecast()
 	else:
@@ -931,4 +1306,5 @@ func take_turn(action: String, target: int = -1) -> Dictionary:
 		strong_strikes = 0
 		steps_bonus = 0
 		veil_turns = 0
+		step_used = false
 	return exchange

@@ -69,18 +69,20 @@ func exercise() -> void:
 	key(KEY_1)
 	verify(scene.selecting, "Keyboard failed to select move mode")
 	key(KEY_RIGHT)
-	verify(scene.target_cell == 18 and "chịu 12 sát thương" in scene.hint_label.text, "Dangerous legal target is unclear")
+	verify(scene.target_cell == 18 and "Bước nhẹ 1 ô (GIỮ LƯỢT)" in scene.hint_label.text, "Quick-step target forecast is unclear: " + scene.hint_label.text)
+	key(KEY_ENTER)
+	await wait_turn(scene)
+	verify(scene.state.turn == 1 and scene.state.step_used and scene.state.hero == 18 and scene.state.hp == 48,
+		"Quick-step should keep turn 1 and take 0 damage: turn %d, hero %d, hp %d" % [scene.state.turn, scene.state.hero, scene.state.hp])
+	key(KEY_1)
 	key(KEY_UP)
-	verify(scene.target_cell == 10 and "né được đòn" in scene.hint_label.text, "Safe destination forecast is missing")
-	var path: Array = scene.state.preview_action("move", 10).path
-	verify(path == [9, 10], "Move preview must find an orthogonal path")
+	verify(scene.target_cell == 10 and "Né được đòn" in scene.hint_label.text, "Safe second-step destination forecast is missing: " + scene.hint_label.text)
 	await capture("godot-chon-o.png")
 	await hold(.7)
 	key(KEY_ENTER)
 	await wait_turn(scene)
-	verify(scene.state.turn == 2 and scene.state.hero == 10 and scene.state.hp == 48,
-		"Valid dodge through board input failed: turn %d, cell %d, HP %d, pointer cell %d" %
-		[scene.state.turn, scene.state.hero, scene.state.hp, scene.field.mouse_cell])
+	verify(scene.state.turn == 2 and not scene.state.step_used and scene.state.hero == 10 and scene.state.hp == 48,
+		"Move after quick-step should end turn 1 cleanly: turn %d, cell %d, HP %d" % [scene.state.turn, scene.state.hero, scene.state.hp])
 	await hold(.3)
 	key(KEY_3)
 	key(KEY_3)
@@ -121,7 +123,7 @@ func exercise() -> void:
 	key(KEY_1)
 	click(scene.field.position + scene.field.cell_center(10))
 	await wait_turn(scene)
-	verify(scene.state.hero == 10 and scene.state.turn == 2, "Mouse could not commit a selected cell")
+	verify(scene.state.hero == 10 and scene.state.turn == 2, "Mouse could not commit a 2-tile move")
 	if not failed:
-		print("Godot preview passed: forecasts, keyboard and mouse path, committed contact, duplicate key, win, guard, loss, retry")
+		print("Godot preview passed: quick-step free move, sprint, forecasts, strike/moon, win, +2 QI guard, loss, retry")
 	quit(1 if failed else 0)

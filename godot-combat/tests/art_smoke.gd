@@ -26,7 +26,7 @@ func capture(name: String) -> void:
 
 
 func training(overrides: Dictionary = {}) -> Control:
-	var options := {"stage": Run.CHAPTER_TWO, "room": 3, "tactic": "storm", "hero": "huyen-bao",
+	var options := {"stage": Run.NODE_DEFS.c2_ridge, "room": 1, "tactic": "storm", "hero": "huyen-bao",
 		"grade": "Giáp đẳng", "hp": 24, "qi": 4, "max_qi": 7, "jade_skin": true, "leaves": 1}
 	options.merge(overrides, true)
 	var scene := Scene.instantiate()
@@ -136,13 +136,13 @@ func exercise() -> void:
 	await test_cast("stone_veil", {"starter_gu": "stone_veil", "moon_equipped": false, "jade_skin": false})
 	await test_cast("scale_veil", {"refined_gu": "scale_veil", "starter_gu": "stone_veil", "moon_equipped": false, "jade_skin": false})
 	await test_moon_edge()
-	var ford := training({"stage": Run.THUNDER_FORD, "room": 4, "tactic": "ford"})
+	var ford := training({"stage": Run.NODE_DEFS.c2_ford, "room": 4, "tactic": "ford"})
 	check(ford.field.water_mask(Vector2i(2, 2)) == 6 and ford.field.water_mask(Vector2i(3, 2)) == 14,
 		"Water masks must match the actual wet tile adjacency")
 	await capture("godot-art-suoi-sam.png")
 	ford.queue_free()
 	await process_frame
-	var canyon := training({"stage": Run.AMBUSH_PASS, "room": 5, "tactic": "ambush", "hero": "ao-reu"})
+	var canyon := training({"stage": Run.NODE_DEFS.c2_ambush, "room": 5, "tactic": "ambush", "hero": "ao-reu"})
 	canyon.choose("guard")
 	await wait_turn(canyon)
 	canyon.choose("guard")

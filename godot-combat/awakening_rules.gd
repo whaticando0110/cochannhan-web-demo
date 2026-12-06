@@ -6,6 +6,13 @@ const BANK := 6
 const HOPE := [Vector2i(8, 4), Vector2i(14, 3), Vector2i(20, 3), Vector2i(26, 4),
 	Vector2i(32, 5), Vector2i(38, 5), Vector2i(44, 4)]
 
+const TIER_PERKS := [
+	{"stones": 11, "leaves": 2, "trait": "Tâm cảnh 500 năm · Khởi đầu dư nguyên thạch & Sinh Cơ Diệp."},
+	{"stones": 8, "leaves": 1, "trait": "Căn cơ vững chãi · Tài nguyên & Nguyên Hải cân bằng."},
+	{"stones": 5, "leaves": 1, "trait": "Tinh anh gia tộc · Nguyên Hải rộng mở."},
+	{"stones": 2, "leaves": 0, "trait": "Thiên tài Giáp đẳng · Trữ lượng Chân nguyên tối đa."},
+]
+
 var position := Vector2i(1, 4)
 var depth := 0
 var limit: int
@@ -45,8 +52,17 @@ static func profile_for(hero: String, steps: int) -> Dictionary:
 	@warning_ignore("integer_division")
 	var tier := steps / 10 - 1
 	var percent := roundi(20 + 20 * tier + (steps - (tier + 1) * 10) * 17.0 / 9.0)
-	return {"hero": hero, "depth": steps, "grade": ["Đinh đẳng", "Bính đẳng", "Ất đẳng", "Giáp đẳng"][tier],
-		"sea_pct": percent, "max_qi": 4 + tier}
+	var perk: Dictionary = TIER_PERKS[tier]
+	return {
+		"hero": hero,
+		"depth": steps,
+		"grade": ["Đinh đẳng", "Bính đẳng", "Ất đẳng", "Giáp đẳng"][tier],
+		"sea_pct": percent,
+		"max_qi": 4 + tier,
+		"stones": perk.stones,
+		"leaves": perk.leaves,
+		"trait": perk.trait,
+	}
 
 
 func finished() -> bool:

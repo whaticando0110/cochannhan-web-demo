@@ -4,365 +4,351 @@ const Rules = preload("res://battle_rules.gd")
 const Awakening = preload("res://awakening_rules.gd")
 const Gu = preload("res://gu_catalog.gd")
 const Goods = preload("res://waypoint_goods.gd")
-const Pack = preload("res://kennel_pack.gd")
 const TinRefinement = preload("res://tin_refinement.gd")
-const BaoTrial = preload("res://bao_trial.gd")
-const CURRENT_VERSION := 30
-const EARLY_GU_VERSION := 30
-const KENNEL_EIGHT_VERSION := 29
-const KENNEL_SEVEN_VERSION := 28
-const KENNEL_SIX_VERSION := 27
-const KENNEL_FIVE_VERSION := 26
-const BAO_VERSION := 25
-const TIN_VERSION := 24
-const KENNEL_FOUR_VERSION := 23
-const OWNED_VEIL_VERSION := 22
-const FOUR_FLAVORS_VERSION := 21
-const WHITE_JADE_VERSION := 20
-const GU_BOOK_ACTIONS := ["refine_owned_jade", "study_white_light", "refine_owned_brew", "refine_owned_veil"]
-const GU_BOOK_VERSION := 19
-const GU_SHOP_VERSION := 18
-const RIDGE_FLOOR := 3
-const FORD_FLOOR := 4
-const AMBUSH_FLOOR := 5
-const BOSS_FLOOR := 6
-const BOSS_VERSION := 9
-const MARSH_FLOOR := 7
-const MARSH_VERSION := 10
-const WIND_FLOOR := 8
-const WIND_VERSION := 11
-const ALTAR_FLOOR := 9
-const ALTAR_VERSION := 12
-const PULSE_FLOOR := 10
-const PULSE_VERSION := 13
-const XOA_FLOOR := 11
-const XOA_VERSION := 14
-const NODO_FLOOR := 12
-const NODO_VERSION := 15
-const KENNEL_FLOOR := 13
-const KENNEL_VERSION := 16
-const KENNEL_TWO_FLOOR := 14
-const KENNEL_TWO_VERSION := 17
-const KENNEL_THREE_FLOOR := 15
-const KENNEL_THREE_VERSION := 18
-const KENNEL_FOUR_FLOOR := 16
-const TIN_FLOOR := 17
-const BAO_FLOOR := 18
-const KENNEL_FIVE_FLOOR := 19
-const KENNEL_SIX_FLOOR := 20
-const KENNEL_SEVEN_FLOOR := 21
-const KENNEL_EIGHT_FLOOR := 22
-const FLOORS := [
-	{"name": "Rìa rừng Thanh Mao", "enemy": "Điện Lang", "damage": 12, "bite": 8, "hp": 48,
-		"heavy": "Vồ mồi", "pace": 1, "rooms": [[3, 12, 30, 34], [4, 10, 27, 36], [2, 13, 25, 37]]},
-	{"name": "Khe đá Hoang Nha", "enemy": "Điện Lang tinh anh", "damage": 17, "bite": 11, "hp": 62,
-		"heavy": "Vồ xuyên khe", "pace": 2, "rooms": [[5, 12, 26, 36], [3, 10, 29, 38], [2, 11, 26, 35]]},
-	{"name": "Hang Cuồng Điện Lang", "enemy": "Cuồng Điện Lang", "damage": 23, "bite": 13, "hp": 84,
-		"heavy": "Cuồng lôi vồ", "pace": 2, "rooms": [[2, 11, 28, 35], [5, 10, 29, 34], [3, 13, 26, 36]]},
+
+const CURRENT_VERSION := 31
+
+const NODE_DEFS := {
+	# Chapter I — Thanh Mao Sơn (Rank I)
+	"c1_edge": {
+		"chapter": 1, "col": 0, "row": 1, "type": "battle", "badge": "Khởi hành",
+		"name": "Rìa rừng Thanh Mao", "desc": "Bầy Điện Lang đầu tiên rình rập ngoài sơn trại.",
+		"enemy": "Điện Lang", "hp": 46, "damage": 12, "bite": 8, "heavy": "Vồ mồi", "pace": 1, "tactic": "", "room": 0,
+		"rocks": [[3, 12, 30, 34], [4, 10, 27, 36], [2, 13, 25, 37]],
+		"stones": 4, "next": ["c1_ravine", "c1_market", "c1_elite"],
+	},
+	"c1_ravine": {
+		"chapter": 1, "col": 1, "row": 0, "type": "battle", "badge": "Chiến đấu",
+		"name": "Khe đá Hoang Nha", "desc": "Vách đá che chắn tầm nhìn; tận dụng địa hình để phản kích.",
+		"enemy": "Điện Lang", "hp": 56, "damage": 14, "bite": 9, "heavy": "Vồ qua khe", "pace": 1, "tactic": "ravine", "room": 1,
+		"rocks": [[4, 11, 20, 30], [5, 12, 19, 37], [2, 13, 18, 35]],
+		"stones": 4, "next": ["c1_boss"],
+	},
+	"c1_market": {
+		"chapter": 1, "col": 1, "row": 1, "type": "camp", "badge": "Sơn Trại",
+		"name": "Chợ Sơn Trại", "desc": "Băng bó, tĩnh tọa và mua Cổ trùng Nhất chuyển hoặc bảo vật.",
+		"enemy": "Thương nhân", "stones": 0, "next": ["c1_boss"],
+	},
+	"c1_elite": {
+		"chapter": 1, "col": 1, "row": 2, "type": "battle", "badge": "Tinh anh",
+		"name": "Lối săn tinh anh", "desc": "Điện Lang lao xuyên hàng dọc. Thưởng Cổ & Bảo vật.",
+		"enemy": "Điện Lang tinh anh", "hp": 64, "damage": 17, "bite": 11, "heavy": "Vồ xuyên khe", "pace": 2, "tactic": "elite", "room": 1,
+		"rocks": [[5, 12, 26, 36], [3, 10, 29, 38], [2, 11, 26, 35]],
+		"stones": 6, "next": ["c1_boss"],
+	},
+	"c1_boss": {
+		"chapter": 1, "col": 2, "row": 1, "type": "battle", "badge": "Thủ lĩnh I",
+		"name": "Hang Cuồng Điện Lang", "desc": "Vượt qua Cuồng Điện Lang để đột phá lên Nhị chuyển!",
+		"enemy": "Cuồng Điện Lang", "hp": 84, "damage": 22, "bite": 13, "heavy": "Cuồng lôi vồ", "pace": 2, "tactic": "king", "room": 2,
+		"rocks": [[2, 11, 28, 35], [5, 10, 29, 34], [3, 13, 26, 36]],
+		"stones": 6, "breakthrough": 2, "next": ["c2_ridge", "c2_ford"],
+	},
+
+	# Chapter II — Suối Sấm & Hẻm Đá (Rank II)
+	"c2_ridge": {
+		"chapter": 2, "col": 0, "row": 0, "type": "battle", "badge": "Chiến đấu",
+		"name": "Sườn đá Mù Sương", "desc": "Sói phóng hồ quang tầm xa từ phía sau mỏm đá.",
+		"enemy": "Điện Lang phóng lôi", "hp": 72, "damage": 16, "bite": 10, "heavy": "Hồ quang", "pace": 1, "tactic": "storm", "room": 1,
+		"wolf_cell": 22, "rocks": [[4, 12, 26, 37], [5, 11, 29, 34], [3, 10, 27, 36]],
+		"stones": 5, "next": ["c2_hub", "c2_elite_den"],
+	},
+	"c2_ford": {
+		"chapter": 2, "col": 0, "row": 2, "type": "battle", "badge": "Thủy chiến",
+		"name": "Bãi Đá Suối Sấm", "desc": "Mặt nước dẫn điện sáng tím theo chu kỳ. Tránh nước khi báo sấm.",
+		"enemy": "Điện Lang dẫn lôi", "hp": 78, "damage": 17, "bite": 10, "heavy": "Hồ quang", "pace": 1, "tactic": "ford", "room": 4,
+		"wolf_cell": 22, "rocks": [[5, 11, 28, 35], [4, 12, 27, 38], [3, 13, 29, 34]],
+		"water": [[18, 19, 20, 21, 26, 27], [10, 11, 18, 19, 20, 21], [18, 19, 20, 21, 27, 28]],
+		"stones": 5, "next": ["c2_hub", "c2_elite_den"],
+	},
+	"c2_hub": {
+		"chapter": 2, "col": 1, "row": 0, "type": "camp", "badge": "Trạm Dừng",
+		"name": "Trạm Dừng Sơn Đạo", "desc": "Mua nguyên liệu Nhị chuyển, Sinh Cơ Diệp và Bảo vật.",
+		"enemy": "Lữ khách", "stones": 0, "next": ["c2_ambush", "c2_marsh"],
+	},
+	"c2_elite_den": {
+		"chapter": 2, "col": 1, "row": 2, "type": "battle", "badge": "Tinh anh",
+		"name": "Ổ Điện Lang Đầu Đàn", "desc": "Đầu đàn hung hãn. Hạ gục để đoạt Nanh Tinh Anh.",
+		"enemy": "Điện Lang đầu đàn", "hp": 96, "damage": 21, "bite": 12, "heavy": "Vồ giữ ổ", "pace": 2, "tactic": "den", "room": 1,
+		"wolf_cell": 21, "rocks": [[4, 11, 22, 27, 35], [5, 12, 19, 26, 38], [3, 13, 20, 29, 34]],
+		"stones": 7, "next": ["c2_ambush", "c2_marsh"],
+	},
+	"c2_ambush": {
+		"chapter": 2, "col": 2, "row": 0, "type": "battle", "badge": "Hiểm địa",
+		"name": "Hẻm Đá Phục Kích", "desc": "Ô nứt giáng đá rơi. Quan sát dấu hiệu trên mặt đất.",
+		"enemy": "Điện Lang phục kích", "hp": 86, "damage": 17, "bite": 10, "heavy": "Vồ phục kích", "pace": 2, "tactic": "ambush", "room": 5,
+		"wolf_cell": 22, "rocks": [[4, 11, 13, 26, 35], [3, 12, 27, 29, 36], [2, 10, 14, 25, 34]],
+		"cracks": [[19, 20, 21, 27, 28], [18, 19, 20, 21, 28], [18, 19, 20, 21, 28, 29]],
+		"stones": 5, "next": ["c2_boss"],
+	},
+	"c2_marsh": {
+		"chapter": 2, "col": 2, "row": 2, "type": "battle", "badge": "Đầm Độc",
+		"name": "Đầm Rễ Độc", "desc": "Nước độc rút chân nguyên khi bị trúng đòn.",
+		"enemy": "Điện Lang nhiễm độc", "hp": 94, "damage": 18, "bite": 10, "heavy": "Phun độc", "pace": 1, "tactic": "marsh", "room": 4,
+		"wolf_cell": 21, "rocks": [[4, 12, 26, 37], [3, 13, 27, 36], [5, 11, 28, 35]],
+		"water": [[9, 10, 17, 18, 25, 29, 30, 33, 34, 38, 39], [8, 9, 16, 17, 18, 22, 23, 30, 31, 34], [9, 10, 17, 18, 25, 22, 23, 30, 31, 38]],
+		"stones": 6, "next": ["c2_boss"],
+	},
+	"c2_boss": {
+		"chapter": 2, "col": 3, "row": 1, "type": "battle", "badge": "Thủ lĩnh II",
+		"name": "Lôi Nha Đài", "desc": "Chiến thắng Lôi Nha Trấn Ải để bước vào Tam chuyển Bạch Ngân!",
+		"enemy": "Lôi Nha Trấn Ải", "hp": 110, "damage": 20, "bite": 12, "heavy": "Lôi quét ngang", "pace": 2, "tactic": "thunder_boss", "room": 2,
+		"wolf_cell": 21, "rocks": [[3, 12, 27, 35], [4, 11, 26, 37], [5, 13, 28, 34]],
+		"stones": 8, "breakthrough": 3, "next": ["c3_wind", "c3_altar"],
+	},
+
+	# Chapter III — Tam Xoa Cổ Trận (Rank III)
+	"c3_wind": {
+		"chapter": 3, "col": 0, "row": 0, "type": "battle", "badge": "Phong Ấn",
+		"name": "Hẻm Hàn Phong", "desc": "Gió rét quét dọc từng hàng trừ ô khuất sau tảng đá.",
+		"enemy": "Điện Lang Hàn Phong", "hp": 116, "damage": 19, "bite": 12, "heavy": "Gió cắt", "pace": 2, "tactic": "wind_pass", "room": 5,
+		"wolf_cell": 21, "rocks": [[4, 10, 25, 35, 37], [3, 8, 19, 28, 37], [6, 10, 19, 24, 36]],
+		"stones": 6, "next": ["c3_shop", "c3_nodo"],
+	},
+	"c3_altar": {
+		"chapter": 3, "col": 0, "row": 2, "type": "battle", "badge": "Cổ Trận",
+		"name": "Đài Trấn Ấn", "desc": "Bước lên ô ấn tím để phá lớp Thạch Giáp dày của địch.",
+		"enemy": "Thạch Giáp Lang", "hp": 120, "damage": 18, "bite": 12, "heavy": "Chấn Ấn", "pace": 2, "tactic": "seal_altar", "room": 2,
+		"wolf_cell": 21, "rocks": [[4, 11, 27, 35], [3, 13, 25, 35], [5, 10, 26, 36]],
+		"runes": [[19, 28], [1, 20], [19, 12]],
+		"stones": 6, "next": ["c3_shop", "c3_nodo"],
+	},
+	"c3_shop": {
+		"chapter": 3, "col": 1, "row": 0, "type": "camp", "badge": "Cổ Các",
+		"name": "Cổ Các Tam Xoa", "desc": "Dưỡng mạch mở rộng Chân nguyên (+1 trần), mua Bảo vật & Cổ.",
+		"enemy": "Chưởng quỹ", "rite": true, "stones": 0, "next": ["c3_boss"],
+	},
+	"c3_nodo": {
+		"chapter": 3, "col": 1, "row": 2, "type": "battle", "badge": "Cổ sư Địch",
+		"name": "Đường Núi Tam Xoa", "desc": "Đối đầu Cổ sư Nô đạo cùng Khuyển thú hộ vệ!",
+		"enemy": "Cổ sư Nô đạo", "hp": 106, "damage": 19, "bite": 10, "heavy": "Khuyển thú vồ", "pace": 2, "tactic": "nodo", "room": 1,
+		"wolf_cell": 21, "hound_hp": 40, "hound_cells": [29, 28, 25],
+		"rocks": [[4, 11, 26, 35], [3, 14, 27, 37], [5, 10, 19, 34]],
+		"stones": 7, "next": ["c3_boss"],
+	},
+	"c3_boss": {
+		"chapter": 3, "col": 2, "row": 1, "type": "battle", "badge": "Thủ lĩnh III",
+		"name": "Điện Trấn Mạch", "desc": "Đánh bại Thạch Vương để mở ba cột sáng Phúc Địa Tam Vương!",
+		"enemy": "Thạch Vương", "hp": 138, "damage": 19, "bite": 12, "heavy": "Nội Chấn", "pace": 2, "tactic": "pulse_boss", "room": 2,
+		"wolf_cell": 21, "rocks": [[4, 10, 27, 35], [3, 12, 26, 37], [5, 11, 28, 34]],
+		"stones": 8, "breakthrough": 4, "next": ["c4_kennel_1", "c4_tin_1", "c4_bao_1"],
+	},
+
+	# Chapter IV — Truyền Thừa Tam Vương (Full Build Kept!)
+	"c4_kennel_1": {
+		"chapter": 4, "col": 0, "row": 0, "type": "battle", "badge": "Khuyển Vương I",
+		"name": "Hẻm Bách Khuyển", "desc": "Giữ toàn bộ Cổ & Bảo vật, dẫn Khuyển thú đồng hành phá ải Chó Thiết Giáp.",
+		"enemy": "Chó Thiết Giáp", "hp": 130, "damage": 19, "bite": 12, "heavy": "Húc giáp", "pace": 2, "tactic": "armored_hound", "room": 1,
+		"wolf_cell": 21, "ally_hound_hp": 28, "rocks": [[4, 11, 27, 35], [3, 13, 26, 37], [5, 10, 18, 34]],
+		"stones": 6, "next": ["c4_kennel_boss"],
+	},
+	"c4_kennel_boss": {
+		"chapter": 4, "col": 1, "row": 0, "type": "battle", "badge": "Khuyển Vương",
+		"name": "Khuyển Vương Bảo Điện", "desc": "Đại chiến Khuyển Vương Thú Hoàng với toàn bộ bộ Cổ và Khuyển thú của bạn.",
+		"enemy": "Khuyển Vương Thú Hoàng", "hp": 152, "damage": 21, "bite": 13, "heavy": "Vương Khuyển Lệnh", "pace": 2, "tactic": "kennel_boss", "room": 2,
+		"wolf_cell": 21, "hound_hp": 44, "hound_cells": [29, 28, 25], "ally_hound_hp": 28,
+		"rocks": [[4, 11, 26, 35], [3, 14, 27, 37], [5, 10, 19, 34]],
+		"stones": 0, "victory_crest": "hound_crest", "next": [],
+	},
+	"c4_tin_1": {
+		"chapter": 4, "col": 0, "row": 1, "type": "tin", "badge": "Tín Vương I",
+		"name": "Đài Luyện Trong Sương", "desc": "So tài luyện Hạc Giấy Cổ với Người Lông bằng Chân nguyên thật của bạn.",
+		"enemy": "Người Lông", "stones": 6, "next": ["c4_tin_boss"],
+	},
+	"c4_tin_boss": {
+		"chapter": 4, "col": 1, "row": 1, "type": "battle", "badge": "Tín Vương",
+		"name": "Cung Tín Vương", "desc": "Mang Ấn Tín Vương đối đầu Hộ Pháp Tín Vương trên chiến trường Cổ sư.",
+		"enemy": "Hộ Pháp Tín Vương", "hp": 150, "damage": 21, "bite": 12, "heavy": "Tín Hạc Trảm Hàng", "pace": 2, "tactic": "tin_guardian", "room": 2,
+		"wolf_cell": 21, "rocks": [[4, 11, 26, 36], [3, 12, 27, 35], [5, 10, 28, 34]],
+		"stones": 0, "victory_crest": "crane_crest", "next": [],
+	},
+	"c4_bao_1": {
+		"chapter": 4, "col": 0, "row": 2, "type": "battle", "badge": "Bạo Vương I",
+		"name": "Bãi Đá Núi Lửa", "desc": "Nhận Bạo Trứng Cổ và vượt qua Thú Lửa giữa khe dung nham.",
+		"enemy": "Thú Lửa Núi Trọc", "hp": 136, "damage": 20, "bite": 12, "heavy": "Nham Bạo", "pace": 2, "tactic": "bao_volcano", "room": 5,
+		"wolf_cell": 22, "rocks": [[9, 12, 18, 28], [5, 13, 25, 36], [4, 11, 26, 35]],
+		"cracks": [[19, 20, 21, 27], [17, 18, 19, 28], [18, 20, 27, 29]],
+		"stones": 6, "next": ["c4_bao_boss"],
+	},
+	"c4_bao_boss": {
+		"chapter": 4, "col": 1, "row": 2, "type": "battle", "badge": "Bạo Vương",
+		"name": "Điện Bạo Vương", "desc": "Mang Ấn Bạo Vương quyết chiến Hỏa Linh Vương để đoạt Truyền Thừa Đỏ!",
+		"enemy": "Hỏa Linh Vương", "hp": 164, "damage": 22, "bite": 13, "heavy": "Hỏa Ngục Chấn", "pace": 2, "tactic": "bao_volcano", "room": 2,
+		"wolf_cell": 21, "rocks": [[3, 12, 26, 35], [4, 11, 27, 36], [5, 13, 28, 34]],
+		"cracks": [[16, 17, 18, 25, 29], [10, 19, 20, 28, 33], [11, 18, 22, 27, 35]],
+		"stones": 0, "victory_crest": "blast_crest", "next": [],
+	},
+}
+
+const ALL_SHOP_ITEMS := [
+	"buy_leaf", "buy_small_light", "buy_jade_skin", "buy_brew",
+	"buy_stone_veil", "buy_white_boar", "buy_wine_set", "buy_fish_scale", "buy_relic",
 ]
-const ROUTES := {
-	"ravine": {"name": "Khe đá Hoang Nha", "enemy": "Điện Lang", "damage": 14, "bite": 9, "hp": 56,
-		"heavy": "Vồ qua khe", "pace": 1, "rooms": [[4, 11, 25, 30], [5, 12, 27, 37], [2, 13, 26, 35]]},
-	"elite": {"name": "Lối săn tinh anh", "enemy": "Điện Lang tinh anh", "damage": 17, "bite": 11, "hp": 62,
-		"heavy": "Vồ xuyên khe", "pace": 2, "rooms": [[5, 12, 26, 36], [3, 10, 29, 38], [2, 11, 26, 35]]},
-}
-const RAVINE_COVERS := [[4, 11, 20, 30], [5, 12, 19, 37], [2, 13, 18, 35]]
-const CHAPTER_TWO := {"name": "Sườn đá Mù Sương", "enemy": "Điện Lang phóng lôi", "damage": 16,
-	"bite": 9, "hp": 72, "heavy": "Hồ quang", "pace": 1, "wolf_cell": 22,
-	"rooms": [[4, 12, 26, 37], [5, 11, 29, 34], [3, 10, 27, 36]]}
-const THUNDER_FORD := {"name": "Bãi Đá Suối Sấm", "enemy": "Điện Lang dẫn lôi", "damage": 18,
-	"bite": 10, "hp": 76, "heavy": "Hồ quang", "pace": 1, "wolf_cell": 22,
-	"rooms": [[5, 11, 28, 35], [4, 12, 27, 38], [3, 13, 29, 34]],
-	"water": [[18, 19, 20, 21, 26, 27], [10, 11, 18, 19, 20, 21], [18, 19, 20, 21, 27, 28]]}
-const AMBUSH_PASS := {"name": "Hẻm Đá Phục Kích", "enemy": "Điện Lang phục kích", "damage": 17,
-	"bite": 10, "hp": 82, "heavy": "Vồ phục kích", "pace": 2, "wolf_cell": 22,
-	"rooms": [[4, 11, 13, 26, 35], [3, 12, 27, 29, 36], [2, 10, 14, 25, 34]],
-	"cracks": [[19, 20, 21, 27, 28], [18, 19, 20, 21, 28], [18, 19, 20, 21, 28, 29]]}
-const ELITE_DEN := {"name": "Ổ Điện Lang", "enemy": "Điện Lang đầu đàn", "damage": 21,
-	"bite": 12, "hp": 96, "heavy": "Vồ giữ ổ", "pace": 2, "wolf_cell": 21,
-	"rooms": [[4, 11, 22, 27, 35], [5, 12, 19, 26, 38], [3, 13, 20, 29, 34]]}
-const THUNDER_GATE := {"name": "Lôi Nha Đài", "enemy": "Lôi Nha Trấn Ải", "damage": 20,
-	"bite": 12, "hp": 108, "heavy": "Lôi quét ngang", "pace": 2, "wolf_cell": 21,
-	"rooms": [[3, 12, 27, 35], [4, 11, 26, 37], [5, 13, 28, 34]]}
-const POISON_MARSH := {"name": "Đầm Rễ Độc", "enemy": "Điện Lang nhiễm độc", "damage": 18,
-	"bite": 10, "hp": 112, "heavy": "Phun độc", "pace": 1, "wolf_cell": 21,
-	"rooms": [[4, 12, 26, 37], [3, 13, 27, 36], [5, 11, 28, 35]],
-	"water": [[9, 10, 17, 18, 25, 29, 30, 33, 34, 38, 39],
-		[8, 9, 16, 17, 18, 22, 23, 30, 31, 34], [9, 10, 17, 18, 25, 22, 23, 30, 31, 38]]}
-const MARSH_HEAL := 30
-const MARSH_QI := 4
-const TONIC_HEAL := 18
-const TONIC_LEAVES := 2
-const MARSH_REWARDS := {"purifying_dew": "Tinh Lộ Tịnh Mạch", "marsh_tonic": "Cao giải độc"}
-const WIND_PASS := {"name": "Hẻm Hàn Phong", "enemy": "Điện Lang Hàn Phong", "damage": 19,
-	"bite": 12, "hp": 120, "heavy": "Gió cắt", "pace": 2, "wolf_cell": 21,
-	"rooms": [[4, 10, 25, 35, 37], [3, 8, 19, 28, 37], [6, 10, 19, 24, 36]]}
-const WIND_HEAL := 24
-const WIND_QI := 3
-const WIND_SUPPLY_QI := 3
-const WIND_SUPPLY_LEAVES := 2
-const WIND_REWARDS := {"wind_seal": "Ấn Dẫn Phong", "wind_supplies": "Túi Hàn Dược"}
-const SEAL_ALTAR := {"name": "Đài Trấn Ấn", "enemy": "Thạch Giáp Lang", "damage": 18,
-	"bite": 12, "hp": 124, "heavy": "Chấn Ấn", "pace": 2, "wolf_cell": 21,
-	"rooms": [[4, 11, 27, 35], [3, 13, 25, 35], [5, 10, 26, 36]],
-	"runes": [[19, 28], [1, 20], [19, 12]]}
-const ALTAR_HEAL := 24
-const ALTAR_QI := 2
-const ALTAR_STRIKE_BONUS := 3
-const ALTAR_CACHE_STONES := 6
-const ALTAR_REWARDS := {"stone_marrow": "Thạch Tủy Luyện Thể", "altar_cache": "Hộp tiếp tế cổ trận"}
-const PULSE_HALL := {"name": "Điện Trấn Mạch", "enemy": "Thạch Vương", "damage": 18,
-	"bite": 12, "hp": 140, "heavy": "Nội Chấn", "pace": 2, "wolf_cell": 21,
-	"rooms": [[4, 10, 27, 35], [3, 12, 26, 37], [5, 11, 28, 34]]}
-const PULSE_HEAL := 30
-const PULSE_QI := 3
-const PULSE_RITE_PRICE := 8
-const PULSE_RITE_HEAL := 6
-const PULSE_CACHE_STONES := 8
-const PULSE_CACHE_LEAVES := 2
-const PULSE_SEAL := "Ấn Trấn Mạch"
-const PULSE_REWARDS := {"pulse_pearl": "Châu Hoàn Nguyên", "pulse_cache": "Rương Trấn Mạch"}
-const XOA_TRAIL := {"name": "Bãi đá chân núi Tam Xoa", "enemy": "Chó Thiết Giáp", "damage": 18,
-	"bite": 12, "hp": 132, "heavy": "Húc giáp", "pace": 2, "wolf_cell": 21,
-	"rooms": [[4, 11, 27, 35], [3, 13, 26, 37], [5, 10, 18, 34]]}
-const XOA_HEAL := 22
-const XOA_QI := 2
-const XOA_HIDE_PRICE := 7
-const XOA_REWARDS := {"iron_hide": "Giáp da Thiết Giáp", "sell_iron_hide": "Đổi da lấy nguyên thạch"}
-const NODO_ROAD := {"name": "Đường núi Tam Xoa", "enemy": "Cổ sư Nô đạo", "damage": 19,
-	"bite": 10, "hp": 104, "heavy": "Khuyển thú vồ", "pace": 2, "wolf_cell": 21, "hound_hp": 40,
-	"hound_cells": [29, 28, 25], "rooms": [[4, 11, 26, 35], [3, 14, 27, 37], [5, 10, 19, 34]]}
-const NODO_HEAL := 21
-const NODO_QI := 3
-const NODO_REST_HEAL := 10
-const NODO_SUPPLY_PRICE := 6
-const NODO_SUPPLY_LEAVES := 2
-const NODO_CAMP := {"nodo_rest": "Nghỉ lấy sức", "nodo_supplies": "Đổi lấy Sinh Cơ Diệp"}
-const KENNEL_TRIAL := {"name": "Bãi cỏ phúc địa", "enemy": "Chó hoang", "damage": 11,
-	"bite": 11, "hp": 32, "heavy": "Táp", "pace": 2,
-	"rooms": [[4, 11, 27, 35], [3, 19, 26, 37], [5, 12, 20, 35]]}
-const KENNEL_TWO := {"name": "Gò cỏ úa", "enemy": "Đàn chó hoang"}
-const KENNEL_THREE := {"name": "Hố đá dưới gò cỏ", "enemy": "Đàn chó hoang"}
-const KENNEL_FOUR := {"name": "Khe đá hai lối", "enemy": "Đàn chó hoang"}
-const KENNEL_FIVE := {"name": "Hẻm Vọng Thanh", "enemy": "Đàn chó đầu khe"}
-const KENNEL_SIX := {"name": "Bãi đá Chặn Đường", "enemy": "Đàn chó chặn lối"}
-const KENNEL_SEVEN := {"name": "Khe đá Hàm Sói", "enemy": "Đàn chó phục kích"}
-const KENNEL_EIGHT := {"name": "Ngã ba Vách Đá", "enemy": "Đàn chó hai lối"}
-const TIN_TRIAL := {"name": "Đài luyện trong sương", "enemy": "Người Lông"}
-const BAO_TRIAL := {"name": "Bãi đá núi lửa", "enemy": "Người Trứng Gà Đỏ"}
-const KENNEL_FORMATIONS := {
-	"ridge_hold": ["Giữ cửa khe", "Xuất phát ở cửa khe bên trái, nơi dễ chặn đường áp sát."],
-	"ridge_flank": ["Vòng qua mỏm phải", "Xuất phát ở mỏm phải, gần lối vòng qua sườn đá."],
-}
-const SMALL_LIGHT_BUNDLE := 3
-const SMALL_LIGHT_PRICE := 4
-const BREW_BUNDLE := 2
-const WINE_SET_PRICE := 2
-const GU_SHOP_STOCK := {
-	"buy_small_light": {"gu": "small_light", "count": SMALL_LIGHT_BUNDLE, "price": SMALL_LIGHT_PRICE, "version": GU_SHOP_VERSION},
-	"buy_jade_skin": {"gu": "jade_skin", "count": 1, "price": 3, "version": GU_BOOK_VERSION},
-	"buy_brew": {"gu": "brew", "count": BREW_BUNDLE, "price": 4, "version": FOUR_FLAVORS_VERSION},
-	"buy_stone_veil": {"gu": "stone_veil", "count": 1, "price": 3, "version": OWNED_VEIL_VERSION},
-	"buy_fish_scale": {"gu": "fish_scale", "count": 1, "price": 2, "version": OWNED_VEIL_VERSION},
-}
-const GU_LOOT := {
-	RIDGE_FLOOR: {"gu": "small_light", "count": 2, "detail": "Túi Cổ mắc trong khe đá sau trận."},
-	FORD_FLOOR: {"gu": "white_boar", "count": 1, "detail": "Hộp Cổ của người đi trước ở bến đá."},
-}
-const BOSS_SEAL := "Ấn Trấn Lôi"
-const BOSS_HEAL := 32
-const BOSS_QI := 4
-const CHAPTER_HEAL := 18
-const CHAPTER_QI := 3
-const FORD_HEAL := 20
-const AMBUSH_HEAL := 22
-const LEGACY_REWARDS := {
-	"medicine": ["Dược thảo", "Hồi tối đa 24 sinh lực"],
-	"stone": ["Nguyên thạch", "+1 sức chứa và hồi đầy chân nguyên"],
-	"refine": ["Luyện Nguyệt Quang", "+7 sát thương Nguyệt Quang trong lượt này"],
-}
-const REWARD_NAMES := {
-	"medicine": "Dược thảo",
-	"stone": "Nguyên thạch",
-	"refine": "Luyện Nguyệt Quang",
-	"expand": "Mở rộng Nguyên Hải",
-	"jade_skin": "Ngọc Bì Cổ",
-	"vital_leaf": "Sinh Cơ Diệp",
-	"brew": "Tửu Trùng",
-	"stone_veil": "Ẩn Thạch Cổ",
-	"small_light": "Tiểu Quang Cổ",
-	"white_boar": "Bạch Thỉ Cổ",
-}
-const EARLY_GU_OFFERS := {
-	"jade_skin": "Chặn đòn bằng lớp ngọc.",
-	"brew": "Hồi chân nguyên trong trận.",
-	"stone_veil": "Chuẩn bị bước đi xa.",
-}
-const ROUTE_GU_OFFERS := {
-	"ravine": "small_light",
-	"elite": "white_boar",
-}
-const ROUTE_GU_DETAILS := {
-	"small_light": "Dành để hợp luyện Nguyệt Mang.",
-	"white_boar": "Dành để hợp luyện Bạch Ngọc.",
-}
-const REST_OPTIONS := {"rest_hp": "Băng bó", "rest_qi": "Tĩnh tọa", "rest_skip": "Đi tiếp"}
-const NORMAL_HEAL := 18
-const NORMAL_QI := 3
-const ELITE_HEAL := 22
-const ELITE_QI := 4
-const REFINE_BONUS := 7
 
 var profile: Dictionary
 var seed: int
-var version: int
-var floor := 0
-var route := ""
+var version := CURRENT_VERSION
+var realm := 1
+var hp := Rules.MAX_HP
+var qi := Rules.MAX_QI
+var max_qi := Rules.MAX_QI
+var stones := 8
+var leaves := 1
 var moon_bonus := 0
-var phase := "battle"
-var battle: Rules
-var journal: Array = []
-var stones := 0
-var relic := ""
-var stop := {}
-var visited_shop := {}
-var elite_room := false
-var elite_award := ""
-var marsh_award := ""
-var wind_award := ""
-var altar_award := ""
-var pulse_award := ""
-var pulse_rite := false
-var xoa_award := ""
 var strike_bonus := 0
-var owned_gu := {"moon": 1, "small_light": 0, "moon_edge": 0}
 var wine_sets := 0
-var gu_receipts: Array[Dictionary] = [{"gu": "moon", "change": 1, "source": "Khởi đầu lượt chơi"}]
-var gu_loot_claimed := {}
-var chapter_rules_before_book := 0
-var hound_gu: int:
-	get:
-		return owned_gu.get("dog_control", 0)
-var moon_link_known := false
-var white_light_known := false
-var outside_battle: Rules
+var pulse_rite := false
+
+var node_id := ""
+var visited: Array[String] = []
+var phase := "map" # map, battle, tin_trial, camp, reward, victory, death
+var active_chapter := 1
+
+var owned_gu := {"moon": 1}
+var loadout := {"attack": "moon", "defense": "", "support": "", "killer": ""}
+var unlocked_killers: Array[String] = []
+var relics: Array[String] = []
+var gu_receipts: Array[Dictionary] = [{"gu": "moon", "change": 1, "source": "Khởi đầu Thanh Mao Sơn"}]
+
+var shop_bought := {}
+var camp_rested := false
+var reward_offers: Array[Dictionary] = []
+var cleared_crest := ""
+
+var battle: Rules
 var tin_refinement: TinRefinement
-var bao_trial: BaoTrial
+var battle_log: Array = []
+var run_log: Array = []
 
 
 func _init(awakened: Dictionary, run_seed: int, save_version: int = CURRENT_VERSION) -> void:
-	profile = awakened
+	profile = awakened.duplicate(true)
 	seed = run_seed
 	version = save_version
-	battle = encounter(Rules.MAX_HP, profile.max_qi, profile.max_qi)
+	max_qi = int(profile.get("max_qi", 4))
+	qi = max_qi
+	hp = Rules.MAX_HP
+	stones = int(profile.get("stones", 8))
+	leaves = int(profile.get("leaves", 1))
+	phase = "map"
+	node_id = ""
+	enter_node("c1_edge")
 
 
-func stage_at(index: int) -> Dictionary:
-	match index:
-		RIDGE_FLOOR:
-			return CHAPTER_TWO
-		FORD_FLOOR:
-			return THUNDER_FORD
-		AMBUSH_FLOOR:
-			return AMBUSH_PASS
-		BOSS_FLOOR:
-			return THUNDER_GATE
-		MARSH_FLOOR:
-			return POISON_MARSH
-		WIND_FLOOR:
-			return WIND_PASS
-		ALTAR_FLOOR:
-			return SEAL_ALTAR
-		PULSE_FLOOR:
-			return PULSE_HALL
-		XOA_FLOOR:
-			return XOA_TRAIL
-		NODO_FLOOR:
-			return NODO_ROAD
-		KENNEL_FLOOR:
-			return KENNEL_TRIAL
-		KENNEL_TWO_FLOOR:
-			return KENNEL_TWO
-		KENNEL_THREE_FLOOR:
-			return KENNEL_THREE
-		KENNEL_FOUR_FLOOR:
-			return KENNEL_FOUR
-		KENNEL_FIVE_FLOOR:
-			return KENNEL_FIVE
-		KENNEL_SIX_FLOOR:
-			return KENNEL_SIX
-		KENNEL_SEVEN_FLOOR:
-			return KENNEL_SEVEN
-		KENNEL_EIGHT_FLOOR:
-			return KENNEL_EIGHT
-		TIN_FLOOR:
-			return TIN_TRIAL
-		BAO_FLOOR:
-			return BAO_TRIAL
-	if index == 1 and version >= 2 and ROUTES.has(route):
-		return ROUTES[route]
-	return FLOORS[index]
+func current_node() -> Dictionary:
+	return NODE_DEFS.get(node_id, NODE_DEFS.c1_edge)
 
 
 func current_stage() -> Dictionary:
-	return ELITE_DEN if elite_room else stage_at(floor)
+	return current_node()
 
 
-func encounter(hp: int, qi: int, max_qi: int, arsenal: Dictionary = {}) -> Rules:
-	if elite_room:
-		var den_variant := floori(seed / pow(3, AMBUSH_FLOOR)) % 3
-		return battle_for(ELITE_DEN, den_variant, hp, qi, max_qi, moon_bonus, arsenal, "den", true)
-	var stage := stage_at(floor)
-	var variant := floori(seed / pow(3, floor)) % 3
-	var tactic := ""
-	if version >= 3:
-		match floor:
-			1:
-				tactic = route
-			2:
-				tactic = "king"
-			RIDGE_FLOOR:
-				tactic = "storm"
-			FORD_FLOOR:
-				tactic = "ford"
-			AMBUSH_FLOOR:
-				tactic = "ambush"
-			BOSS_FLOOR:
-				tactic = "thunder_boss"
-			MARSH_FLOOR:
-				tactic = "marsh"
-			WIND_FLOOR:
-				tactic = "wind_pass"
-			ALTAR_FLOOR:
-				tactic = "seal_altar"
-			PULSE_FLOOR:
-				tactic = "pulse_boss"
-			XOA_FLOOR:
-				tactic = "armored_hound"
-			NODO_FLOOR:
-				tactic = "nodo"
-			KENNEL_FLOOR:
-				tactic = "kennel"
-	return battle_for(stage, variant, hp, qi, max_qi, moon_bonus, arsenal, tactic, revised_ward_rules())
+func available_nodes() -> Array[String]:
+	if node_id.is_empty():
+		return ["c1_edge"]
+	if node_id in visited:
+		var next: Array[String] = []
+		for nxt: String in current_node().get("next", []):
+			if nxt not in visited:
+				next.append(nxt)
+		return next
+	return [node_id]
 
 
-static func battle_for(stage: Dictionary, variant: int, hp: int, qi: int, max_qi: int, bonus: int = 0,
-		arsenal: Dictionary = {}, tactic: String = "", revised_ward: bool = false) -> Rules:
-	return Rules.new({"hp": hp, "qi": qi, "max_qi": max_qi, "wolf_hp": stage.hp,
-		"rocks": RAVINE_COVERS[variant] if tactic == "ravine" else stage.rooms[variant],
-		"water": stage.water[variant] if stage.has("water") else [],
-		"cracks": stage.cracks[variant] if stage.has("cracks") else [],
-		"runes": stage.runes[variant] if stage.has("runes") else [],
-		"heavy": stage.heavy, "damage": stage.damage,
-		"hound_cell": stage.hound_cells[variant] if stage.has("hound_cells") else -1,
+func can_enter_node(id: String) -> bool:
+	if phase != "map":
+		return false
+	return id in available_nodes()
+
+
+func enter_node(id: String) -> bool:
+	if id not in NODE_DEFS:
+		return false
+	if not visited.is_empty() and id not in available_nodes():
+		return false
+	node_id = id
+	var node := current_node()
+	active_chapter = int(node.chapter)
+	shop_bought.clear()
+	camp_rested = false
+	run_log.append(["enter", id])
+	if node.type == "camp":
+		phase = "camp"
+		return true
+	if node.type == "tin":
+		phase = "tin_trial"
+		tin_refinement = TinRefinement.new(seed % TinRefinement.RECIPES.size(), qi, max_qi)
+		return true
+	# Setup tactical combat on real battle_rules
+	if id == "c4_kennel_1" and owned_gu.get("dog_control", 0) <= 0:
+		change_owned_gu("dog_control", 1, "Truyền thừa Khuyển Vương")
+		if str(loadout.support).is_empty():
+			loadout.support = "dog_control"
+	elif id == "c4_bao_1" and owned_gu.get("exploding_egg", 0) <= 0:
+		change_owned_gu("exploding_egg", 1, "Truyền thừa Bạo Vương")
+		if owned_gu.get("moon_edge", 0) <= 0:
+			loadout.attack = "exploding_egg"
+	battle = build_battle_for_node(node)
+	battle_log.clear()
+	phase = "battle"
+	return true
+
+
+func build_battle_for_node(node: Dictionary) -> Rules:
+	var variant := floori(seed / pow(3.0, mini(visited.size(), 8))) % 3
+	var rocks_arr: Array = node.rocks[variant % node.rocks.size()]
+	var water_arr: Array = node.water[variant % node.water.size()] if node.has("water") else []
+	var cracks_arr: Array = node.cracks[variant % node.cracks.size()] if node.has("cracks") else []
+	var runes_arr: Array = node.runes[variant % node.runes.size()] if node.has("runes") else []
+	var h_cells: Array = node.get("hound_cells", [])
+	var h_cell := int(h_cells[variant % h_cells.size()]) if not h_cells.is_empty() else -1
+
+	var ars := {
+		"attack_gu": loadout.attack,
+		"defense_gu": loadout.defense,
+		"support_gu": loadout.support,
+		"killer_gu": loadout.killer,
+		"relics": relics.duplicate(),
+		"realm": realm,
+		"leaves": leaves,
+		"strike_bonus": strike_bonus,
+		"small_light_owned": owned_gu.get("small_light", 0) > 0,
+		"ally_hound_hp": node.get("ally_hound_hp", 0),
+	}
+	return battle_for(node, variant, hp, qi, max_qi, moon_bonus, ars, str(node.get("tactic", "")), true, rocks_arr, water_arr, cracks_arr, runes_arr, h_cell)
+
+
+static func battle_for(stage: Dictionary, variant: int, hero_hp: int, hero_qi: int, hero_max_qi: int, bonus: int = 0,
+		arsenal: Dictionary = {}, tactic_override: String = "", revised_ward: bool = true,
+		rocks_opt: Array = [], water_opt: Array = [], cracks_opt: Array = [], runes_opt: Array = [], h_cell_opt: int = -1) -> Rules:
+	var rocks_use: Array = rocks_opt if not rocks_opt.is_empty() else (stage.rocks[variant % stage.rocks.size()] if stage.has("rocks") else (stage.rooms[variant % stage.rooms.size()] if stage.has("rooms") else Rules.ROCKS))
+	var water_use: Array = water_opt if not water_opt.is_empty() else (stage.water[variant % stage.water.size()] if stage.has("water") else [])
+	var cracks_use: Array = cracks_opt if not cracks_opt.is_empty() else (stage.cracks[variant % stage.cracks.size()] if stage.has("cracks") else [])
+	var runes_use: Array = runes_opt if not runes_opt.is_empty() else (stage.runes[variant % stage.runes.size()] if stage.has("runes") else [])
+	var h_cell := h_cell_opt
+	if h_cell < 0 and stage.has("hound_cells"):
+		h_cell = int(stage.hound_cells[variant % stage.hound_cells.size()])
+	var opts := {
+		"hp": hero_hp,
+		"qi": hero_qi,
+		"max_qi": hero_max_qi,
+		"wolf_hp": stage.hp,
+		"rocks": rocks_use,
+		"water": water_use,
+		"cracks": cracks_use,
+		"runes": runes_use,
+		"heavy": stage.heavy,
+		"damage": stage.damage,
+		"bite": stage.bite,
+		"pace": stage.pace,
+		"hound_cell": h_cell,
 		"hound_hp": stage.get("hound_hp", 0),
-		"bite": stage.bite, "pace": stage.pace, "moon_bonus": bonus, "tactic": tactic,
-		"jade_skin": arsenal.get("jade_skin", false), "leaves": arsenal.get("leaves", 0),
-		"wolf_cell": stage.get("wolf_cell", 21), "moon_equipped": arsenal.get("moon_equipped", true),
-		"refined_gu": arsenal.get("refined_gu", ""), "starter_gu": arsenal.get("starter_gu", ""),
-		"strike_bonus": arsenal.get("strike_bonus", 0), "moon_link": arsenal.get("moon_link", false),
-		"white_light": arsenal.get("white_light", false),
-		"revised_ward": revised_ward, "relic": arsenal.get("relic", "")})
+		"moon_bonus": bonus,
+		"tactic": tactic_override if not tactic_override.is_empty() else stage.get("tactic", ""),
+		"wolf_cell": stage.get("wolf_cell", 21),
+		"revised_ward": revised_ward,
+	}
+	opts.merge(arsenal, true)
+	return Rules.new(opts)
 
 
 func perform(action: String, target: int = -1) -> Dictionary:
@@ -371,1127 +357,517 @@ func perform(action: String, target: int = -1) -> Dictionary:
 	var exchange: Dictionary = battle.take_turn(action, target)
 	if exchange.has("error"):
 		return exchange
-	journal.append([action, target])
-	if battle is Pack:
-		var pack := battle as Pack
-		if pack.gu_left < hound_gu:
-			change_owned_gu("dog_control", pack.gu_left - hound_gu, "Thu phục ở vòng %d Khuyển Vương" % pack.round_number)
+	battle_log.append([action, target])
 	if battle.result == Rules.DEFEAT:
+		hp = 0
 		phase = "death"
 	elif battle.result == Rules.VICTORY:
-		if elite_room:
-			phase = "elite_reward"
-		elif floor == BOSS_FLOOR:
-			phase = "chapter_cleared"
-		elif floor == MARSH_FLOOR:
-			phase = "marsh_reward"
-		elif floor == WIND_FLOOR:
-			phase = "wind_reward"
-		elif floor == ALTAR_FLOOR:
-			phase = "altar_reward"
-		elif floor == PULSE_FLOOR:
-			phase = "pulse_reward"
-		elif floor == XOA_FLOOR:
-			phase = "xoa_reward"
-		elif floor == NODO_FLOOR:
-			phase = "nodo_cleared"
-		elif floor == KENNEL_FLOOR:
-			phase = "kennel_cleared"
-			change_owned_gu("dog_control", -1, "Thu phục ở vòng 1 Khuyển Vương")
-			change_owned_gu("dog_control", 1, "Thưởng vòng 1 Khuyển Vương")
-		elif floor == KENNEL_TWO_FLOOR:
-			phase = "kennel_two_cleared"
-		elif floor == KENNEL_THREE_FLOOR:
-			phase = "kennel_three_cleared"
-		elif floor == KENNEL_FOUR_FLOOR:
-			phase = "kennel_four_cleared"
-		elif floor == KENNEL_FIVE_FLOOR:
-			phase = "kennel_five_cleared"
-		elif floor == KENNEL_SIX_FLOOR:
-			phase = "kennel_six_cleared"
-		elif floor == KENNEL_SEVEN_FLOOR:
-			phase = "kennel_seven_cleared"
-		elif floor == KENNEL_EIGHT_FLOOR:
-			phase = "kennel_eight_cleared"
-		elif floor >= FLOORS.size():
-			phase = "complete"
-			if version >= 7:
-				match floor:
-					RIDGE_FLOOR:
-						stones += Goods.RIDGE_STONES
-					FORD_FLOOR:
-						stones += Goods.FORD_STONES
-		elif floor == FLOORS.size() - 1:
-			phase = "victory"
-		else:
-			phase = "route" if floor == 0 and version >= 2 else "reward"
+		on_battle_victory()
 	return exchange
 
 
-func choose_route(id: String) -> bool:
-	if phase != "route" or not ROUTES.has(id):
-		return false
-	route = id
-	phase = "reward"
-	journal.append([id])
-	return true
+func on_battle_victory() -> void:
+	hp = mini(Rules.MAX_HP, maxi(1, battle.hp))
+	qi = mini(max_qi, battle.qi + 1)
+	leaves = battle.leaves
+	var node := current_node()
+	if node_id not in visited:
+		visited.append(node_id)
+	stones += int(node.get("stones", 0))
 
-
-func reward_options() -> Dictionary:
-	if phase != "reward":
-		return {}
-	if version == 1:
-		return LEGACY_REWARDS
-	var elite_reward := floor == 1 and route == "elite"
-	var hp := ELITE_HEAL if elite_reward else NORMAL_HEAL
-	var energy := ELITE_QI if elite_reward else NORMAL_QI
-	var options := {
-		"medicine": [REWARD_NAMES.medicine, "Hồi tối đa %d sinh lực." % hp],
-		"stone": [REWARD_NAMES.stone, "Hồi tối đa %d chân nguyên." % energy],
-	}
-	if moon_bonus == 0:
-		options.refine = [REWARD_NAMES.refine, "Tăng sát thương Nguyệt Quang."]
-	if elite_reward:
-		options.expand = [REWARD_NAMES.expand, "Tăng trần, giữ chân nguyên."]
-	if version >= 3:
-		if floor == 0:
-			var id := "jade_skin"
-			if version >= EARLY_GU_VERSION:
-				var pool := EARLY_GU_OFFERS.keys()
-				# Use a different digit of the seed than either of the first two arena layouts.
-				id = pool[floori(seed / 9.0) % pool.size()]
-			options[id] = [REWARD_NAMES[id], EARLY_GU_OFFERS[id]]
-		elif route == "ravine":
-			options.vital_leaf = [REWARD_NAMES.vital_leaf, "Mang một lá trị thương vào hang."]
-	if version >= EARLY_GU_VERSION and floor == 1 and ROUTE_GU_OFFERS.has(route):
-		var id: String = ROUTE_GU_OFFERS[route]
-		options[id] = [REWARD_NAMES[id], ROUTE_GU_DETAILS[id]]
-	return options
-
-
-func reward_preview(id: String) -> Dictionary:
-	if not reward_options().has(id):
-		return {}
-	var outcome := {"hp": battle.hp, "qi": battle.qi, "max_qi": battle.max_qi, "moon_bonus": moon_bonus,
-		"jade_skin": battle.jade_skin, "leaves": battle.leaves, "starter_gu": battle.starter_gu}
-	var elite_reward := floor == 1 and route == "elite"
-	match id:
-		"medicine":
-			var healed := 24 if version == 1 else (ELITE_HEAL if elite_reward else NORMAL_HEAL)
-			outcome.hp = mini(Rules.MAX_HP, battle.hp + healed)
-		"stone":
-			if version == 1:
-				outcome.max_qi += 1
-				outcome.qi = outcome.max_qi
+	if node.has("breakthrough"):
+		var next_realm := int(node.breakthrough)
+		if next_realm > realm:
+			realm = next_realm
+			if next_realm <= 3:
+				max_qi += 1
+				qi = max_qi
+				hp = mini(Rules.MAX_HP, hp + 14)
 			else:
-				outcome.qi = mini(battle.max_qi, battle.qi + (ELITE_QI if elite_reward else NORMAL_QI))
-		"refine":
-			outcome.moon_bonus += REFINE_BONUS
-		"expand":
-			outcome.max_qi += 1
-		"jade_skin":
-			outcome.jade_skin = true
-		"brew", "stone_veil":
-			outcome.starter_gu = id
-		"vital_leaf":
-			outcome.leaves += 1
-	return outcome
+				hp = Rules.MAX_HP
+				qi = max_qi
+
+	if node.has("victory_crest"):
+		var crest := str(node.victory_crest)
+		add_relic(crest)
+		cleared_crest = crest
+		phase = "victory"
+		return
+
+	reward_offers = build_rewards_for(node_id)
+	if reward_offers.is_empty():
+		phase = "map"
+	else:
+		phase = "reward"
 
 
-func reward(id: String) -> bool:
-	var outcome := reward_preview(id)
-	if outcome.is_empty():
-		return false
-	moon_bonus = outcome.moon_bonus
-	if EARLY_GU_OFFERS.has(id) or ROUTE_GU_DETAILS.has(id):
-		change_owned_gu(id, 1, "Thưởng · " + str(current_stage().name))
-	floor += 1
-	phase = "rest" if floor == 2 and version >= 3 else "battle"
-	battle = encounter(outcome.hp, outcome.qi, outcome.max_qi, outcome)
-	journal.append([id])
-	return true
-
-
-func rest_preview(id: String) -> Dictionary:
-	if phase != "rest" or not REST_OPTIONS.has(id):
-		return {}
-	return {
-		"hp": mini(Rules.MAX_HP, battle.hp + (8 if id == "rest_hp" else 0)),
-		"qi": mini(battle.max_qi, battle.qi + (1 if id == "rest_qi" else 0)),
-	}
-
-
-func rest(id: String) -> bool:
-	var outcome := rest_preview(id)
-	if outcome.is_empty():
-		return false
-	battle.hp = outcome.hp
-	battle.qi = outcome.qi
-	phase = "battle"
-	journal.append([id])
-	return true
-
-
-func can_begin_chapter() -> bool:
-	return phase == "victory" and version >= 3
-
-
-func begin_chapter() -> bool:
-	if not can_begin_chapter():
-		return false
-	if version == 3:
-		# Old journals must continue to replay their original Thanh Mao rewards.
-		version = KENNEL_EIGHT_VERSION
-	phase = "refinement"
-	journal.append(["chapter_two"])
-	return true
-
-
-func workshop_vitals() -> Dictionary:
-	if not stop.is_empty():
-		return stop.duplicate()
-	if phase == "boss_workshop":
-		return {"hp": mini(Rules.MAX_HP, battle.hp + BOSS_HEAL), "qi": mini(battle.max_qi, battle.qi + BOSS_QI),
-			"leaves": battle.leaves}
-	if phase == "marsh_workshop":
-		return {"hp": mini(Rules.MAX_HP, battle.hp + MARSH_HEAL), "qi": mini(battle.max_qi, battle.qi + MARSH_QI),
-			"leaves": battle.leaves}
-	if phase == "wind_workshop":
-		return {"hp": mini(Rules.MAX_HP, battle.hp + WIND_HEAL), "qi": mini(battle.max_qi, battle.qi + WIND_QI),
-			"leaves": battle.leaves}
-	if phase == "altar_workshop":
-		return {"hp": mini(Rules.MAX_HP, battle.hp + ALTAR_HEAL), "qi": mini(battle.max_qi, battle.qi + ALTAR_QI),
-			"leaves": battle.leaves}
-	if phase == "pulse_workshop":
-		var capacity := battle.max_qi + int(pulse_rite)
-		var healed := PULSE_HEAL + (PULSE_RITE_HEAL if pulse_rite else 0)
-		return {"hp": mini(Rules.MAX_HP, battle.hp + healed),
-			"qi": capacity if pulse_rite else mini(capacity, battle.qi + PULSE_QI), "max_qi": capacity,
-			"leaves": battle.leaves}
-	if phase == "xoa_workshop":
-		return {"hp": mini(Rules.MAX_HP, battle.hp + XOA_HEAL), "qi": mini(battle.max_qi, battle.qi + XOA_QI),
-			"leaves": battle.leaves}
-	if phase == "xoa_camp":
-		return {"hp": mini(Rules.MAX_HP, battle.hp + NODO_HEAL), "qi": mini(battle.max_qi, battle.qi + NODO_QI),
-			"leaves": battle.leaves}
-	var heal := CHAPTER_HEAL
-	if phase != "refinement":
-		heal = AMBUSH_HEAL if floor == FORD_FLOOR else FORD_HEAL
-	return {"hp": mini(Rules.MAX_HP, battle.hp + heal),
-		"qi": mini(battle.max_qi, battle.qi + CHAPTER_QI), "leaves": battle.leaves}
-
-
-func departure_qi() -> int:
-	var vitals := workshop_vitals()
-	return vitals.qi if phase == "pulse_workshop" and pulse_rite else starting_qi(vitals.qi)
-
-
-func starting_qi(qi: int) -> int:
-	return mini(battle.max_qi, qi + int(relic == "essence_pin"))
-
-
-func revised_ward_rules() -> bool:
-	return version >= 5 or floor >= FORD_FLOOR or phase == "ford_workshop"
-
-
-func change_owned_gu(id: String, quantity: int, source: String) -> void:
-	owned_gu[id] = int(owned_gu.get(id, 0)) + quantity
-	gu_receipts.append({"gu": id, "change": quantity, "source": source})
-
-
-func book_unavailable(id: String) -> String:
-	if floor >= KENNEL_FLOOR:
-		return "Chờ rời phúc địa."
-	if phase in ["battle", "death"]:
-		return "Chỉ thao tác khi đang chuẩn bị ngoài trận."
+func build_rewards_for(id: String) -> Array[Dictionary]:
 	match id:
-		"refine_owned_jade":
-			if owned_gu.get("jade_skin", 0) < 1 or owned_gu.get("white_boar", 0) < 1:
-				return "Cần 1 Ngọc Bì và 1 Bạch Thỉ."
-		"study_white_light":
-			if white_light_known:
-				return "Đã phối thành sát chiêu."
-			if owned_gu.get("white_jade", 0) < 1 or owned_gu.small_light < 1:
-				return "Cần Bạch Ngọc và Tiểu Quang sở hữu."
-		"refine_owned_brew":
-			if owned_gu.get("brew", 0) < BREW_BUNDLE or wine_sets < 1:
-				return "Tửu Trùng %d/%d · Bộ rượu %d/1" % [owned_gu.get("brew", 0), BREW_BUNDLE, wine_sets]
-		"refine_owned_veil":
-			if owned_gu.get("stone_veil", 0) < 1 or owned_gu.get("fish_scale", 0) < 1:
-				return "Cần 1 Ẩn Thạch và 1 Ngư Lân sở hữu."
-		_:
-			return "Bí phương này chưa có trong sổ."
-	return ""
+		"c1_edge":
+			return [
+				{"id": "gu_jade_skin", "title": "Ngọc Bì Cổ", "desc": Gu.equip_description("jade_skin"), "icon": "jade_skin"},
+				{"id": "gu_brew", "title": "Tửu Trùng", "desc": Gu.equip_description("brew"), "icon": "brew"},
+				{"id": "gu_stone_veil", "title": "Ẩn Thạch Cổ", "desc": Gu.equip_description("stone_veil"), "icon": "stone_veil"},
+			]
+		"c1_ravine":
+			return [
+				{"id": "loot_small_light_leaf", "title": "Tiểu Quang ×2 & Diệp", "desc": "Nhận 2 Tiểu Quang Cổ và 1 Sinh Cơ Diệp.", "icon": "small_light"},
+				{"id": "perk_moon_boost", "title": "Ngộ Nguyệt Đạo", "desc": "Tăng vĩnh viễn +7 sát thương Nguyệt Quang Cổ.", "icon": "moon"},
+				{"id": "rest_full", "title": "Điều tức trị thương", "desc": "Hồi tối đa 16 Sinh lực và đầy Chân nguyên.", "icon": "vital_leaf"},
+			]
+		"c1_elite":
+			var rel := "jade_token" if (seed % 2 == 0) else "reed_boots"
+			return [
+				{"id": "loot_boar_relic", "title": "Bạch Thỉ & " + str(Goods.RELICS[rel][0]), "desc": "Nhận Bạch Thỉ Cổ + Bảo vật %s." % Goods.RELICS[rel][0], "icon": rel, "relic": rel},
+				{"id": "loot_small_light_stones", "title": "Tiểu Quang ×2 & +4 Thạch", "desc": "Nhận 2 Tiểu Quang Cổ và 4 Nguyên thạch.", "icon": "small_light"},
+			]
+		"c1_boss":
+			return [
+				{"id": "boss_lunar_pack", "title": "Nhất bộ Nguyệt Mang", "desc": "Nhận 2 Tiểu Quang Cổ + 1 Sinh Cơ Diệp để hợp luyện Nguyệt Mang.", "icon": "moon_edge"},
+				{"id": "boss_ward_pack", "title": "Nguyên liệu Bạch Ngọc", "desc": "Nhận 1 Bạch Thỉ Cổ + 1 Ngọc Bì Cổ + 2 Nguyên thạch.", "icon": "white_jade"},
+				{"id": "boss_brew_veil", "title": "Bộ Rượu & Vảy Cá", "desc": "Nhận 1 Bộ Rượu Tứ Vị + 1 Ngư Lân Cổ + 3 Nguyên thạch.", "icon": "wine_set"},
+			]
+		"c2_ridge", "c2_ford":
+			return [
+				{"id": "c2_small_light", "title": "Tiểu Quang ×2", "desc": "Tích lũy Tiểu Quang để kích Nguyệt Ấn hoặc suy diễn Sát chiêu.", "icon": "small_light"},
+				{"id": "c2_boar_scale", "title": "Bạch Thỉ & Ngư Lân", "desc": "Nhận 1 Bạch Thỉ Cổ và 1 Ngư Lân Cổ.", "icon": "fish_scale"},
+				{"id": "c2_leaf_heal", "title": "Dược thảo & Nghỉ", "desc": "Nhận 2 Sinh Cơ Diệp và hồi 14 Sinh lực.", "icon": "vital_leaf"},
+			]
+		"c2_elite_den":
+			return [
+				{"id": "relic_elite_fang", "title": "Nanh Tinh Anh", "desc": Goods.RELICS.elite_fang[1], "icon": "elite_fang"},
+				{"id": "hunter_pouch", "title": "Túi Dược Thợ Săn", "desc": "Hồi đầy Sinh lực và nhận 2 Sinh Cơ Diệp.", "icon": "vital_leaf"},
+			]
+		"c2_ambush", "c2_marsh":
+			return [
+				{"id": "c2_wine_pack", "title": "Bộ Rượu & Tửu Trùng", "desc": "Nhận 1 Tửu Trùng + 1 Bộ Rượu Tứ Vị.", "icon": "four_flavors"},
+				{"id": "c2_qi_dew", "title": "Tinh Lộ Tịnh Mạch", "desc": "+1 Sức chứa Chân nguyên và hồi đầy Chân nguyên.", "icon": "essence_pin"},
+			]
+		"c2_boss":
+			return [
+				{"id": "relic_essence_pin", "title": "Trâm Tụ Nguyên", "desc": Goods.RELICS.essence_pin[1], "icon": "essence_pin"},
+				{"id": "c2_boss_killer_kit", "title": "Đạo ngộ Sát Chiêu", "desc": "Nhận 2 Tiểu Quang Cổ và +4 Nguyên thạch.", "icon": "moon_link"},
+				{"id": "perk_moon_boost", "title": "Ngộ Nguyệt Đạo", "desc": "Tăng +7 sát thương Nguyệt Quang & hồi đầy Sinh lực.", "icon": "moon"},
+			]
+		"c3_wind":
+			return [
+				{"id": "relic_wind_seal", "title": "Ấn Dẫn Phong", "desc": Goods.RELICS.wind_seal[1], "icon": "wind_seal"},
+				{"id": "c2_leaf_heal", "title": "Túi Hàn Dược", "desc": "Hồi 18 Sinh lực và nhận 2 Sinh Cơ Diệp.", "icon": "vital_leaf"},
+			]
+		"c3_altar":
+			return [
+				{"id": "stone_marrow", "title": "Thạch Tủy Luyện Thể", "desc": "Tay không vĩnh viễn +4 sát thương mọi trận.", "icon": "iron_hide"},
+				{"id": "altar_cache", "title": "Hộp Tiếp Tế Cổ Trận", "desc": "Nhận 6 Nguyên thạch và 1 Sinh Cơ Diệp.", "icon": "jade_token"},
+			]
+		"c3_nodo":
+			return [
+				{"id": "nodo_loot", "title": "Ngự Khuyển & Thiết Giáp", "desc": "Nhận Ngự Khuyển Cổ và Bảo vật Giáp Da Thiết Giáp.", "icon": "dog_control"},
+			]
+		"c3_boss":
+			return [
+				{"id": "relic_pulse_pearl", "title": "Châu Hoàn Nguyên", "desc": Goods.RELICS.pulse_pearl[1] + " (Mở Tam Vương!)", "icon": "pulse_pearl"},
+			]
+		"c4_kennel_1":
+			return [
+				{"id": "c4_kennel_prep", "title": "Tề Chỉnh Bầy Khuyển", "desc": "Hồi đầy Sinh lực và Chân nguyên trước trận cuối.", "icon": "hound_crest"},
+			]
+		"c4_bao_1":
+			return [
+				{"id": "relic_blast_crest", "title": "Ấn Bạo Vương", "desc": Goods.RELICS.blast_crest[1] + " + Hồi đầy Chân nguyên.", "icon": "blast_crest"},
+			]
+	return []
 
 
-func commit_book_action(id: String) -> bool:
-	if not book_unavailable(id).is_empty():
+func claim_reward(reward_id: String) -> bool:
+	if phase != "reward":
 		return false
-	match id:
-		"refine_owned_jade":
-			version = maxi(version, WHITE_JADE_VERSION)
-			var source := "Hợp luyện Bạch Ngọc"
-			change_owned_gu("jade_skin", -1, source)
-			change_owned_gu("white_boar", -1, source)
-			change_owned_gu("white_jade", 1, source)
-		"study_white_light":
-			version = maxi(version, WHITE_JADE_VERSION)
-			white_light_known = true
-		"refine_owned_brew":
-			version = maxi(version, FOUR_FLAVORS_VERSION)
-			var source := "Hợp luyện Tứ Vị Tửu Trùng"
-			wine_sets -= 1
-			change_owned_gu("brew", -BREW_BUNDLE, source)
-			change_owned_gu("four_flavors", 1, source)
-		"refine_owned_veil":
-			version = maxi(version, OWNED_VEIL_VERSION)
-			var source := "Hợp luyện Ẩn Lân"
-			change_owned_gu("stone_veil", -1, source)
-			change_owned_gu("fish_scale", -1, source)
-			change_owned_gu("scale_veil", 1, source)
-	journal.append([id])
-	return true
-
-
-func gu_loot() -> Dictionary:
-	return GU_LOOT.get(floor, {}) if phase == "complete" else {}
-
-
-func claim_gu_loot() -> bool:
-	var loot := gu_loot()
-	if loot.is_empty() or gu_loot_claimed.has(floor):
+	var chosen := {}
+	for offer in reward_offers:
+		if str(offer.id) == reward_id:
+			chosen = offer
+			break
+	if chosen.is_empty():
 		return false
-	if version < 7:
-		chapter_rules_before_book = version
-	version = maxi(version, GU_BOOK_VERSION)
-	change_owned_gu(loot.gu, loot.count, "Chiến lợi phẩm · " + str(current_stage().name))
-	gu_loot_claimed[floor] = true
-	journal.append(["claim_gu_loot"])
-	return true
-
-
-func can_cross_ford() -> bool:
-	return phase == "complete" and floor == RIDGE_FLOOR
-
-
-func cross_ford() -> bool:
-	if not can_cross_ford():
-		return false
-	enter_waypoint("ford_workshop")
-	journal.append(["cross_ford"])
-	return true
-
-
-func can_enter_pass() -> bool:
-	return phase == "complete" and floor == FORD_FLOOR
-
-
-func enter_pass() -> bool:
-	if not can_enter_pass():
-		return false
-	enter_waypoint("ambush_workshop")
-	journal.append(["enter_pass"])
-	return true
-
-
-func can_enter_boss() -> bool:
-	return version >= 8 and phase == "complete" and floor == AMBUSH_FLOOR
-
-
-func enter_boss() -> bool:
-	if not can_enter_boss():
-		return false
-	version = maxi(version, BOSS_VERSION)
-	phase = "boss_workshop"
-	journal.append(["enter_boss"])
-	return true
-
-
-func enter_marsh() -> bool:
-	if phase != "chapter_cleared":
-		return false
-	version = maxi(version, MARSH_VERSION)
-	phase = "marsh_workshop"
-	journal.append(["enter_marsh"])
-	return true
-
-
-func marsh_reward_preview(id: String) -> Dictionary:
-	if phase != "marsh_reward" or not MARSH_REWARDS.has(id):
-		return {}
-	var next := {"hp": battle.hp, "qi": battle.qi, "max_qi": battle.max_qi, "leaves": battle.leaves}
-	if id == "purifying_dew":
-		next.max_qi += 1
-		next.qi = next.max_qi
-	else:
-		next.hp = mini(Rules.MAX_HP, next.hp + TONIC_HEAL)
-		next.leaves += TONIC_LEAVES
-	return next
-
-
-func claim_marsh_reward(id: String) -> bool:
-	var next := marsh_reward_preview(id)
-	if next.is_empty():
-		return false
-	battle.hp = next.hp
-	battle.qi = next.qi
-	battle.max_qi = next.max_qi
-	battle.leaves = next.leaves
-	marsh_award = id
-	phase = "marsh_cleared"
-	journal.append([id])
-	return true
-
-
-func enter_wind_pass() -> bool:
-	if phase != "marsh_cleared":
-		return false
-	version = maxi(version, WIND_VERSION)
-	phase = "wind_workshop"
-	journal.append(["enter_wind_pass"])
-	return true
-
-
-func wind_reward_preview(id: String) -> Dictionary:
-	if phase != "wind_reward" or not WIND_REWARDS.has(id):
-		return {}
-	var next := {"qi": battle.qi, "leaves": battle.leaves, "relic": relic}
-	if id == "wind_seal":
-		next.relic = id
-	else:
-		next.qi = mini(battle.max_qi, battle.qi + WIND_SUPPLY_QI)
-		next.leaves += WIND_SUPPLY_LEAVES
-	return next
-
-
-func claim_wind_reward(id: String) -> bool:
-	var next := wind_reward_preview(id)
-	if next.is_empty():
-		return false
-	battle.qi = next.qi
-	battle.leaves = next.leaves
-	relic = next.relic
-	wind_award = id
-	phase = "wind_cleared"
-	journal.append([id])
-	return true
-
-
-func enter_altar() -> bool:
-	if phase != "wind_cleared":
-		return false
-	version = maxi(version, ALTAR_VERSION)
-	phase = "altar_workshop"
-	journal.append(["enter_altar"])
-	return true
-
-
-func claim_altar_reward(id: String) -> bool:
-	if phase != "altar_reward" or not ALTAR_REWARDS.has(id):
-		return false
-	if id == "stone_marrow":
-		strike_bonus += ALTAR_STRIKE_BONUS
-	else:
-		stones += ALTAR_CACHE_STONES
-		battle.leaves += 1
-	altar_award = id
-	phase = "altar_cleared"
-	journal.append([id])
-	return true
-
-
-func enter_pulse_hall() -> bool:
-	if phase != "altar_cleared":
-		return false
-	version = maxi(version, PULSE_VERSION)
-	phase = "pulse_workshop"
-	journal.append(["enter_pulse_hall"])
-	return true
-
-
-func can_buy_pulse_rite() -> bool:
-	return phase == "pulse_workshop" and not pulse_rite and stones >= PULSE_RITE_PRICE
-
-
-func buy_pulse_rite() -> bool:
-	if not can_buy_pulse_rite():
-		return false
-	stones -= PULSE_RITE_PRICE
-	pulse_rite = true
-	journal.append(["pulse_rite"])
-	return true
-
-
-func claim_pulse_reward(id: String) -> bool:
-	if phase != "pulse_reward" or not PULSE_REWARDS.has(id):
-		return false
-	if id == "pulse_pearl":
-		relic = id
-	else:
-		stones += PULSE_CACHE_STONES
-		battle.leaves += PULSE_CACHE_LEAVES
-	pulse_award = id
-	phase = "rank_three_cleared"
-	journal.append([id])
-	return true
-
-
-func enter_xoa_trail() -> bool:
-	if phase != "rank_three_cleared":
-		return false
-	version = maxi(version, XOA_VERSION)
-	phase = "xoa_workshop"
-	journal.append(["enter_xoa_trail"])
-	return true
-
-
-func claim_xoa_reward(id: String) -> bool:
-	if phase != "xoa_reward" or not XOA_REWARDS.has(id):
-		return false
-	if id == "iron_hide":
-		relic = id
-	else:
-		stones += XOA_HIDE_PRICE
-	xoa_award = id
-	phase = "xoa_cleared"
-	journal.append([id])
-	return true
-
-
-func enter_xoa_camp() -> bool:
-	if phase != "xoa_cleared":
-		return false
-	version = maxi(version, NODO_VERSION)
-	phase = "xoa_camp"
-	journal.append(["enter_xoa_camp"])
-	return true
-
-
-func nodo_camp_preview(id: String) -> Dictionary:
-	if phase != "xoa_camp" or not NODO_CAMP.has(id):
-		return {}
-	var next := workshop_vitals()
-	next.stones = stones
-	next.reason = ""
-	if id == "nodo_rest":
-		next.hp = mini(Rules.MAX_HP, next.hp + NODO_REST_HEAL)
-	else:
-		next.stones -= NODO_SUPPLY_PRICE
-		next.leaves += NODO_SUPPLY_LEAVES
-		if next.stones < 0:
-			next.reason = "Cần %d nguyên thạch để đổi." % NODO_SUPPLY_PRICE
-	return next
-
-
-func choose_nodo_camp(id: String) -> bool:
-	var next := nodo_camp_preview(id)
-	if next.is_empty() or not next.reason.is_empty():
-		return false
-	stones = next.stones
-	stop = {"hp": next.hp, "qi": next.qi, "leaves": next.leaves}
-	phase = "nodo_workshop"
-	journal.append([id])
-	return true
-
-
-func reach_tam_xoa_gate() -> bool:
-	if phase != "nodo_cleared":
-		return false
-	version = maxi(version, TIN_VERSION)
-	phase = "tam_xoa_gate"
-	journal.append(["reach_tam_xoa_gate"])
-	return true
-
-
-func reach_tin_gate() -> bool:
-	if phase != "tam_xoa_gate":
-		return false
-	change_owned_gu("paper_crane", 1, "Đoàn buôn Tam Xoa")
-	phase = "tin_gate"
-	journal.append(["reach_tin_gate"])
-	return true
-
-
-func enter_tin_trial() -> bool:
-	if phase != "tin_gate" or owned_gu.get("paper_crane", 0) != 1:
-		return false
-	floor = TIN_FLOOR
-	tin_refinement = TinRefinement.new(seed % TinRefinement.RECIPES.size())
-	phase = "tin_trial"
-	journal.append(["enter_tin_trial"])
+	match reward_id:
+		"gu_jade_skin", "gu_brew", "gu_stone_veil":
+			var gu_id := reward_id.replace("gu_", "")
+			change_owned_gu(gu_id, 1, "Thưởng · " + str(current_node().name))
+			var slot := Gu.slot_of(gu_id)
+			if not slot.is_empty() and str(loadout.get(slot, "")).is_empty():
+				loadout[slot] = gu_id
+		"loot_small_light_leaf":
+			change_owned_gu("small_light", 2, "Chiến lợi phẩm")
+			leaves += 1
+		"perk_moon_boost":
+			moon_bonus += 7
+			if node_id == "c2_boss":
+				hp = Rules.MAX_HP
+		"rest_full":
+			hp = mini(Rules.MAX_HP, hp + 16)
+			qi = max_qi
+		"loot_boar_relic":
+			change_owned_gu("white_boar", 1, "Thưởng Tinh anh")
+			add_relic(str(chosen.get("relic", "jade_token")))
+		"loot_small_light_stones":
+			change_owned_gu("small_light", 2, "Thưởng Tinh anh")
+			stones += 4
+		"boss_lunar_pack":
+			change_owned_gu("small_light", 2, "Kho báu Cuồng Lang")
+			leaves += 1
+		"boss_ward_pack":
+			change_owned_gu("white_boar", 1, "Kho báu Cuồng Lang")
+			change_owned_gu("jade_skin", 1, "Kho báu Cuồng Lang")
+			stones += 2
+		"boss_brew_veil":
+			wine_sets += 1
+			change_owned_gu("fish_scale", 1, "Kho báu Cuồng Lang")
+			stones += 3
+		"c2_small_light":
+			change_owned_gu("small_light", 2, "Chiến lợi phẩm")
+		"c2_boar_scale":
+			change_owned_gu("white_boar", 1, "Chiến lợi phẩm")
+			change_owned_gu("fish_scale", 1, "Chiến lợi phẩm")
+		"c2_leaf_heal":
+			leaves += 2
+			hp = mini(Rules.MAX_HP, hp + 16)
+		"relic_elite_fang":
+			add_relic("elite_fang")
+		"hunter_pouch":
+			hp = Rules.MAX_HP
+			leaves += 2
+		"c2_wine_pack":
+			change_owned_gu("brew", 1, "Đầm Độc")
+			wine_sets += 1
+		"c2_qi_dew":
+			max_qi += 1
+			qi = max_qi
+		"relic_essence_pin":
+			add_relic("essence_pin")
+		"c2_boss_killer_kit":
+			change_owned_gu("small_light", 2, "Lôi Nha Đài")
+			stones += 4
+		"relic_wind_seal":
+			add_relic("wind_seal")
+		"stone_marrow":
+			strike_bonus += 4
+		"altar_cache":
+			stones += 6
+			leaves += 1
+		"nodo_loot":
+			change_owned_gu("dog_control", 1, "Cổ sư Nô đạo")
+			add_relic("iron_hide")
+			if str(loadout.support).is_empty():
+				loadout.support = "dog_control"
+		"relic_pulse_pearl":
+			add_relic("pulse_pearl")
+		"c4_kennel_prep":
+			hp = Rules.MAX_HP
+			qi = max_qi
+		"relic_blast_crest":
+			add_relic("blast_crest")
+			qi = max_qi
+	reward_offers.clear()
+	phase = "map"
+	run_log.append(["reward", reward_id])
 	return true
 
 
 func act_tin_refinement(action: String) -> bool:
-	if phase != "tin_trial" or not tin_refinement.apply(action):
+	if phase != "tin_trial" or tin_refinement == null:
 		return false
-	journal.append([action])
+	if not tin_refinement.apply(action):
+		return false
+	run_log.append(["tin", action])
+	qi = tin_refinement.qi
 	if tin_refinement.won:
-		phase = "tin_cleared"
+		if node_id not in visited:
+			visited.append(node_id)
+		stones += int(current_node().get("stones", 6))
+		change_owned_gu("paper_crane", 1, "Thắng Đài luyện Tín Vương")
+		add_relic("crane_crest")
+		qi = max_qi
+		phase = "map"
 	elif tin_refinement.lost:
 		phase = "death"
 	return true
 
 
-func reach_bao_gate() -> bool:
-	if phase != "tam_xoa_gate":
+func leave_camp() -> bool:
+	if phase != "camp":
 		return false
-	version = maxi(version, BAO_VERSION)
-	change_owned_gu("exploding_egg", 1, "Đoàn buôn Tam Xoa")
-	phase = "bao_gate"
-	journal.append(["reach_bao_gate"])
+	if node_id not in visited:
+		visited.append(node_id)
+	phase = "map"
+	run_log.append(["leave_camp"])
 	return true
 
 
-func enter_bao_trial() -> bool:
-	if phase != "bao_gate" or owned_gu.get("exploding_egg", 0) != 1:
+func camp_rest(kind: String) -> bool:
+	if phase != "camp":
 		return false
-	floor = BAO_FLOOR
-	bao_trial = BaoTrial.new(seed % BaoTrial.BOARD.size(), battle.hp, battle.qi, battle.max_qi)
-	phase = "bao_trial"
-	journal.append(["enter_bao_trial"])
+	if kind == "heal":
+		if camp_rested:
+			return false
+		hp = mini(Rules.MAX_HP, hp + 14)
+		camp_rested = true
+		run_log.append(["rest", "heal"])
+		return true
+	if kind == "qi":
+		if camp_rested:
+			return false
+		qi = max_qi
+		camp_rested = true
+		run_log.append(["rest", "qi"])
+		return true
+	if kind == "pulse_rite":
+		if pulse_rite or stones < 8:
+			return false
+		stones -= 8
+		pulse_rite = true
+		max_qi += 1
+		qi = max_qi
+		hp = mini(Rules.MAX_HP, hp + 8)
+		run_log.append(["rest", "pulse_rite"])
+		return true
+	return false
+
+
+func shop_catalog() -> Array[Dictionary]:
+	var rel: String = Goods.RELIC_ORDER[(seed + active_chapter) % 3]
+	if active_chapter >= 2:
+		rel = Goods.RELIC_ORDER[(seed + active_chapter) % 5]
+	if rel in relics:
+		for candidate in Goods.RELIC_ORDER.slice(0, 7):
+			if candidate not in relics:
+				rel = candidate
+				break
+	var rel_info: Array = Goods.RELICS.get(rel, [rel, ""])
+	return [
+		{"id": "buy_leaf", "name": "Sinh Cơ Diệp", "desc": "Hồi %d SL trong trận." % Rules.LEAF_HEAL, "price": Goods.LEAF_PRICE, "icon": "vital_leaf"},
+		{"id": "buy_small_light", "name": "Tiểu Quang Cổ ×2", "desc": Gu.equip_description("small_light"), "price": 3, "icon": "small_light"},
+		{"id": "buy_jade_skin", "name": "Ngọc Bì Cổ", "desc": Gu.equip_description("jade_skin"), "price": 3, "icon": "jade_skin"},
+		{"id": "buy_brew", "name": "Tửu Trùng", "desc": Gu.equip_description("brew"), "price": 3, "icon": "brew"},
+		{"id": "buy_stone_veil", "name": "Ẩn Thạch Cổ", "desc": Gu.equip_description("stone_veil"), "price": 3, "icon": "stone_veil"},
+		{"id": "buy_white_boar", "name": "Bạch Thỉ Cổ", "desc": Gu.equip_description("white_boar"), "price": 3, "icon": "white_boar"},
+		{"id": "buy_wine_set", "name": "Bộ Rượu Tứ Vị", "desc": "Nguyên liệu hợp luyện Tứ Vị Tửu Trùng.", "price": 2, "icon": "wine_set"},
+		{"id": "buy_fish_scale", "name": "Ngư Lân Cổ", "desc": Gu.equip_description("fish_scale"), "price": 2, "icon": "fish_scale"},
+		{"id": "buy_relic", "name": str(rel_info[0]), "desc": str(rel_info[1]), "price": Goods.RELIC_PRICE, "icon": rel, "relic": rel},
+	]
+
+
+func buy_shop_item(id: String) -> bool:
+	if phase != "camp" or shop_bought.has(id):
+		return false
+	for item in shop_catalog():
+		if str(item.id) != id:
+			continue
+		var price := int(item.price)
+		if stones < price:
+			return false
+		if id == "buy_relic" and str(item.get("relic", "")) in relics:
+			return false
+		stones -= price
+		shop_bought[id] = true
+		var shop_src := str(current_node().name)
+		match id:
+			"buy_leaf":
+				leaves += 1
+			"buy_small_light":
+				change_owned_gu("small_light", 2, shop_src)
+			"buy_jade_skin":
+				change_owned_gu("jade_skin", 1, shop_src)
+				if str(loadout.defense).is_empty():
+					loadout.defense = "jade_skin"
+			"buy_brew":
+				change_owned_gu("brew", 1, shop_src)
+				if str(loadout.support).is_empty():
+					loadout.support = "brew"
+			"buy_stone_veil":
+				change_owned_gu("stone_veil", 1, shop_src)
+				if str(loadout.support).is_empty():
+					loadout.support = "stone_veil"
+			"buy_white_boar":
+				change_owned_gu("white_boar", 1, shop_src)
+			"buy_wine_set":
+				wine_sets += 1
+			"buy_fish_scale":
+				change_owned_gu("fish_scale", 1, shop_src)
+			"buy_relic":
+				add_relic(str(item.relic))
+		run_log.append(["buy", id])
+		return true
+	return false
+
+
+func equip_gu(slot: String, gu_id: String) -> bool:
+	if slot not in loadout:
+		return false
+	if gu_id.is_empty():
+		loadout[slot] = ""
+		run_log.append(["equip", slot, ""])
+		return true
+	if slot == "killer":
+		if gu_id not in unlocked_killers:
+			return false
+		loadout.killer = gu_id
+		run_log.append(["equip", slot, gu_id])
+		return true
+	if owned_gu.get(gu_id, 0) <= 0:
+		return false
+	if Gu.slot_of(gu_id) != slot:
+		return false
+	loadout[slot] = gu_id
+	run_log.append(["equip", slot, gu_id])
 	return true
 
 
-func act_bao_trial(action: String, target: int) -> bool:
-	if phase != "bao_trial" or not bao_trial.apply(action, target):
-		return false
-	journal.append([action, target])
-	if action == "bao_cast":
-		change_owned_gu("exploding_egg", -1, "Thi triển ở Bãi đá núi lửa")
-	if bao_trial.won:
-		phase = "bao_cleared"
-	elif bao_trial.lost:
-		phase = "death"
-	return true
-
-
-func reach_kennel_gate() -> bool:
-	if phase not in ["nodo_cleared", "tam_xoa_gate"]:
-		return false
-	version = maxi(version, KENNEL_VERSION)
-	phase = "kennel_gate"
-	journal.append(["reach_kennel_gate"])
-	return true
-
-
-func refine_hound_gu() -> bool:
-	if phase != "kennel_gate":
-		return false
-	change_owned_gu("dog_control", 1, "Đoàn buôn Tam Xoa")
-	phase = "kennel_ready"
-	journal.append(["refine_hound_gu"])
-	return true
-
-
-func enter_kennel() -> bool:
-	if phase != "kennel_ready" or hound_gu != 1:
-		return false
-	outside_battle = battle
-	floor = KENNEL_FLOOR
-	battle = encounter(outside_battle.hp, maxi(outside_battle.qi, Rules.BIND_COST), outside_battle.max_qi,
-		{"moon_equipped": false})
-	phase = "battle"
-	journal.append(["enter_kennel"])
-	return true
-
-
-func enter_kennel_two() -> bool:
-	if phase != "kennel_cleared" or hound_gu != 1:
-		return false
-	version = maxi(version, KENNEL_TWO_VERSION)
-	floor = KENNEL_TWO_FLOOR
-	var layout := floori(seed / pow(3, floor)) % Pack.BOARD.size()
-	battle = Pack.new({"hp": battle.hp, "qi": battle.qi, "max_qi": battle.max_qi,
-		"dog_hp": battle.wolf_hp, "dog_max": battle.wolf_max}, layout)
-	phase = "battle"
-	journal.append(["enter_kennel_two"])
-	return true
-
-
-func enter_kennel_three() -> bool:
-	if phase != "kennel_two_cleared":
-		return false
-	var previous := battle as Pack
-	var companions: Array[Dictionary] = [previous.dogs[0]]
-	if previous.bound_id >= 0:
-		companions.append(previous.dogs[previous.bound_id])
-	version = maxi(version, KENNEL_THREE_VERSION)
-	floor = KENNEL_THREE_FLOOR
-	var layout := floori(seed / pow(3, floor)) % Pack.PIT_BOARD.size()
-	battle = Pack.new({"round": 3, "hp": battle.hp, "qi": battle.qi, "max_qi": battle.max_qi,
-		"companions": companions, "gu_left": hound_gu}, layout)
-	phase = "battle"
-	journal.append(["enter_kennel_three"])
-	return true
-
-
-func enter_kennel_four(formation: String) -> bool:
-	if phase != "kennel_three_cleared" or not KENNEL_FORMATIONS.has(formation):
-		return false
-	var previous := battle as Pack
-	var companions: Array[Dictionary] = [previous.dogs[0]]
-	if previous.bound_id >= 0:
-		companions.append(previous.dogs[previous.bound_id])
-	version = maxi(version, KENNEL_FOUR_VERSION)
-	floor = KENNEL_FOUR_FLOOR
-	var layout := floori(seed / pow(3, floor)) % Pack.RIDGE_BOARD.size()
-	battle = Pack.new({"round": 4, "hp": previous.hp, "qi": previous.qi, "max_qi": previous.max_qi,
-		"companions": companions, "gu_left": hound_gu, "formation": formation}, layout)
-	phase = "battle"
-	journal.append([formation])
-	return true
-
-
-func enter_kennel_five() -> bool:
-	if phase != "kennel_four_cleared":
-		return false
-	var previous := battle as Pack
-	var companions := previous.dogs.filter(func(dog: Dictionary): return dog.allied)
-	version = maxi(version, KENNEL_FIVE_VERSION)
-	floor = KENNEL_FIVE_FLOOR
-	var layout := floori(seed / pow(3, floor)) % Pack.HOWL_BOARD.size()
-	battle = Pack.new({"round": 5, "hp": previous.hp, "qi": previous.qi, "max_qi": previous.max_qi,
-		"companions": companions, "gu_left": hound_gu}, layout)
-	phase = "battle"
-	journal.append(["enter_kennel_five"])
-	return true
-
-
-func enter_kennel_six() -> bool:
-	if phase != "kennel_five_cleared":
-		return false
-	var previous := battle as Pack
-	var companions := previous.dogs.filter(func(dog: Dictionary): return dog.allied)
-	version = maxi(version, KENNEL_SIX_VERSION)
-	floor = KENNEL_SIX_FLOOR
-	var layout := floori(seed / pow(3, floor)) % Pack.COVER_BOARD.size()
-	battle = Pack.new({"round": 6, "hp": previous.hp, "qi": previous.qi, "max_qi": previous.max_qi,
-		"companions": companions, "gu_left": hound_gu}, layout)
-	phase = "battle"
-	journal.append(["enter_kennel_six"])
-	return true
-
-
-func enter_kennel_seven() -> bool:
-	if phase != "kennel_six_cleared":
-		return false
-	var previous := battle as Pack
-	var companions := previous.dogs.filter(func(dog: Dictionary): return dog.allied)
-	version = maxi(version, KENNEL_SEVEN_VERSION)
-	floor = KENNEL_SEVEN_FLOOR
-	var layout := seed % Pack.CHARGE_BOARD.size()
-	battle = Pack.new({"round": 7, "hp": previous.hp, "qi": previous.qi, "max_qi": previous.max_qi,
-		"companions": companions, "gu_left": hound_gu}, layout)
-	phase = "battle"
-	journal.append(["enter_kennel_seven"])
-	return true
-
-
-func enter_kennel_eight() -> bool:
-	if phase != "kennel_seven_cleared":
-		return false
-	var previous := battle as Pack
-	var companions := previous.dogs.filter(func(dog: Dictionary): return dog.allied)
-	version = maxi(version, KENNEL_EIGHT_VERSION)
-	floor = KENNEL_EIGHT_FLOOR
-	var layout := seed % Pack.FORK_BOARD.size()
-	battle = Pack.new({"round": 8, "hp": previous.hp, "qi": previous.qi, "max_qi": previous.max_qi,
-		"companions": companions, "gu_left": hound_gu}, layout)
-	phase = "battle"
-	journal.append(["enter_kennel_eight"])
-	return true
-
-
-func workshop_size() -> int:
-	if version >= 6 or phase == "ambush_workshop":
-		return 4
-	return 3 if revised_ward_rules() else 2
-
-
-func enter_waypoint(next_workshop: String) -> void:
-	if version >= 7:
-		phase = "waypoint"
-		stop = workshop_vitals()
-	else:
-		phase = next_workshop
-
-
-func waypoint_options() -> Array:
-	if phase != "waypoint":
-		return []
-	if floor == RIDGE_FLOOR:
-		return ["camp", "merchant", "salvage"]
-	var options := ["camp", "merchant", "spring"]
-	if version >= 8:
-		options.append("elite_detour")
-	return options
-
-
-func waypoint_preview(id: String) -> Dictionary:
-	if id not in waypoint_options():
-		return {}
-	var next := stop.duplicate()
-	next.stones = stones
-	next.reason = ""
-	match id:
-		"camp":
-			next.hp = mini(Rules.MAX_HP, next.hp + Goods.CAMP_HEAL)
-		"salvage":
-			if next.hp <= Goods.CACHE_COST:
-				next.reason = "Cần hơn %d sinh lực." % Goods.CACHE_COST
-			next.hp -= Goods.CACHE_COST
-			next.stones += Goods.CACHE_STONES
-		"spring":
-			if next.qi < Goods.SPRING_COST:
-				next.reason = "Cần %d chân nguyên." % Goods.SPRING_COST
-			next.qi -= Goods.SPRING_COST
-			next.leaves += 1
-	next.departure_qi = starting_qi(next.qi)
-	return next
-
-
-func choose_waypoint(id: String) -> bool:
-	var next := waypoint_preview(id)
-	if next.is_empty() or not next.reason.is_empty():
-		return false
-	stones = next.stones
-	stop = {"hp": next.hp, "qi": next.qi, "leaves": next.leaves}
-	match id:
-		"merchant":
-			phase = "shop"
-		"elite_detour":
-			phase = "elite_workshop"
-		_:
-			leave_waypoint()
-	journal.append([id])
-	return true
-
-
-func elite_reward_preview(id: String) -> Dictionary:
-	if phase != "elite_reward" or not Goods.ELITE_REWARDS.has(id):
-		return {}
-	var remedy := id == "elite_remedy"
-	return {"hp": mini(Rules.MAX_HP, battle.hp + Goods.DEN_HEAL + (Goods.REMEDY_HEAL if remedy else 0)),
-		"qi": mini(battle.max_qi, battle.qi + Goods.DEN_QI),
-		"leaves": battle.leaves + int(remedy), "relic": relic if remedy else "elite_fang"}
-
-
-func claim_elite_reward(id: String) -> bool:
-	var next := elite_reward_preview(id)
-	if next.is_empty():
-		return false
-	relic = next.relic
-	stop = {"hp": next.hp, "qi": next.qi, "leaves": next.leaves}
-	elite_award = id
-	elite_room = false
-	phase = "ambush_workshop"
-	journal.append([id])
-	return true
-
-
-func shop_relic() -> String:
-	var index := (seed + floor - RIDGE_FLOOR) % Goods.RELIC_ORDER.size()
-	return Goods.RELIC_ORDER[index]
-
-
-func shop_price(id: String) -> int:
-	if id == "buy_leaf":
-		return Goods.LEAF_PRICE
-	if id == "buy_wine_set":
-		return WINE_SET_PRICE
-	if GU_SHOP_STOCK.has(id):
-		return GU_SHOP_STOCK[id].price
-	return Goods.RELIC_TRADE_PRICE if not relic.is_empty() and relic != shop_relic() else Goods.RELIC_PRICE
-
-
-func shop_unavailable(id: String) -> String:
-	if phase != "shop" or (id not in ["buy_leaf", "buy_relic", "buy_wine_set"] and not GU_SHOP_STOCK.has(id)):
-		return "Món hàng không còn được bán."
-	if visited_shop.has(id):
-		return "Đã mua món này tại quầy."
-	if id == "buy_relic" and relic == shop_relic():
-		return "Bạn đang mang bảo vật này."
-	if id == "buy_jade_skin" and owned_gu.get("jade_skin", 0) > 0:
-		return "Đã có Ngọc Bì trong sổ."
-	var price := shop_price(id)
-	if stones < price:
-		return "Cần %d nguyên thạch." % price
+func refine_unavailable(recipe_id: String) -> String:
+	if not Gu.REFINEMENTS.has(recipe_id):
+		return "Không có bí phương này."
+	var recipe: Dictionary = Gu.REFINEMENTS[recipe_id]
+	var needs: Dictionary = recipe.needs
+	for ing: String in needs:
+		if owned_gu.get(ing, 0) < int(needs[ing]):
+			return "Thiếu %s (%d/%d)." % [Gu.gu_name(ing), owned_gu.get(ing, 0), int(needs[ing])]
+	if int(recipe.get("wine", 0)) > wine_sets:
+		return "Cần Bộ Rượu Tứ Vị (0/1)."
+	var cost := int(recipe.get("stones", 0))
+	if stones < cost:
+		return "Cần %d nguyên thạch." % cost
 	return ""
 
 
-func buy(id: String) -> bool:
-	if not shop_unavailable(id).is_empty():
+func refine_gu(recipe_id: String) -> bool:
+	if not refine_unavailable(recipe_id).is_empty():
 		return false
-	stones -= shop_price(id)
-	visited_shop[id] = true
-	if id == "buy_leaf":
-		stop.leaves += 1
-	elif id == "buy_wine_set":
-		version = maxi(version, FOUR_FLAVORS_VERSION)
-		wine_sets += 1
-	elif GU_SHOP_STOCK.has(id):
-		var offer: Dictionary = GU_SHOP_STOCK[id]
-		version = maxi(version, offer.version)
-		var shop := "Quầy dừng bên Suối Sấm" if floor == RIDGE_FLOOR else "Quầy dưới Hẻm Đá"
-		change_owned_gu(offer.gu, offer.count, shop)
-	else:
-		relic = shop_relic()
-	journal.append([id])
+	var recipe: Dictionary = Gu.REFINEMENTS[recipe_id]
+	var src := str(recipe.title)
+	var needs: Dictionary = recipe.needs
+	var replaced_equipped := ""
+	for ing: String in needs:
+		var qty := int(needs[ing])
+		change_owned_gu(ing, -qty, src)
+		for s: String in loadout:
+			if loadout[s] == ing and owned_gu.get(ing, 0) <= 0:
+				replaced_equipped = s
+	if int(recipe.get("wine", 0)) > 0:
+		wine_sets -= int(recipe.wine)
+	stones -= int(recipe.get("stones", 0))
+	change_owned_gu(recipe_id, 1, src)
+	var target_slot := Gu.slot_of(recipe_id)
+	if not target_slot.is_empty() and (replaced_equipped == target_slot or str(loadout[target_slot]).is_empty() or target_slot in ["attack", "defense"]):
+		loadout[target_slot] = recipe_id
+	run_log.append(["refine", recipe_id])
 	return true
 
 
-func gu_work_unavailable(id: String) -> String:
-	if phase != "shop":
-		return "Cần tới quầy trước."
-	match id:
-		"refine_owned_moon":
-			if owned_gu.moon == 0 or owned_gu.small_light < 2:
-				return "Cần 1 Nguyệt Quang và 2 Tiểu Quang."
-		"study_moon_link":
-			if moon_link_known:
-				return "Đã phối thành sát chiêu."
-			if owned_gu.moon_edge == 0 or owned_gu.small_light == 0:
-				return "Cần có Nguyệt Mang và 1 Tiểu Quang."
-		_:
-			return "Bí phương không có tại quầy."
+func killer_unavailable(killer_id: String) -> String:
+	if killer_id in unlocked_killers:
+		return "Đã suy diễn."
+	if not Gu.KILLER_UNLOCKS.has(killer_id):
+		return "Không có sát chiêu này."
+	var spec: Dictionary = Gu.KILLER_UNLOCKS[killer_id]
+	var needs: Dictionary = spec.needs
+	for ing: String in needs:
+		if owned_gu.get(ing, 0) < int(needs[ing]):
+			return "Cần %s trong Không Khiếu." % Gu.gu_name(ing)
+	var cost := int(spec.get("stones", 0))
+	if stones < cost:
+		return "Cần %d nguyên thạch." % cost
 	return ""
 
 
-func commit_shop_action(id: String) -> bool:
-	match id:
-		"leave_shop":
-			return leave_shop()
-		"refine_owned_moon", "study_moon_link":
-			if not gu_work_unavailable(id).is_empty():
-				return false
-			version = maxi(version, GU_SHOP_VERSION)
-			if id == "refine_owned_moon":
-				change_owned_gu("moon", -1, "Hợp luyện Nguyệt Mang")
-				change_owned_gu("small_light", -2, "Hợp luyện Nguyệt Mang")
-				change_owned_gu("moon_edge", 1, "Hợp luyện Nguyệt Mang")
-			else:
-				moon_link_known = true
-			journal.append([id])
-			return true
-	return buy(id)
-
-
-func leave_shop() -> bool:
-	if phase != "shop":
+func unlock_killer(killer_id: String) -> bool:
+	if not killer_unavailable(killer_id).is_empty():
 		return false
-	leave_waypoint()
-	visited_shop.clear()
-	journal.append(["leave_shop"])
+	var spec: Dictionary = Gu.KILLER_UNLOCKS[killer_id]
+	stones -= int(spec.get("stones", 0))
+	unlocked_killers.append(killer_id)
+	loadout.killer = killer_id
+	run_log.append(["unlock_killer", killer_id])
 	return true
 
 
-func leave_waypoint() -> void:
-	phase = "ford_workshop" if floor == RIDGE_FLOOR else "ambush_workshop"
+func add_relic(id: String) -> void:
+	if not id.is_empty() and id not in relics and Goods.RELICS.has(id):
+		relics.append(id)
 
 
-func art_for_build(recipe: String) -> String:
-	if owned_gu.small_light <= 0 or owned_gu.get(recipe, 0) <= 0:
-		return ""
-	match recipe:
-		"moon_edge":
-			return "moon_link" if moon_link_known else ""
-		"white_jade":
-			return "white_light" if white_light_known else ""
-	return ""
-
-
-func equip_build(recipe: String, starter: String) -> bool:
-	if phase not in ["refinement", "ford_workshop", "ambush_workshop", "elite_workshop", "boss_workshop", "marsh_workshop", "wind_workshop", "altar_workshop", "pulse_workshop", "xoa_workshop", "nodo_workshop"]:
-		return false
-	var count := workshop_size()
-	if recipe not in Gu.RECIPES.slice(0, count) or starter not in Gu.STARTERS.slice(0, count):
-		return false
-	var vitals := workshop_vitals()
-	var art := art_for_build(recipe)
-	var arsenal := {"refined_gu": recipe, "moon_equipped": starter == "moon",
-		"jade_skin": starter == "jade_skin", "starter_gu": starter, "leaves": vitals.leaves,
-		"relic": relic, "strike_bonus": strike_bonus, "moon_link": art == "moon_link", "white_light": art == "white_light"}
-	match phase:
-		"ford_workshop":
-			floor = FORD_FLOOR
-		"ambush_workshop":
-			floor = AMBUSH_FLOOR
-		"boss_workshop":
-			floor = BOSS_FLOOR
-		"marsh_workshop":
-			floor = MARSH_FLOOR
-		"wind_workshop":
-			floor = WIND_FLOOR
-		"altar_workshop":
-			floor = ALTAR_FLOOR
-		"pulse_workshop":
-			floor = PULSE_FLOOR
-		"xoa_workshop":
-			floor = XOA_FLOOR
-		"nodo_workshop":
-			floor = NODO_FLOOR
-		"elite_workshop":
-			elite_room = true
-		_:
-			floor = RIDGE_FLOOR
-	battle = encounter(vitals.hp, vitals.qi, vitals.get("max_qi", battle.max_qi), arsenal)
-	stop.clear()
-	phase = "battle"
-	journal.append(["equip", recipe, starter])
-	return true
-
-
-func reward_history() -> PackedStringArray:
-	var picked: PackedStringArray = []
-	for command in journal:
-		if command.size() == 1 and REWARD_NAMES.has(command[0]):
-			picked.append(REWARD_NAMES[command[0]])
-	return picked
+func change_owned_gu(id: String, quantity: int, source: String) -> void:
+	owned_gu[id] = maxi(0, int(owned_gu.get(id, 0)) + quantity)
+	gu_receipts.append({"gu": id, "change": quantity, "source": source})
 
 
 func snapshot() -> Dictionary:
-	var saved := {"version": version, "hero": profile.hero, "depth": profile.depth, "seed": seed, "journal": journal}
-	var schema := version
-	if phase == "ambush_workshop" or floor >= AMBUSH_FLOOR:
-		schema = maxi(schema, 6)
-	elif version == 4 and (phase == "ford_workshop" or floor >= FORD_FLOOR):
-		schema = 5
-	if schema != version:
-		saved.version = schema
-		saved.chapter_rules = version
-	elif chapter_rules_before_book > 0:
-		saved.chapter_rules = chapter_rules_before_book
-	return saved
+	return {
+		"version": CURRENT_VERSION,
+		"profile": profile,
+		"seed": seed,
+		"realm": realm,
+		"hp": hp,
+		"qi": qi,
+		"max_qi": max_qi,
+		"stones": stones,
+		"leaves": leaves,
+		"moon_bonus": moon_bonus,
+		"strike_bonus": strike_bonus,
+		"wine_sets": wine_sets,
+		"pulse_rite": pulse_rite,
+		"node_id": node_id,
+		"visited": visited.duplicate(),
+		"phase": phase,
+		"active_chapter": active_chapter,
+		"owned_gu": owned_gu.duplicate(),
+		"loadout": loadout.duplicate(),
+		"unlocked_killers": unlocked_killers.duplicate(),
+		"relics": relics.duplicate(),
+		"gu_receipts": gu_receipts.duplicate(true),
+		"shop_bought": shop_bought.duplicate(),
+		"camp_rested": camp_rested,
+		"reward_offers": reward_offers.duplicate(true),
+		"cleared_crest": cleared_crest,
+		"battle_log": battle_log.duplicate(true),
+	}
 
 
 static func restore(saved: Variant) -> RefCounted:
-	if not saved is Dictionary or not finite_integer(saved.get("version"), 1, CURRENT_VERSION) or not saved.get("journal") is Array:
+	if not saved is Dictionary:
 		return null
-	if not saved.get("hero") is String or not finite_integer(saved.get("depth"), 12, 49):
+	if int(saved.get("version", 0)) != CURRENT_VERSION:
 		return null
-	if not finite_integer(saved.get("seed"), 0, 0xffffffff):
+	var prof: Variant = saved.get("profile", {})
+	if not prof is Dictionary or str(prof.get("hero", "")) not in ["huyen-bao", "ao-reu"]:
 		return null
-	var profile_data := Awakening.profile_for(saved.hero, int(saved.depth))
-	if profile_data.is_empty():
-		return null
-	var rules_version := int(saved.version)
-	if saved.has("chapter_rules"):
-		var schema := int(saved.version)
-		var valid_rules := finite_integer(saved.chapter_rules, 4, mini(6, schema - 1))
-		if not valid_rules or (schema not in [5, 6] and schema < GU_BOOK_VERSION):
-			return null
-		rules_version = int(saved.chapter_rules)
-	var run = load("res://run_state.gd").new(profile_data, int(saved.seed), rules_version)
-	for command in saved.journal:
-		if not command is Array or command.is_empty() or not command[0] is String:
-			return null
-		if command.size() == 3:
-			if command[0] != "equip" or not command[1] is String or not command[2] is String or not run.equip_build(command[1], command[2]):
-				return null
-		elif command.size() == 1:
-			if command[0] in GU_BOOK_ACTIONS:
-				if not run.commit_book_action(command[0]):
-					return null
-				continue
-			var committed: bool
-			match run.phase:
-				"route":
-					committed = run.choose_route(command[0])
-				"rest":
-					committed = run.rest(command[0])
-				"waypoint":
-					committed = run.choose_waypoint(command[0])
-				"shop":
-					committed = run.commit_shop_action(command[0])
-				"elite_reward":
-					committed = run.claim_elite_reward(command[0])
-				"chapter_cleared":
-					committed = command[0] == "enter_marsh" and run.enter_marsh()
-				"marsh_reward":
-					committed = run.claim_marsh_reward(command[0])
-				"marsh_cleared":
-					committed = command[0] == "enter_wind_pass" and run.enter_wind_pass()
-				"wind_reward":
-					committed = run.claim_wind_reward(command[0])
-				"wind_cleared":
-					committed = command[0] == "enter_altar" and run.enter_altar()
-				"altar_reward":
-					committed = run.claim_altar_reward(command[0])
-				"altar_cleared":
-					committed = command[0] == "enter_pulse_hall" and run.enter_pulse_hall()
-				"pulse_workshop":
-					committed = command[0] == "pulse_rite" and run.buy_pulse_rite()
-				"pulse_reward":
-					committed = run.claim_pulse_reward(command[0])
-				"rank_three_cleared":
-					committed = command[0] == "enter_xoa_trail" and run.enter_xoa_trail()
-				"xoa_reward":
-					committed = run.claim_xoa_reward(command[0])
-				"xoa_cleared":
-					committed = command[0] == "enter_xoa_camp" and run.enter_xoa_camp()
-				"xoa_camp":
-					committed = run.choose_nodo_camp(command[0])
-				"nodo_cleared":
-					committed = (command[0] == "reach_tam_xoa_gate" and run.reach_tam_xoa_gate()
-						or command[0] == "reach_kennel_gate" and run.reach_kennel_gate())
-				"tam_xoa_gate":
-					committed = (command[0] == "reach_tin_gate" and run.reach_tin_gate()
-						or command[0] == "reach_kennel_gate" and run.reach_kennel_gate()
-						or command[0] == "reach_bao_gate" and run.reach_bao_gate())
-				"bao_gate":
-					committed = command[0] == "enter_bao_trial" and run.enter_bao_trial()
-				"tin_gate":
-					committed = command[0] == "enter_tin_trial" and run.enter_tin_trial()
-				"tin_trial":
-					committed = run.act_tin_refinement(command[0])
-				"kennel_gate":
-					committed = command[0] == "refine_hound_gu" and run.refine_hound_gu()
-				"kennel_ready":
-					committed = command[0] == "enter_kennel" and run.enter_kennel()
-				"kennel_cleared":
-					committed = command[0] == "enter_kennel_two" and run.enter_kennel_two()
-				"kennel_two_cleared":
-					committed = command[0] == "enter_kennel_three" and run.enter_kennel_three()
-				"kennel_three_cleared":
-					committed = run.enter_kennel_four(command[0])
-				"kennel_four_cleared":
-					committed = command[0] == "enter_kennel_five" and run.enter_kennel_five()
-				"kennel_five_cleared":
-					committed = command[0] == "enter_kennel_six" and run.enter_kennel_six()
-				"kennel_six_cleared":
-					committed = command[0] == "enter_kennel_seven" and run.enter_kennel_seven()
-				"kennel_seven_cleared":
-					committed = command[0] == "enter_kennel_eight" and run.enter_kennel_eight()
-				"victory":
-					committed = run.version >= 4 and command[0] == "chapter_two" and run.begin_chapter()
-				"complete":
-					if command[0] == "claim_gu_loot":
-						committed = run.claim_gu_loot()
-					elif command[0] == "cross_ford":
-						committed = saved.version >= 5 and run.cross_ford()
-					elif command[0] == "enter_pass":
-						committed = saved.version >= 6 and run.enter_pass()
-					elif command[0] == "enter_boss":
-						committed = run.enter_boss()
-				_:
-					committed = run.reward(command[0])
-			if not committed:
-				return null
-		elif command.size() == 2 and finite_integer(command[1], -1, 39):
-			var target := int(command[1])
-			if run.phase == "bao_trial":
-				if not run.act_bao_trial(command[0], target):
-					return null
-			elif run.perform(command[0], target).has("error"):
-				return null
-		else:
-			return null
-	var restored: Dictionary = run.snapshot()
-	if restored.version != saved.version or restored.get("chapter_rules") != saved.get("chapter_rules"):
-		return null
+	var run = load("res://run_state.gd").new(prof, int(saved.get("seed", 1)))
+	run.realm = int(saved.get("realm", 1))
+	run.hp = int(saved.get("hp", Rules.MAX_HP))
+	run.qi = int(saved.get("qi", 4))
+	run.max_qi = int(saved.get("max_qi", 4))
+	run.stones = int(saved.get("stones", 0))
+	run.leaves = int(saved.get("leaves", 0))
+	run.moon_bonus = int(saved.get("moon_bonus", 0))
+	run.strike_bonus = int(saved.get("strike_bonus", 0))
+	run.wine_sets = int(saved.get("wine_sets", 0))
+	run.pulse_rite = bool(saved.get("pulse_rite", false))
+	run.node_id = str(saved.get("node_id", "c1_edge"))
+	run.visited.assign(saved.get("visited", []))
+	run.phase = str(saved.get("phase", "map"))
+	run.active_chapter = int(saved.get("active_chapter", 1))
+	run.owned_gu = saved.get("owned_gu", {"moon": 1}).duplicate()
+	run.loadout = saved.get("loadout", {"attack": "moon", "defense": "", "support": "", "killer": ""}).duplicate()
+	run.unlocked_killers.assign(saved.get("unlocked_killers", []))
+	run.relics.assign(saved.get("relics", []))
+	run.gu_receipts.assign(saved.get("gu_receipts", []))
+	run.shop_bought = saved.get("shop_bought", {}).duplicate()
+	run.camp_rested = bool(saved.get("camp_rested", false))
+	run.reward_offers.assign(saved.get("reward_offers", []))
+	run.cleared_crest = str(saved.get("cleared_crest", ""))
+	run.battle_log = saved.get("battle_log", []).duplicate(true)
+	if run.phase == "battle":
+		run.battle = run.build_battle_for_node(run.current_node())
+		for cmd in run.battle_log:
+			if cmd is Array and cmd.size() == 2:
+				run.battle.take_turn(str(cmd[0]), int(cmd[1]))
+	elif run.phase == "tin_trial":
+		run.tin_refinement = TinRefinement.new(run.seed % TinRefinement.RECIPES.size(), run.qi, run.max_qi)
 	return run
-
-
-static func finite_integer(value: Variant, lower: int, upper: int) -> bool:
-	return (value is int or value is float) and value >= lower and value <= upper and floorf(float(value)) == value
