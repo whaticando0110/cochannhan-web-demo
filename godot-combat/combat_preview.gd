@@ -13,8 +13,6 @@ const Gu = preload("res://gu_catalog.gd")
 const Goods = preload("res://waypoint_goods.gd")
 const Arena = preload("res://arena.gd")
 const RunData = preload("res://run_state.gd")
-const PORTRAIT = preload("res://assets/huyen-bao-selection.png")
-const REU_PORTRAIT = preload("res://assets/ao-reu-selection.png")
 const GOLD := Color("#f1d89f")
 const IVORY := Color("#f0e8d6")
 const MUTE := Color("#aebfb4")
@@ -144,7 +142,7 @@ func label(text: String, x: float, y: float, w: float, h: float, text_size: int,
 
 func panel(x: float, y: float, w: float, h: float, tint: Color = Color("#162822")) -> void:
 	var node := Panel.new()
-	node.add_theme_stylebox_override("panel", style(tint, Color("#3e5749"), 6))
+	node.add_theme_stylebox_override("panel", style(tint, Color("#3e5749"), 3))
 	node.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_bounds(node, x, y, w, h)
 
@@ -182,7 +180,7 @@ func build_hud() -> void:
 		relic_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		relic_label.mouse_filter = Control.MOUSE_FILTER_PASS
 		relic_label.tooltip_text = Goods.RELICS[state.relic][1]
-	label(room_title, 34, 48, 790, 60, 54, GOLD, true)
+	label(room_title, 34, 51, 790, 55, 46, GOLD, true)
 	var mode := "Trận theo lượt"
 	if run != null and run.elite_room:
 		mode = "Nhánh tinh anh"
@@ -241,15 +239,8 @@ func build_hud() -> void:
 	field.exchange_cue.connect(show_exchange)
 
 	panel(860, 151, 306, 160)
-	var portrait := TextureRect.new()
-	portrait.texture = REU_PORTRAIT if field.skin == "ao-reu" else PORTRAIT
-	portrait.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	set_bounds(portrait, 869, 156, 55, 61)
-	label(hero_name, 925, 160, 228, 31, 26, GOLD, true)
-	label(grade, 926, 192, 223, 24, 15, MUTE)
+	label(hero_name, 880, 163, 267, 31, 26, GOLD, true)
+	label(grade, 880, 194, 267, 22, 15, MUTE)
 	label("Sinh lực", 880, 222, 220, 21, 16, IVORY)
 	hp_label = label("", 1054, 222, 94, 21, 16, GREEN)
 	hp_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT

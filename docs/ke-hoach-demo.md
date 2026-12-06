@@ -305,6 +305,12 @@ Từ kết quả vòng sáu, chọn **Vào Khe đá Hàm Sói**. Cả hai đư�
 
 Nhật ký v28 phát lại đường báo, vị trí sau cú lao, thương thế và kết quả. Cả đường ngắt hú và đường để hú hoàn tất đã chơi đến hết vòng bảy. Đã thử Yểm hộ chắn cú lao ở đường đầu và điều chó né dải tím ở đường còn lại. Ba bố cục đều có thể gặp theo mã lượt. Mô phỏng tìm được đường thắng cho 21 cấu hình gồm ba bố cục và bảy tình trạng thương thế.
 
+## Vòng tám Khuyển Vương · Ngã ba Vách Đá
+
+Từ kết quả vòng bảy, chọn **Vào Ngã ba Vách Đá**. Vách đá chia sân thành hai lối. Hai chó hoang khỏe bắt đầu tiến ngay, hai chó bị thương nhập trận lần lượt ở lượt 4 và 5. Nhãn **CHỜ** đánh dấu chó chưa đến lượt nhập trận. Có thể dùng **Yểm hộ** và các lệnh của đàn như ở vòng trước.
+
+Địa hình, bố cục và nhịp tiếp viện là thiết kế demo. Mã lượt chọn một trong ba bố cục. Bản lưu v28 được nâng lên v29 khi vào vòng tám, với sinh lực, chân nguyên, số Cổ và thương thế của đàn giữ từ kết quả vòng bảy.
+
 ## Cửa Tam Vương và vòng đầu Tín Vương
 
 Chương 392 ghi ba cột sáng ở Tam Xoa. Ngự Khuyển Cổ mở cửa vàng Khuyển Vương, Hạc Giấy Cổ mở cửa lam Tín Vương, Bạo Trứng Cổ mở cửa đỏ Bạo Vương. Chương 438 kể Hạc Giấy dẫn đường vào sương mù. Cổ sư và người Lông nhận cùng một phần nguyên liệu rồi so tài luyện Cổ trong phúc địa. [Chương 392](https://tangthuvienhd.com/truyen/co-chan-nhan/chuong-392.html) · [Chương 438](https://medoctruyencv.com/truyen/co-chan-nhan-1000000016/1000014158)
@@ -325,13 +331,13 @@ Nhật ký v25 ghi cột sáng, chìa khóa và từng lượt để tải lại
 
 ## Kiểm tra cơ chế và thứ tự làm tiếp
 
-| Phần | Đã chơi được trong v28 | Mốc tiếp |
+| Phần | Đã chơi được trong v29 | Mốc tiếp |
 | --- | --- | --- |
 | Mua đồ | Quầy trừ đúng nguyên thạch khi mua Sinh Cơ Diệp hoặc đổi bảo vật. Tải lại giữ túi, giá và món đã mua. | Kiểm thêm lối bỏ qua quầy và nhánh giữ nguyên thạch khi mở vùng mới. |
 | Mua và nhận Cổ | Sổ ghi số còn lại và nguồn nhận. Quầy bán 3 Tiểu Quang với 4 nguyên thạch cùng Ngọc Bì giá 3. Chiến lợi phẩm ở hai màn Nhị chuyển cấp Tiểu Quang và Bạch Thỉ. | Kiểm giá và nguồn khi thêm bí phương của hệ khác. |
 | Luyện Cổ | Đã có Nguyệt Mang tại quầy, Bạch Ngọc, Tứ Vị Tửu Trùng và Ẩn Lân trong Sổ Cổ. Mẻ thử thành công cố định. | Đối chiếu nguồn nguyên liệu khi mở Cổ bậc cao hơn. |
 | Tạo sát chiêu | Liên Nguyệt và Bạch Quang Hộ Thể dùng chung ô 8, chỉ cấp theo Cổ Nhị chuyển cùng Tiểu Quang đang sở hữu. Đã so chi phí và hiệu quả đến Đường núi Tam Xoa. | Dùng cùng cấu trúc ô khi mở sát chiêu cho hệ khác. |
-| Truyền thừa | Bảy vòng Khuyển Vương và vòng đầu mỗi nhánh Tín Vương, Bạo Vương. Cửa Tam Vương dùng chìa khóa riêng từng nhánh. | Phát triển các vòng kế và chuẩn bị quyền chọn đối thủ từ vòng mười Khuyển Vương. |
+| Truyền thừa | Tám vòng Khuyển Vương và vòng đầu mỗi nhánh Tín Vương, Bạo Vương. Cửa Tam Vương dùng chìa khóa riêng từng nhánh. | Phát triển các vòng kế và chuẩn bị quyền chọn đối thủ từ vòng mười Khuyển Vương. |
 
 Mỗi lần thêm bí phương hoặc màn mới, kiểm cả bộ sở hữu và bộ cấp sẵn. Tách luật của mỗi nhánh truyền thừa trước khi mở thêm cửa.
 

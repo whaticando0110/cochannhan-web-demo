@@ -1555,6 +1555,7 @@ func play_kennel_four() -> void:
 		await play_kennel_five(id)
 		await play_kennel_six(id)
 		await play_kennel_seven(id)
+		await play_kennel_eight(id)
 
 
 func play_kennel_five(formation: String) -> void:
@@ -1732,6 +1733,73 @@ func play_kennel_seven(formation: String) -> void:
 	check(flow.run.phase == "kennel_seven_cleared" and flow.run.battle.dogs == survivors,
 		"Both routes must win and reconstruct the surviving pack after reload")
 	await capture("godot-v28-vuot-vong-bay-%s.png" % formation)
+
+
+func play_kennel_eight(formation: String) -> void:
+	var previous := flow.run.battle as Pack
+	var checkpoint: Dictionary = flow.run.snapshot().duplicate(true)
+	var legacy := Run.restore(checkpoint) as Run
+	check(legacy != null and legacy.version == Run.KENNEL_SEVEN_VERSION
+		and legacy.phase == "kennel_seven_cleared", "The v28 result must restore without upgrading before entering round eight")
+	await click_button("enter_kennel_eight")
+	await launch()
+	var pack := flow.run.battle as Pack
+	check(flow.run.version == Run.KENNEL_EIGHT_VERSION and flow.run.floor == Run.KENNEL_EIGHT_FLOOR
+		and pack.round_number == 8 and pack.hp == previous.hp and pack.qi == previous.qi and pack.max_qi == previous.max_qi
+		and pack.gu_left == previous.gu_left and pack.unavailable("moon").contains("phong cấm"),
+		"Round eight must keep the party's vitals, Gu and restrictions")
+	if pack.round_number != 8:
+		return
+	for index in range(pack.first_wild_id):
+		check(pack.dogs[index].hp == previous.dogs[index].hp and pack.dogs[index].max_hp == previous.dogs[index].max_hp,
+			"The fork must retain the exact health of each dog")
+	var invalid_header: Dictionary = flow.run.snapshot().duplicate(true)
+	invalid_header.version = Run.KENNEL_SEVEN_VERSION
+	check(Run.restore(invalid_header) == null and not flow.run.enter_kennel_eight(),
+		"A v28 header cannot carry a round eight entry or enter the fork twice")
+	await capture("godot-v29-nga-ba-vach-da-%s.png" % formation)
+	await play_commands([[KEY_2, 26], [KEY_5, 17], [KEY_5, 2]])
+	var dogs := pack.dogs.duplicate(true)
+	var forecast := pack.intent.duplicate(true)
+	await launch()
+	pack = flow.run.battle as Pack
+	check(pack.turn == Pack.FORK_RESERVE_TURN and pack.dogs == dogs and pack.intent == forecast,
+		"Restarting on the first reserve turn must replay positions, HP and announced orders")
+	await play_commands([[KEY_2, 3], [KEY_5, 5], [KEY_5, 5], [KEY_5, 5], [KEY_5, 3]])
+	var survivors := pack.dogs.duplicate(true)
+	await launch()
+	check(flow.run.phase == "kennel_eight_cleared" and flow.run.battle.dogs == survivors,
+		"Both campaigns must reach a restorable round eight result")
+	await capture("godot-v29-vuot-vong-tam-%s.png" % formation)
+
+
+func check_kennel_eight_rules() -> void:
+	var profile := Awakening.profile_for("huyen-bao", 12)
+	var companions := [{"hp": 0, "max_hp": 32}, {"hp": 6, "max_hp": 18}]
+	for seed in range(Pack.FORK_BOARD.size()):
+		var run := Run.new(profile, seed, Run.KENNEL_SEVEN_VERSION)
+		check(not run.enter_kennel_eight(), "Round eight must open only after round seven")
+		run.battle = Pack.new({"round": 7, "hp": 13, "companions": companions})
+		run.phase = "kennel_seven_cleared"
+		check(run.enter_kennel_eight(), "The fork must accept a single surviving ally")
+		var pack := run.battle as Pack
+		check(pack.rocks == Pack.FORK_BOARD[seed].rocks and pack.hero == Pack.FORK_FORMATION[0]
+			and pack.living_dogs(true) == [1] and pack.dogs[0].hp == 0 and pack.dogs[0].max_hp == 32
+			and pack.actor_at(pack.dogs[0].cell) == Pack.NO_ACTOR,
+			"Each seed must use its own terrain and carry over the fallen dog without blocking a tile")
+		var living_cells := [pack.hero]
+		for id in pack.living_dogs(true) + pack.living_dogs(false):
+			var cell := pack.actor_cell(id)
+			check(cell not in pack.rocks and cell not in living_cells, "Living actors must spawn in distinct open cells")
+			living_cells.append(cell)
+		var first := pack.first_wild_id
+		var expected := [first, first + 1]
+		for turn in range(Pack.FORK_RESERVE_TURN - 1, Pack.FORK_RESERVE_TURN + 2):
+			pack.turn = turn
+			pack.forecast()
+			check(pack.intent.orders.map(func(order: Dictionary): return order.dog) == expected,
+				"Reinforcements must join one at a time on turns four and five")
+			expected.append(first + expected.size())
 
 
 func check_kennel_seven_rules() -> void:
@@ -2282,6 +2350,7 @@ func exercise() -> void:
 	check_kennel_five_carryover()
 	check_kennel_six_rules()
 	check_kennel_seven_rules()
+	check_kennel_eight_rules()
 	for row in [[12, 24, 4], [20, 40, 5], [30, 60, 6], [40, 80, 7], [49, 97, 7]]:
 		var profile := Awakening.profile_for("huyen-bao", row[0])
 		check(profile.sea_pct == row[1] and profile.max_qi == row[2], "Incorrect aptitude boundary")
@@ -2377,5 +2446,5 @@ func exercise() -> void:
 	await play_elite_detour()
 	DirAccess.remove_absolute(path)
 	if not failed:
-		print("Godot run passed: legacy journals, Rank III boss, Tam Xoa camp, lunge replay, both hide routes, Gu ledger, owned Gu recipes, both arts, seven Khuyển Vương trials, Tín Vương duel and Bạo Vương blast trial")
+		print("Godot run passed: legacy journals, Rank III boss, Tam Xoa camp, lunge replay, both hide routes, Gu ledger, owned Gu recipes, both arts, eight Khuyển Vương trials, Tín Vương duel and Bạo Vương blast trial")
 	quit(1 if failed else 0)

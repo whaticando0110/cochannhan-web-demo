@@ -90,7 +90,7 @@ func panel(parent: Control, box: Rect2, tint: Color, border: Color) -> Panel:
 	style.bg_color = tint
 	style.border_color = border
 	style.set_border_width_all(1)
-	style.set_corner_radius_all(6)
+	style.set_corner_radius_all(3)
 	node.add_theme_stylebox_override("panel", style)
 	parent.add_child(node)
 	return node
@@ -125,6 +125,11 @@ func button(parent: Control, value: String, box: Rect2, action: Callable) -> But
 func make_menu() -> Control:
 	var next := Control.new()
 	next.name = "RunMenu"
+	var background := ColorRect.new()
+	background.color = Color("#17231f")
+	background.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	next.add_child(background)
 	return next
 
 
@@ -135,10 +140,10 @@ func hero_card(id: String, title: String, image: Texture2D, x: float) -> void:
 	portrait.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	portrait.position = Vector2(68, 16)
-	portrait.size = Vector2(156, 156)
+	portrait.position = Vector2(93, 27)
+	portrait.size = Vector2(106, 106)
 	card.add_child(portrait)
-	var caption := text(card, title, Rect2(16, 166, 260, 39), 25, GOLD, true)
+	var caption := text(card, title, Rect2(16, 152, 260, 39), 25, GOLD, true)
 	caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var choose := button(card, "Vào Đại điển", Rect2(24, 211, 244, 42), func(): show_ceremony(id))
 	choose.name = id.replace("-", "_")
@@ -389,6 +394,9 @@ func show_result() -> void:
 		"kennel_seven_cleared":
 			title = "Vượt vòng bảy Khuyển Vương"
 			description = "Đã vượt khe phục kích. Chó sống sót giữ nguyên thương thế."
+		"kennel_eight_cleared":
+			title = "Vượt vòng tám Khuyển Vương"
+			description = "Đã mở cả hai lối ở ngã ba. Chó sống sót giữ nguyên thương thế."
 		"waypoint":
 			title = "Dừng chân bên Suối Sấm" if run.floor == Run.RIDGE_FLOOR else "Dừng chân dưới Hẻm Đá"
 			description = "Chọn một điểm dừng. Có thể xem trước chi phí và tài nguyên khi rời đi."
@@ -557,7 +565,7 @@ func show_result() -> void:
 			var enter := button(menu, "Vào vòng hai", Rect2(432, 480, 310, 54), advance_kennel.bind("second"))
 			enter.name = "enter_kennel_two"
 			enter.grab_focus()
-		elif run.phase in ["kennel_two_cleared", "kennel_three_cleared", "kennel_four_cleared", "kennel_five_cleared", "kennel_six_cleared", "kennel_seven_cleared"]:
+		elif run.phase in ["kennel_two_cleared", "kennel_three_cleared", "kennel_four_cleared", "kennel_five_cleared", "kennel_six_cleared", "kennel_seven_cleared", "kennel_eight_cleared"]:
 			var pack := run.battle as Run.Pack
 			var rows: PackedStringArray = []
 			for id in pack.living_dogs(true):
@@ -597,6 +605,14 @@ func show_result() -> void:
 				var enter := button(menu, "Vào Khe đá Hàm Sói", Rect2(432, 480, 338, 54), advance_kennel.bind("seventh"))
 				enter.name = "enter_kennel_seven"
 				enter.grab_focus()
+			elif run.phase == "kennel_seven_cleared":
+				text(menu, "Vòng tám · Qua hai lối đá trước khi chó dự bị thức dậy.", Rect2(96, 411, 1008, 40), 18)
+				var enter := button(menu, "Vào " + str(Run.KENNEL_EIGHT.name),
+					Rect2(432, 480, 338, 54), advance_kennel.bind("enter_eight"))
+				enter.name = "enter_kennel_eight"
+				enter.grab_focus()
+			elif run.phase == "kennel_eight_cleared":
+				text(menu, "Bạn đã đến vòng cuối hiện có trong bản thử.", Rect2(96, 411, 1008, 40), 18)
 	status = text(menu, "", Rect2(96, 713 if run.phase == "shop" else 674, 1000, 42), 17, PALE)
 	report_save_problem()
 
@@ -1195,6 +1211,8 @@ func advance_kennel(step: String) -> void:
 			changed = run.enter_kennel_six()
 		"seventh":
 			changed = run.enter_kennel_seven()
+		"enter_eight":
+			changed = run.enter_kennel_eight()
 		_:
 			changed = run.enter_kennel_four(step)
 	if changed:

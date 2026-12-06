@@ -51,6 +51,8 @@ Tại **Gò cỏ úa**, ba chó hoang áp sát từ ba phía. Ra lệnh cho chó
 
 Ở **Hố đá dưới gò cỏ**, dùng vị trí hẻm giữa hai vách đá để chặn sáu chó hoang. Hai con khỏe tới trước, bốn con bị thương tới sau. Chó đồng minh mang nguyên thương thế từ vòng hai. Sau đó, ở **Khe đá hai lối**, chọn **Giữ cửa khe** hoặc **Vòng qua mỏm phải** để đặt đàn. Vòng bốn giữ đúng tài nguyên và thương thế ở kết quả hố đá. Sau khi thắng, vào **Hẻm Vọng Thanh** với nguyên thương thế của đàn. Ở vòng năm, táp trúng chó đầu đàn lúc sân báo **HÚ** để trì hoãn hai con tiếp viện. Ở vòng sáu tại **Bãi đá Chặn Đường**, nhấn `7` để chó đang chọn **Yểm hộ** bằng cách đổi chỗ với đồng minh đứng kề. Đòn đã báo vẫn đánh vào ô cũ. Ở vòng bảy tại **Khe đá Hàm Sói**, đường màu tím báo cú lao của chó đầu đàn. Rời các ô tím hoặc dùng Yểm hộ để đổi con chịu đòn đầu tiên.
 
+Sau vòng bảy, vào **Ngã ba Vách Đá** để chơi vòng tám. Dùng hai lối quanh vách đá để đón đàn. Chó dự bị có nhãn **CHỜ** cho tới khi nhập trận ở lượt 4 và 5. Bản lưu v28 ở cuối vòng bảy có thể đi tiếp. Nhật ký nâng lên v29 khi vào vòng tám.
+
 Ngoài phúc địa, quầy vẫn bán lá và bảo vật, đồng thời có **Tiểu Quang Cổ** để hợp luyện. Một Nguyệt Quang và hai Tiểu Quang thành Nguyệt Mang. Dùng Nguyệt Mang cùng Tiểu Quang còn lại để phối **Liên Nguyệt**. Khi trang bị Nguyệt Mang đã sở hữu và còn Tiểu Quang trong Sổ Cổ, phím `8` dùng Liên Nguyệt một lần mỗi trận, tốn 4 chân nguyên để gây 42 sát thương cơ bản ở tầm 5 ô.
 
 Mở **Sổ Cổ** để xem số còn lại và nguồn nhận của từng Cổ. Quầy bán thêm **Ngọc Bì Cổ** với 3 nguyên thạch. Nhận **2 Tiểu Quang Cổ** từ chiến lợi phẩm Sườn đá Mù Sương và **1 Bạch Thỉ Cổ** ở Bãi Đá Suối Sấm trước khi đi tiếp. Mỗi chiến lợi phẩm nhận một lần trong lượt chơi.
@@ -63,7 +65,7 @@ Quầy bán **Ẩn Thạch** với 3 nguyên thạch và **Ngư Lân** với 2. 
 
 **Luyện trận** mở từ màn chọn nhân vật, trong trận và ở các điểm dừng giữa màn. Chọn đối thủ, nhân vật, tư chất, sinh lực, chân nguyên và bộ Cổ mang theo. **R** chơi lại với cùng thiết lập. Chọn **Đổi thiết lập → Quay lại** để tiếp tục lượt chính tại chỗ đã rời. Chế độ luyện có tiến độ riêng. [Kế hoạch các màn và Cổ](docs/ke-hoach-demo.md)
 
-Bảy Cổ và Sinh Cơ Diệp có atlas và icon riêng trong Godot. Có thể vào Luyện trận để xem Nguyệt Mang thường hoặc kích phát Nguyệt Ấn, lớp Bạch Ngọc chịu đòn, Tứ Vị hai tầng và Điện Lang mất dấu khi gặp Ẩn Lân. Suối Sấm và Hẻm Đá có bộ ô riêng. [Chi tiết tích hợp đồ họa](docs/ke-hoach-demo.md#đồ-họa-trong-trận)
+Chiến trường dùng nền phẳng và ký hiệu cho đá chắn, nước, khe nứt và ấn trận. Ô có nguy hiểm dùng viền, sọc và nhãn. Hình thoi xanh vẫn đánh dấu ô có thể tới khi ô đó đồng thời có đòn báo trước. Các hiệu ứng ngắn còn thể hiện thời điểm ra đòn và trúng đòn. Trạng thái kéo dài hiện bằng chữ trên sân và trong HUD. [Chi tiết tích hợp đồ họa](docs/ke-hoach-demo.md#đồ-họa-trong-trận)
 
 Sau khi gục, **Hồi sinh** mở lựa chọn Khai Khiếu lại hoặc dùng nhân vật và tư chất đã có để vào màn đầu. Chiến lợi phẩm, bộ Cổ, túi nguyên thạch và ô bảo vật được đặt lại. Bản Godot lưu tiến độ cục bộ ở `user://thanh-mao-run-v1.json` sau mỗi thao tác hợp lệ. Bản lưu v8 tại Hẻm Đá, v9 tại Lôi Nha Đài, v10 tại Đầm Rễ Độc, v11 tại Hẻm Hàn Phong, v12 tại Đài Trấn Ấn và v13 tại Điện Trấn Mạch có thể đi tiếp từ màn kết quả tương ứng. Phạm vi kiểm hiện tại là Windows.
 
