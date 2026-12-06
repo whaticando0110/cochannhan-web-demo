@@ -308,9 +308,9 @@ func paint_hazard(rect: Rect2, tone: Color, caption: String, direction: int, rea
 
 
 func tile_caption(rect: Rect2, caption: String, tone: Color) -> void:
-	var label := Rect2(rect.position + Vector2(7, rect.size.y - 21), Vector2(rect.size.x - 14, 17))
+	var label := Rect2(rect.position + Vector2(7, rect.size.y - 16), Vector2(rect.size.x - 14, 14))
 	draw_rect(label, Color("#141d1ee8"))
-	draw_string(ThemeDB.fallback_font, label.position + Vector2(0, 13), caption,
+	draw_string(ThemeDB.fallback_font, label.position + Vector2(0, 11), caption,
 		HORIZONTAL_ALIGNMENT_CENTER, label.size.x, 12, tone)
 
 
@@ -335,7 +335,7 @@ func atlas_frame(texture: Texture2D, cols: int, rows: int, frame: int, center: V
 
 
 func actor_ring(center: Vector2, tone: Color) -> void:
-	draw_set_transform(center + Vector2(0, 24), 0, Vector2(1, .31))
+	draw_set_transform(center + Vector2(0, 19), 0, Vector2(1, .31))
 	draw_circle(Vector2.ZERO, 22.0, Color("#090f0bb8"))
 	draw_arc(Vector2.ZERO, 22.0, 0, TAU, 30, tone, 2.0, true)
 	draw_set_transform(Vector2.ZERO)
@@ -503,7 +503,7 @@ func paint_pack() -> void:
 		actor_ring(center, tone)
 		atlas_frame(WOLF, 4, 4, dog.frame, center + Vector2(0, 9), ORDINARY_DOG_SPAN, face,
 			Color("#bfcabd") if dog.allied else Color("#d6c3aa") if id != 3 else Color("#c4c4bb"))
-		var hp_y := maxf(ORIGIN.y + 15.0, center.y - 39.0)
+		var hp_y := center.y - 24.0
 		var hp_bar := Rect2(Vector2(center.x - 22, hp_y), Vector2(44, 4))
 		draw_rect(hp_bar, Color("#16211b"))
 		hp_bar.size.x *= float(dog.hp) / float(dog.max_hp)
@@ -519,7 +519,8 @@ func paint_pack() -> void:
 			marker = "CHỜ"
 		elif pack.round_number in [5, 7] and id == pack.first_wild_id and not dog.allied:
 			marker = "ĐẦU"
-		draw_string(ThemeDB.fallback_font, Vector2(center.x - 20, hp_y - 5), marker,
+		draw_rect(Rect2(Vector2(center.x - 24, hp_y - 16), Vector2(48, 15)), Color("#141d1ee8"))
+		draw_string(ThemeDB.fallback_font, Vector2(center.x - 20, hp_y - 4), marker,
 			HORIZONTAL_ALIGNMENT_CENTER, 40, 14, tone)
 
 
