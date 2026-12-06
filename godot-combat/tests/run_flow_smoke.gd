@@ -80,10 +80,10 @@ func launch() -> void:
 func test_awakening_and_owned_aperture() -> void:
 	for row in [
 		[12, 24, 4, 11, 2],
-		[20, 40, 5, 8, 1],
-		[30, 60, 6, 5, 1],
-		[40, 80, 7, 2, 0],
-		[49, 97, 7, 2, 0],
+		[20, 40, 6, 8, 1],
+		[30, 60, 8, 5, 1],
+		[40, 80, 10, 2, 0],
+		[49, 97, 10, 2, 0],
 	]:
 		var profile := Awakening.profile_for("huyen-bao", row[0])
 		check(profile.sea_pct == row[1] and profile.max_qi == row[2] and profile.stones == row[3] and profile.leaves == row[4],
@@ -104,7 +104,7 @@ func test_awakening_and_owned_aperture() -> void:
 		"relics": ["essence_pin", "blast_crest", "crane_crest"],
 		"qi": 3, "max_qi": 6, "wolf_hp": 80, "hound_cell": 22, "hound_hp": 30,
 	})
-	check(b.qi == 4, "essence_pin must add +1 starting Qi")
+	check(b.qi == 4, "essence_pin must add +1 starting PE")
 	check(b.attack_range_bonus() == 1, "crane_crest must grant +1 range")
 	var qs := b.take_turn("move", 18)
 	check(qs.quick_step and b.turn == 1 and b.step_used and b.hero == 18, "1-tile Quick-Step must preserve turn 1")
@@ -112,17 +112,17 @@ func test_awakening_and_owned_aperture() -> void:
 
 	var summon := b.take_turn("dog_control")
 	check(b.turn == 2 and not b.step_used and b.live_ally_hound() >= 0 and b.ally_hound_hp == Gu.ALLY_HOUND_HP,
-		"Ngự Khuyển must summon an allied Hound and resolve turn")
+		"Dog Control Gu must summon an allied Hound and resolve turn")
 	check(not summon.ally_events.is_empty(), "Allied Hound should act cleanly after summoning")
 
 	var boom := b.take_turn("exploding_egg", b.wolf)
 	check(boom.wolf_damage >= Gu.EGG_CENTER_DAMAGE + Goods.BLAST_CREST_BONUS and boom.hound_damage >= Gu.EGG_SPLASH_DAMAGE,
 		"Exploding Egg + Blast Crest + splash failed: %s" % str(boom))
 
-	# Guard +2 QI
+	# Guard +2 PE
 	var g := Rules.new({"qi": 0, "max_qi": 4})
 	g.take_turn("guard")
-	check(g.qi == 2, "Guard must restore +2 Chân nguyên")
+	check(g.qi == 2, "Guard must restore +2 PE")
 
 	# All 4 refinements & both killers in Owned-Gu Run
 	r.change_owned_gu("small_light", 3, "test")
@@ -185,12 +185,12 @@ func test_all_tam_vuong_routes() -> void:
 		if r.phase == "reward":
 			r.claim_reward(str(r.reward_offers[0].id))
 
-		check(r.realm == 4 and r.phase == "map", "Must reach Tam Vương gate at Realm 4 (got realm=%d phase=%s)" % [r.realm, r.phase])
-		check(route_head in r.available_nodes(), "Tam Vương branch %s missing from available nodes" % route_head)
-		check(r.enter_node(route_head), "Could not enter Tam Vương route %s" % route_head)
+		check(r.realm == 4 and r.phase == "map", "Must reach Three Kings gate at Realm 4 (got realm=%d phase=%s)" % [r.realm, r.phase])
+		check(route_head in r.available_nodes(), "Three Kings branch %s missing from available nodes" % route_head)
+		check(r.enter_node(route_head), "Could not enter Three Kings route %s" % route_head)
 
 		if route_head == "c4_tin_1":
-			check(r.phase == "tin_trial" and r.tin_refinement.max_qi >= 6, "Tin trial must use real max_qi")
+			check(r.phase == "tin_trial" and r.tin_refinement.max_qi >= 8, "Tin trial must use real max_qi")
 			r.act_tin_refinement(TinRefinement.STABILIZE)
 			r.act_tin_refinement(TinRefinement.STABILIZE)
 			r.act_tin_refinement(TinRefinement.STABILIZE)
@@ -198,24 +198,24 @@ func test_all_tam_vuong_routes() -> void:
 				"Tin trial completion must award paper_crane & crane_crest")
 			r.enter_node("c4_tin_boss")
 			check(r.battle.has_gu("moon_edge") and r.battle.has_gu("white_jade") and r.battle.has_relic("crane_crest"),
-				"Tín Vương boss must keep full player loadout & crane_crest!")
+				"King Xin boss must keep full player loadout & crane_crest!")
 			finish_battle_fast(r)
 		elif route_head == "c4_kennel_1":
 			check(r.battle.has_gu("moon_edge") and r.battle.has_gu("white_jade") and r.battle.live_ally_hound() >= 0,
-				"Khuyển Vương must keep full Gu loadout + allied hound!")
+				"Dog King must keep full Gu loadout + allied hound!")
 			finish_battle_fast(r)
 			r.claim_reward(str(r.reward_offers[0].id))
 			r.enter_node("c4_kennel_boss")
 			finish_battle_fast(r)
-			check("hound_crest" in r.relics, "Khuyển Vương boss must award hound_crest")
+			check("hound_crest" in r.relics, "Dog King boss must award hound_crest")
 		else:
 			check(r.owned_gu.get("exploding_egg", 0) >= 1 and r.battle.has_gu("white_jade"),
-				"Bạo Vương must grant Bạo Trứng & keep full defense/relics")
+				"King Bao must grant Exploding Egg Gu & keep full defense/relics")
 			finish_battle_fast(r)
 			r.claim_reward(str(r.reward_offers[0].id))
 			r.enter_node("c4_bao_boss")
 			finish_battle_fast(r)
-			check("blast_crest" in r.relics, "Bạo Vương boss must award blast_crest")
+			check("blast_crest" in r.relics, "King Bao boss must award blast_crest")
 
 		check(r.phase == "victory", "Route %s did not reach victory" % route_head)
 
@@ -248,11 +248,17 @@ func exercise() -> void:
 	await process_frame
 	check(flow.run != null and flow.run.phase == "battle" and flow.run.node_id == "c1_edge", "Awakening did not start c1_edge")
 
-	# Quick-step 1 tile right (keeps turn 1!) -> then step up to safe tile -> cast Moon twice to win
+	# Quick-step 1 tile right (keeps turn 1!) -> then step to a clear safe tile -> cast Moon twice to win
 	await shoot(KEY_1, 18)
 	check(flow.run.battle.turn == 1 and flow.run.battle.hero == 18, "Quick-step in live run did not preserve turn 1")
-	await shoot(KEY_1, 10)
-	check(flow.run.battle.turn == 2 and flow.run.battle.hero == 10, "Second move did not end turn 1 cleanly")
+	var safe_cell := -1
+	for candidate in [10, 26]:
+		if candidate in flow.run.battle.move_targets() and candidate not in flow.run.battle.intent.get("cells", []):
+			safe_cell = candidate
+			break
+	check(safe_cell >= 0, "Expected an unblocked dodge tile after quick-step in c1_edge")
+	await shoot(KEY_1, safe_cell)
+	check(flow.run.battle.turn == 2 and flow.run.battle.hero == safe_cell, "Second move did not end turn 1 cleanly")
 	await shoot(KEY_3)
 	check(flow.run.battle.wolf_hp == 20, "Moon hit failed after quick-step")
 	await shoot(KEY_3)
@@ -295,5 +301,5 @@ func exercise() -> void:
 
 	DirAccess.remove_absolute(path)
 	if not failed:
-		print("Godot roguelike v2 passed: Awakening trade-offs, owned-Gu 4-slot aperture, quick-step, +2 QI guard, all 4 refinements, both killers, 4-chapter map, camp/shop, save/reload, and all 3 Tam Vương routes!")
+		print("Godot roguelike v2 passed: Awakening trade-offs, owned-Gu 4-slot aperture, quick-step, +2 PE guard, all 4 refinements, both killers, 4-chapter map, camp/shop, save/reload, and all 3 Three Kings routes!")
 	quit(1 if failed else 0)

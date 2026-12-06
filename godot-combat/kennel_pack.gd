@@ -131,14 +131,14 @@ func _init(vitals: Dictionary = {}, layout: int = 0) -> void:
 
 func actor_name(id: int) -> String:
 	if id == HERO_ID:
-		return "Cổ sư"
+		return "Gu Master"
 	if id == 0:
-		return "Chó vòng đầu"
+		return "Lead Dog"
 	if id == bound_id:
-		return "Chó mới"
+		return "Bound Dog"
 	if round_number in [5, 7] and id == first_wild_id:
-		return "Chó đầu đàn"
-	return "Chó hoang %d" % wild_label(id)
+		return "Alpha Dog"
+	return "Wild Dog %d" % wild_label(id)
 
 
 func wild_label(id: int) -> int:
@@ -248,13 +248,13 @@ func forecast() -> void:
 		orders.append({"dog": id, "target": target, "cell": tile, "bite": gap == 1})
 		if gap == 1 and tile not in cells:
 			cells.append(tile)
-	intent = {"kind": "pack", "name": "Đàn chó áp sát" if cells.is_empty() else "Đàn chó chuẩn bị táp",
+	intent = {"kind": "pack", "name": "Pack closing in" if cells.is_empty() else "Pack ready to bite",
 		"cells": cells, "damage": WILD_BITE, "orders": orders}
 	if howler >= 0:
-		intent.name = "Chó đầu đàn sắp hú"
+		intent.name = "Alpha Dog will howl"
 		intent.howler = howler
 	if charger >= 0:
-		intent.name = "Chó đầu đàn sắp lao"
+		intent.name = "Alpha Dog will charge"
 		intent.charger = charger
 		intent.charge_cells = lane
 
@@ -310,38 +310,38 @@ func targets_for(action: String) -> Array:
 
 func unavailable(action: String, target: int = -1) -> String:
 	if not result.is_empty():
-		return "Vòng này đã kết thúc."
+		return "Round has ended."
 	match action:
 		"guard":
-			return "" if target == -1 else "Thủ thế dùng tại ô đang đứng."
+			return "" if target == -1 else "Guard is used on your current tile."
 		"bind_hound":
 			if gu_left == 0:
-				return "Đã dùng Ngự Khuyển Cổ của vòng này."
+				return "Dog Control Gu already used this round."
 			if qi < BIND_COST:
-				return "Cần %d chân nguyên để thu phục." % BIND_COST
+				return "Need %d PE to tame." % BIND_COST
 		"move", LEAD_MOVE, LEAD_BITE, BOUND_MOVE, BOUND_BITE, LEAD_COVER, BOUND_COVER:
 			var dog := command_actor(action)
 			if dog == NO_ACTOR or (dog >= 0 and dogs[dog].hp <= 0):
-				return "Chó này không thể nhận lệnh."
+				return "This dog cannot take orders."
 		_:
-			return "Phúc địa phong cấm bộ Cổ và đòn đánh của cổ sư."
+			return "Blessed Land seals Gu and attacks."
 	var options := targets_for(action)
 	if target == -1:
 		if not options.is_empty():
 			return ""
-		return "Chưa có chó hoang trong tầm và đường phóng thông." if action == "bind_hound" else "Chưa có ô hợp lệ cho lệnh này."
+		return "No wild dog in clear range." if action == "bind_hound" else "No valid tile for this order."
 	if target in options:
 		return ""
 	if action in [LEAD_COVER, BOUND_COVER]:
-		return "Yểm hộ cần một đồng minh còn sống đứng kề." if round_number >= 6 else "Yểm hộ mở từ vòng sáu."
+		return "Cover requires an adjacent living ally." if round_number >= 6 else "Cover unlocks on round 6."
 	if action == "bind_hound" and target >= 0 and target < COLUMNS * ROWS:
 		var victim := actor_at(target)
 		if victim < 0 or dogs[victim].allied:
-			return "Chỉ thu phục được chó hoang."
+			return "Can only tame wild dogs."
 		if distance(hero, target) <= BIND_RANGE:
-			return "Đá chắn đường thu phục."
-		return "Chó hoang cách quá %d ô." % BIND_RANGE
-	return "Ô này ngoài tầm hoặc đang bị chiếm."
+			return "Rock blocks the taming path."
+		return "Wild dog beyond %d tiles." % BIND_RANGE
+	return "Tile out of range or occupied."
 
 
 func preview_action(action: String, target: int = -1) -> Dictionary:
@@ -349,7 +349,7 @@ func preview_action(action: String, target: int = -1) -> Dictionary:
 	if not reason.is_empty():
 		return {"error": reason}
 	if target == -1 and action != "guard":
-		return {"error": "Hãy chọn một ô trên sân."}
+		return {"error": "Select a tile on the field."}
 	var steps: Array[int] = []
 	var actor := command_actor(action)
 	var dealt := 0
@@ -403,18 +403,18 @@ func take_turn(action: String, target: int = -1) -> Dictionary:
 		else:
 			dogs[actor].cell = steps.back()
 			exchange.player_events.append({"kind": "move", "actor": actor, "path": steps})
-		notes.append("%s đến %s." % [actor_name(actor), cell_name(steps.back())])
+		notes.append("%s moves to %s." % [actor_name(actor), cell_name(steps.back())])
 	match action:
 		"guard":
 			qi = mini(max_qi, qi + 1)
-			notes.append("Cổ sư Thủ thế.")
+			notes.append("Gu Master Guards.")
 		"bind_hound":
 			bound_id = actor_at(target)
 			gu_left = 0
 			qi -= BIND_COST
 			dogs[bound_id].allied = true
 			exchange.player_events.append({"kind": "bind", "actor": bound_id})
-			notes.append("Thu phục thành công. Chó giữ nguyên sinh lực.")
+			notes.append("Tamed! Dog keeps current HP.")
 		LEAD_COVER, BOUND_COVER:
 			var partner: int = preview.swap_with
 			var origin := actor_cell(actor)
@@ -424,7 +424,7 @@ func take_turn(action: String, target: int = -1) -> Dictionary:
 			else:
 				dogs[partner].cell = origin
 			exchange.player_events.append({"kind": "cover", "actor": actor, "partner": partner})
-			notes.append("%s đổi chỗ yểm hộ %s." % [actor_name(actor), actor_name(partner).to_lower()])
+			notes.append("%s swaps to cover %s." % [actor_name(actor), actor_name(partner).to_lower()])
 		LEAD_BITE, BOUND_BITE:
 			var wild := actor_at(target)
 			apply_bite(exchange.player_events, notes, actor, wild, preview.dealt, false)
@@ -435,12 +435,12 @@ func take_turn(action: String, target: int = -1) -> Dictionary:
 		var wild: int = order.dog
 		if order.get("howl", false):
 			if interrupted_howl:
-				notes.append("Đã ngắt tiếng hú. Tiếp viện tới ở lượt %d." % RESERVE_TURN)
+				notes.append("Howl stopped. Backup on turn %d." % RESERVE_TURN)
 			else:
 				for reserve in living_dogs(false):
 					if dogs[reserve].wake_turn > turn:
 						dogs[reserve].wake_turn = turn + 1
-				notes.append("Tiếng hú gọi tiếp viện tới lượt sau.")
+				notes.append("Howl summons backup next turn.")
 			continue
 		if dogs[wild].allied or dogs[wild].hp <= 0:
 			continue
@@ -485,7 +485,7 @@ func resolve_charge(exchange: Dictionary, wild: int, lane: Array[int]) -> void:
 	if not path.is_empty():
 		dogs[wild].cell = path.back()
 		exchange.enemy_events.append({"kind": "charge", "actor": wild, "path": path})
-	exchange.notes.append("Chó đầu đàn lao theo hàng đã báo.")
+	exchange.notes.append("Alpha Dog charges down marked lane.")
 	if victim == HERO_ID or (victim >= 0 and dogs[victim].allied):
 		apply_bite(exchange.enemy_events, exchange.notes, wild, victim, CHARGE_DAMAGE, exchange.hero_guard)
 
@@ -502,4 +502,4 @@ func apply_bite(events: Array, notes: Array[String], attacker: int, victim: int,
 		dogs[victim].hp -= damage
 		left = dogs[victim].hp
 	events.append({"kind": "bite", "actor": attacker, "victim": victim, "hp": left, "damage": damage})
-	notes.append("%s táp %s · −%d sinh lực." % [actor_name(attacker), actor_name(victim).to_lower(), damage])
+	notes.append("%s bites %s · -%d HP." % [actor_name(attacker), actor_name(victim).to_lower(), damage])

@@ -1,7 +1,7 @@
 config_version=5
 
 [application]
-config/name="Cổ Chân Nhân — Vượt Thanh Mao"
+config/name="Gu Master — Crossing Qing Mao Mountain"
 run/main_scene="res://run_flow.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 

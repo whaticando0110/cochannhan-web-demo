@@ -7,10 +7,10 @@ const HOPE := [Vector2i(8, 4), Vector2i(14, 3), Vector2i(20, 3), Vector2i(26, 4)
 	Vector2i(32, 5), Vector2i(38, 5), Vector2i(44, 4)]
 
 const TIER_PERKS := [
-	{"stones": 11, "leaves": 2, "trait": "Tâm cảnh 500 năm · Khởi đầu dư nguyên thạch & Sinh Cơ Diệp."},
-	{"stones": 8, "leaves": 1, "trait": "Căn cơ vững chãi · Tài nguyên & Nguyên Hải cân bằng."},
-	{"stones": 5, "leaves": 1, "trait": "Tinh anh gia tộc · Nguyên Hải rộng mở."},
-	{"stones": 2, "leaves": 0, "trait": "Thiên tài Giáp đẳng · Trữ lượng Chân nguyên tối đa."},
+	{"stones": 11, "leaves": 2, "trait": "500-year resolve · Abundant starting primeval stones & Vital Leaves."},
+	{"stones": 8, "leaves": 1, "trait": "Steady foundation · Balanced resources & Primeval Sea."},
+	{"stones": 5, "leaves": 1, "trait": "Clan elite · Broad Primeval Sea."},
+	{"stones": 2, "leaves": 0, "trait": "Grade A prodigy · Maximum Primeval Essence capacity."},
 ]
 
 var position := Vector2i(1, 4)
@@ -56,9 +56,9 @@ static func profile_for(hero: String, steps: int) -> Dictionary:
 	return {
 		"hero": hero,
 		"depth": steps,
-		"grade": ["Đinh đẳng", "Bính đẳng", "Ất đẳng", "Giáp đẳng"][tier],
+		"grade": ["Grade D", "Grade C", "Grade B", "Grade A"][tier],
 		"sea_pct": percent,
-		"max_qi": 4 + tier,
+		"max_qi": 4 + tier * 2,
 		"stones": perk.stones,
 		"leaves": perk.leaves,
 		"trait": perk.trait,

@@ -22,16 +22,16 @@ const BLAST_CREST_BONUS := 8
 const RELIC_ORDER := ["reed_boots", "jade_token", "essence_pin", "elite_fang", "wind_seal", "pulse_pearl", "iron_hide"]
 
 const RELICS := {
-	"reed_boots": ["Giày Cỏ Lau", "Lần Di chuyển đầu mỗi trận đi thêm 1 ô."],
-	"jade_token": ["Ngọc Bài Hộ Thân", "Chặn tối đa 3 sát thương còn lại của đòn đầu mỗi trận."],
-	"essence_pin": ["Trâm Tụ Nguyên", "Bắt đầu mỗi trận với thêm 1 chân nguyên, tối đa đến trần."],
-	"elite_fang": ["Nanh Tinh Anh", "Đòn đầu tiên gây sát thương mỗi trận được cộng %d sát thương." % FANG_BONUS],
-	"wind_seal": ["Ấn Dẫn Phong", "Mỗi trận, lần đầu thoát vùng báo đòn bằng Di chuyển hồi tối đa %d chân nguyên." % WIND_SEAL_QI],
-	"pulse_pearl": ["Châu Hoàn Nguyên", "Mỗi trận, hoàn lại tối đa %d chân nguyên vừa tiêu khi dùng Cổ tốn CN lần đầu." % PULSE_PEARL_QI],
-	"iron_hide": ["Giáp Da Thiết Giáp", "Mỗi trận, lần Thủ thế đầu còn chịu sát thương được chặn thêm tối đa %d." % IRON_HIDE_BLOCK],
-	"hound_crest": ["Ấn Khuyển Vương", "Vào trận có ngay một Khuyển thú đồng hành (28 SL) tự động áp sát và cắn địch."],
-	"crane_crest": ["Ấn Tín Vương", "Tất cả Cổ Công phạt +1 tầm xa; lần đầu phóng Cổ mỗi trận hoàn lại 1 chân nguyên."],
-	"blast_crest": ["Ấn Bạo Vương", "Đòn Công phạt đầu tiên mỗi trận gây thêm %d sát thương hỏa bạo." % BLAST_CREST_BONUS],
+	"reed_boots": ["Reed Boots", "First Move each battle travels +1 tile."],
+	"jade_token": ["Jade Ward Token", "Blocks up to 3 remaining DMG from the first hit each battle."],
+	"essence_pin": ["Essence Hairpin", "Start each battle with +1 Primeval Essence, up to your cap."],
+	"elite_fang": ["Elite Fang", "Your first damaging hit each battle deals +%d DMG." % FANG_BONUS],
+	"wind_seal": ["Wind Guide Seal", "Once per battle, escaping a danger zone with Move restores up to %d PE." % WIND_SEAL_QI],
+	"pulse_pearl": ["Essence Return Pearl", "Once per battle, refunds up to %d PE from your first Gu that spends PE." % PULSE_PEARL_QI],
+	"iron_hide": ["Ironhide Armor", "Once per battle, your first Guard that still takes DMG blocks up to +%d DMG." % IRON_HIDE_BLOCK],
+	"hound_crest": ["Dog King Crest", "Start battle with an allied Hound (28 HP) that automatically closes in and bites foes."],
+	"crane_crest": ["Crane King Crest", "All Attack Gu gain +1 range; your first Gu cast each battle refunds 1 PE."],
+	"blast_crest": ["Blast King Crest", "Your first Gu attack each battle deals +%d explosive fire DMG." % BLAST_CREST_BONUS],
 }
 
-const ELITE_REWARDS := {"elite_fang": "Nanh Tinh Anh", "elite_remedy": "Túi dược của thợ săn"}
+const ELITE_REWARDS := {"elite_fang": "Elite Fang", "elite_remedy": "Hunter's Remedy Pouch"}

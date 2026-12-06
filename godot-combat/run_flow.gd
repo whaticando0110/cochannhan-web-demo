@@ -32,7 +32,7 @@ const TRAINING_STAGES := [
 	Run.NODE_DEFS.c4_tin_boss,
 	Run.NODE_DEFS.c4_bao_boss,
 ]
-const TRAINING_GRADES := ["Đinh đẳng", "Bính đẳng", "Ất đẳng", "Giáp đẳng"]
+const TRAINING_GRADES := ["Grade D", "Grade C", "Grade B", "Grade A"]
 
 var save_path := "user://thanh-mao-run-v2.json"
 var ceremony_limit := 0
@@ -124,7 +124,7 @@ func button(parent: Control, value: String, box: Rect2, action: Callable, primar
 
 func report_save_problem() -> void:
 	if save_problem and is_instance_valid(status):
-		status.text = "Không ghi được bản lưu. Bạn vẫn có thể chơi trong phiên này."
+		status.text = "Could not write save file. You can still play this session."
 
 
 # ---------------------------------------------------------------------------
@@ -147,40 +147,40 @@ func hero_card(id: String, title: String, subtitle: String, image: Texture2D, x:
 	caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var desc := text(card, subtitle, Rect2(20, 186, 264, 46), 14, MUTE)
 	desc.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var choose := button(card, "Vào Đại điển", Rect2(24, 240, 256, 44), func(): show_ceremony(id), true)
+	var choose := button(card, "Enter Ceremony", Rect2(24, 240, 256, 44), func(): show_ceremony(id), true)
 	choose.name = id.replace("-", "_")
 
 
 func show_entry() -> void:
 	menu = make_menu("EntryMenu")
 	switch_to(menu)
-	text(menu, "CỔ CHÂN NHÂN    /    NAM CƯƠNG ROGUELIKE", Rect2(94, 44, 780, 32), 18, GREEN)
-	var train := button(menu, "Luyện trận", Rect2(936, 42, 170, 44), open_training.bind(show_entry))
+	text(menu, "REVEREND INSANITY    /    SOUTHERN BORDER ROGUELIKE", Rect2(94, 44, 780, 32), 18, GREEN)
+	var train := button(menu, "Training", Rect2(936, 42, 170, 44), open_training.bind(show_entry))
 	train.name = "training_entry"
 	var reborn := run != null and run.phase == "death"
-	text(menu, "Hồi sinh · Bắt đầu kiếp mới" if reborn else "Vượt Thanh Mao Sơn", Rect2(92, 86, 1000, 74), 52, GOLD, true)
-	var lead := "Vượt Hang Nguyệt Lan để Khai Khiếu, thu thập Cổ trùng, hợp luyện sát chiêu và đoạt truyền thừa Tam Vương."
+	text(menu, "Rebirth · Start a New Life" if reborn else "Conquer Qing Mao Mountain", Rect2(92, 86, 1000, 74), 52, GOLD, true)
+	var lead := "Cross Moon Orchid Cave for the Aperture Opening ceremony, collect Gu, refine killer moves, and claim the Three Kings inheritance."
 	if reborn:
-		lead = "Khai khiếu lại hoặc giữ nguyên tư chất cũ để bước vào lượt chinh phục mới."
+		lead = "Repeat the Aperture Opening ceremony or keep your past aptitude for a new run."
 	text(menu, lead, Rect2(94, 166, 1012, 60), 19, PALE)
 
-	hero_card("huyen-bao", "Huyền bào", "Đệ tử hắc bào lạnh lùng, thiện dùng Nguyệt Quang và thân pháp.", HUYEN, 140 if reborn else 274)
-	hero_card("ao-reu", "Áo rêu", "Tán tu thanh y trầm tĩnh, giỏi thủ thế và dồn thế phản kích.", REU, 464 if reborn else 618)
+	hero_card("huyen-bao", "Black Robe", "Cold black-robed disciple skilled in Moonlight and agility.", HUYEN, 140 if reborn else 274)
+	hero_card("ao-reu", "Moss Robe", "Calm rogue cultivator skilled in Guard and counterattacks.", REU, 464 if reborn else 618)
 
 	if reborn:
 		var card := panel(menu, Rect2(788, 250, 316, 300), Color("#212c24"), ThemeUI.BORDER_GOLD)
-		text(card, "Giữ tư chất cũ", Rect2(22, 24, 272, 42), 26, GOLD, true)
-		var hero_name := "Áo rêu" if run.profile.hero == "ao-reu" else "Huyền bào"
-		text(card, "%s · %s\nNguyên Hải %d%% · %d Chân nguyên\nMang %d Thạch · %d Lá" % [
+		text(card, "Keep Past Aptitude", Rect2(22, 24, 272, 42), 26, GOLD, true)
+		var hero_name := "Moss Robe" if run.profile.hero == "ao-reu" else "Black Robe"
+		text(card, "%s · %s\nPrimeval Sea %d%% · %d PE\nCarry %d Stones · %d Leaves" % [
 			hero_name, run.profile.grade, run.profile.sea_pct, run.profile.max_qi,
 			int(run.profile.get("stones", 8)), int(run.profile.get("leaves", 1))
 		], Rect2(22, 82, 272, 118), 17, PALE)
-		var skip := button(card, "Bỏ qua Khai Khiếu", Rect2(24, 240, 268, 44), skip_ceremony, true)
+		var skip := button(card, "Skip Ceremony", Rect2(24, 240, 268, 44), skip_ceremony, true)
 		skip.name = "skip_ceremony"
 
 	var footer_panel := panel(menu, Rect2(94, 584, 1010, 92), ThemeUI.PANEL_DARK, ThemeUI.BORDER_JADE)
-	text(footer_panel, "LUẬT MỚI · KHÔNG CẤP SẴN", Rect2(20, 12, 340, 22), 14, GOLD)
-	text(footer_panel, "Tất cả Cổ trùng đều do bạn đoạt, mua và hợp luyện trong Không Khiếu 4 ô. Bước nhẹ 1 ô không mất lượt · Thủ thế hồi +2 CN.",
+	text(footer_panel, "NEW RULES · NO LOANED KITS", Rect2(20, 12, 340, 22), 14, GOLD)
+	text(footer_panel, "All Gu are looted, bought, and refined inside your 4-slot Aperture. 1-tile Quick Step costs no turn · Guard restores +2 PE.",
 		Rect2(20, 38, 970, 44), 15, MUTE)
 	status = text(menu, "", Rect2(96, 686, 1008, 36), 16, ThemeUI.DANGER)
 	report_save_problem()
@@ -222,7 +222,7 @@ func show_run() -> void:
 		next.map_requested.connect(show_map_view)
 		switch_to(next)
 		if save_problem:
-			next.hint_label.text = "Không ghi được bản lưu. Lượt chơi vẫn tiếp tục."
+			next.hint_label.text = "Could not write save file. Run continues."
 		return
 	show_result()
 
@@ -272,15 +272,15 @@ func draw_run_header(title_text: String, subtitle_text: String, allow_aperture: 
 	text(bar, title_text, Rect2(20, 36, 660, 44), 34, GOLD, true)
 
 	# Compact Vitals on right side of header
-	var vit := "SL %d/%d   ·   CN %d/%d   ·   %d Thạch   ·   %d Lá" % [
+	var vit := "HP %d/%d   ·   PE %d/%d   ·   %d Stones   ·   %d Leaves" % [
 		run.hp, Rules.MAX_HP, run.qi, run.max_qi, run.stones, run.leaves
 	]
 	text(bar, vit, Rect2(640, 12, 472, 24), 15, PALE).horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 
 	if allow_aperture:
-		var ap_btn := button(bar, "Không Khiếu & Hợp Luyện", Rect2(676, 40, 248, 40), open_aperture.bind(run.phase == "battle"), true, 16)
+		var ap_btn := button(bar, "Aperture & Refining", Rect2(676, 40, 248, 40), open_aperture.bind(run.phase == "battle"), true, 16)
 		ap_btn.name = "open_gu_book"
-	var train_btn := button(bar, "Luyện trận", Rect2(940, 40, 172, 40), open_training.bind(show_result.bind(false)), false, 16)
+	var train_btn := button(bar, "Training", Rect2(940, 40, 172, 40), open_training.bind(show_result.bind(false)), false, 16)
 	train_btn.name = "open_training"
 
 
@@ -296,14 +296,14 @@ func draw_map_screen(readonly_preview: bool) -> void:
 		var reach_list := run.available_nodes()
 		selected_node_id = reach_list[0] if not reach_list.is_empty() else run.node_id
 
-	draw_run_header("Bản đồ Hành Trình · Chương %d" % chapter, "CHỌN ĐƯỜNG ĐI TIẾP", not readonly_preview)
+	draw_run_header("Journey Map · Chapter %d" % chapter, "CHOOSE YOUR PATH", not readonly_preview)
 
 	# Chapter selector tabs
 	var chap_names := {
-		1: "I · Thanh Mao",
-		2: "II · Suối Sấm",
-		3: "III · Cổ Trận",
-		4: "IV · Tam Vương",
+		1: "I · Qing Mao",
+		2: "II · Thunder Spring",
+		3: "III · Gu Array",
+		4: "IV · Three Kings",
 	}
 	for ch in range(1, 5):
 		var active_tab := ch == chapter
@@ -317,7 +317,7 @@ func draw_map_screen(readonly_preview: bool) -> void:
 		tab.name = "chapter_tab_%d" % ch
 
 	if readonly_preview:
-		var back := button(menu, "Quay lại trận", Rect2(986, 130, 180, 38), show_run, true, 16)
+		var back := button(menu, "Back to Battle", Rect2(986, 130, 180, 38), show_run, true, 16)
 		back.name = "back_to_battle"
 
 	# Left Panel: Graph Canvas
@@ -348,12 +348,12 @@ func draw_map_screen(readonly_preview: bool) -> void:
 		elif nid.begins_with("c4_bao"):
 			border_col = Color("#ea8d72") if is_avail or is_sel else Color("#794b40")
 
-		var card := panel(graph, Rect2(pos - Vector2(77, 40), Vector2(154, 80)), bg_col, border_col)
-		var tag_col := GOLD if node.badge.contains("Thủ") or node.badge.contains("Vương") else (CYAN if node.type == "camp" else GREEN)
+		var card := panel(graph, Rect2(pos - Vector2(77, 45), Vector2(154, 90)), bg_col, border_col)
+		var tag_col := GOLD if node.badge.contains("Boss") or node.badge.contains("King") else (CYAN if node.type == "camp" else GREEN)
 		text(card, str(node.badge), Rect2(10, 6, 134, 18), 12, tag_col)
-		text(card, str(node.name), Rect2(10, 24, 134, 36), 13, PALE if not is_visited else MUTE)
-		var status_str := "Đã qua" if is_visited else ("Có thể tới" if is_avail else "Chưa mở")
-		text(card, status_str, Rect2(10, 58, 134, 18), 11, GREEN if is_avail else MUTE)
+		text(card, str(node.name), Rect2(10, 24, 134, 40), 13, PALE if not is_visited else MUTE)
+		var status_str := "Cleared" if is_visited else ("Available" if is_avail else "Locked")
+		text(card, status_str, Rect2(10, 68, 134, 18), 11, GREEN if is_avail else MUTE)
 
 		var hit := Button.new()
 		hit.flat = true
@@ -374,21 +374,21 @@ func draw_map_screen(readonly_preview: bool) -> void:
 
 	if sel.type == "battle":
 		var info_box := panel(info_panel, Rect2(20, 184, 320, 82), ThemeUI.PANEL_DARK, ThemeUI.BORDER_JADE)
-		text(info_box, "Đối thủ: %s" % sel.enemy, Rect2(14, 10, 292, 24), 17, GOLD)
-		text(info_box, "Sinh lực %d · Đòn mạnh %d ST · +%d Thạch" % [
+		text(info_box, "Enemy: %s" % sel.enemy, Rect2(14, 10, 292, 24), 17, GOLD)
+		text(info_box, "HP %d · Heavy %d DMG · +%d Stones" % [
 			int(sel.hp), int(sel.damage), int(sel.get("stones", 0))
 		], Rect2(14, 42, 292, 26), 15, MUTE)
 	elif sel.type == "tin":
 		var info_box := panel(info_panel, Rect2(20, 184, 320, 82), ThemeUI.PANEL_DARK, ThemeUI.BORDER_JADE)
-		text(info_box, "Thử thách Luyện Cổ · Tín Vương", Rect2(14, 10, 292, 24), 17, CYAN)
-		text(info_box, "Dùng Chân nguyên thật để dẫn hỏa, đoạt Hạc Giấy Cổ & Ấn Tín Vương.", Rect2(14, 40, 292, 34), 14, MUTE)
+		text(info_box, "Refining Trial · Crane King", Rect2(14, 10, 292, 24), 17, CYAN)
+		text(info_box, "Spend your PE to guide flames and win Paper Crane Gu & Crane King Crest.", Rect2(14, 40, 292, 34), 14, MUTE)
 	else:
 		var info_box := panel(info_panel, Rect2(20, 184, 320, 82), ThemeUI.PANEL_DARK, ThemeUI.BORDER_JADE)
-		text(info_box, "Điểm dừng & Giao dịch", Rect2(14, 10, 292, 24), 17, GREEN)
-		text(info_box, "Hồi Sinh lực / Chân nguyên và mua Cổ trùng thật bằng Nguyên thạch.", Rect2(14, 40, 292, 34), 14, MUTE)
+		text(info_box, "Rest Stop & Market", Rect2(14, 10, 292, 24), 17, GREEN)
+		text(info_box, "Restore HP / PE and buy real Gu with primeval stones.", Rect2(14, 40, 292, 34), 14, MUTE)
 
 	# Current Loadout preview inside Inspector
-	text(info_panel, "BỘ CỔ ĐANG MANG", Rect2(20, 286, 320, 22), 14, GOLD)
+	text(info_panel, "CURRENT LOADOUT", Rect2(20, 286, 320, 22), 14, GOLD)
 	var slot_y := 314.0
 	for slot_key in ["attack", "defense", "support", "killer"]:
 		var gid := str(run.loadout.get(slot_key, ""))
@@ -396,16 +396,16 @@ func draw_map_screen(readonly_preview: bool) -> void:
 			ThemeUI.make_badge(info_panel, gid, Vector2(20, slot_y), 28.0)
 		else:
 			panel(info_panel, Rect2(20, slot_y, 28, 28), ThemeUI.PANEL_DARK, Color("#2f423a"))
-		var gname := Gu.gu_name(gid) if not gid.is_empty() else "(Trống)"
+		var gname := Gu.gu_name(gid) if not gid.is_empty() else "(Empty)"
 		text(info_panel, "%s: %s" % [Gu.SLOTS[slot_key], gname], Rect2(56, slot_y + 3, 284, 24), 15, PALE if not gid.is_empty() else MUTE)
 		slot_y += 34.0
 
 	if not run.relics.is_empty():
-		text(info_panel, "Bảo vật (%d): %s" % [run.relics.size(), ", ".join(run.relics.map(func(r): return str(Goods.RELICS[r][0])))],
+		text(info_panel, "Relics (%d): %s" % [run.relics.size(), ", ".join(run.relics.map(func(r): return str(Goods.RELICS[r][0])))],
 			Rect2(20, 446, 320, 38), 13, CYAN)
 
 	var can_go := (not readonly_preview) and run.can_enter_node(selected_node_id)
-	var go_btn := button(info_panel, "Tiến vào điểm này" if can_go else "Chưa thể đi thẳng tới điểm này",
+	var go_btn := button(info_panel, "Enter This Node" if can_go else "Cannot reach this node yet",
 		Rect2(20, 490, 320, 42), func():
 			if run.enter_node(selected_node_id):
 				persist()
@@ -423,14 +423,14 @@ func draw_map_screen(readonly_preview: bool) -> void:
 func draw_reward_screen() -> void:
 	menu = make_menu("RewardScreen")
 	switch_to(menu)
-	draw_run_header("Chiến thắng · %s" % run.current_node().name, "THU HOẠCH CHIẾN LỢI PHẨM", true)
+	draw_run_header("Victory · %s" % run.current_node().name, "CLAIM YOUR SPOILS", true)
 
-	var banner := "Đã hạ %s!" % run.current_node().enemy
+	var banner := "Defeated %s!" % run.current_node().enemy
 	var gained := int(run.current_node().get("stones", 0))
 	if gained > 0:
-		banner += "  Nhận +%d Nguyên thạch." % gained
+		banner += "  +%d primeval stones." % gained
 	if run.current_node().has("breakthrough"):
-		banner += "  Đột phá %s · Trần Chân nguyên +1!" % ThemeUI.realm_colors(run.realm).name
+		banner += "  Breakthrough: %s · Max PE +1!" % ThemeUI.realm_colors(run.realm).name
 	text(menu, banner, Rect2(38, 134, 1124, 34), 21, GREEN)
 
 	var offers := run.reward_offers
@@ -446,7 +446,7 @@ func draw_reward_screen() -> void:
 		title_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		var desc_lbl := text(card, str(offer.desc), Rect2(20, 180, w - 40.0, 128), 16, PALE)
 		desc_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		var pick := button(card, "Nhận và mở Bản đồ", Rect2(20, 330, w - 40.0, 46), func():
+		var pick := button(card, "Claim & Open Map", Rect2(20, 330, w - 40.0, 46), func():
 			if run.claim_reward(str(offer.id)):
 				persist()
 				show_result(), true, 17)
@@ -463,21 +463,21 @@ func draw_camp_screen() -> void:
 	menu = make_menu("CampScreen")
 	switch_to(menu)
 	var node := run.current_node()
-	draw_run_header(str(node.name), "TRẠM DỪNG & CHỢ CỔ SƯ", true)
+	draw_run_header(str(node.name), "WAYPOINT & GU MASTER MARKET", true)
 
 	# Left Column: Rest Actions
 	var rest_card := panel(menu, Rect2(34, 134, 332, 586), ThemeUI.PANEL_BG, ThemeUI.BORDER_JADE)
-	text(rest_card, "Nghỉ ngơi & Tu dưỡng", Rect2(20, 18, 292, 34), 24, GOLD, true)
-	text(rest_card, "Mỗi lần ghé trại được chọn một hình thức nghỉ miễn phí.", Rect2(20, 56, 292, 46), 15, MUTE)
+	text(rest_card, "Rest & Cultivate", Rect2(20, 18, 292, 34), 24, GOLD, true)
+	text(rest_card, "Choose one free rest action per camp visit.", Rect2(20, 56, 292, 46), 15, MUTE)
 
-	var heal_btn := button(rest_card, "Băng bó (+14 Sinh lực)", Rect2(20, 118, 292, 48), func():
+	var heal_btn := button(rest_card, "Bandage (+14 HP)", Rect2(20, 118, 292, 48), func():
 		if run.camp_rest("heal"):
 			persist()
 			show_result(), false, 16)
 	heal_btn.name = "camp_heal"
 	heal_btn.disabled = run.camp_rested or run.hp >= Rules.MAX_HP
 
-	var qi_btn := button(rest_card, "Tĩnh tọa (Hồi đầy Chân nguyên)", Rect2(20, 180, 292, 48), func():
+	var qi_btn := button(rest_card, "Meditate (Restore Full PE)", Rect2(20, 180, 292, 48), func():
 		if run.camp_rest("qi"):
 			persist()
 			show_result(), false, 16)
@@ -485,16 +485,16 @@ func draw_camp_screen() -> void:
 	qi_btn.disabled = run.camp_rested or run.qi >= run.max_qi
 
 	if node.get("rite", false):
-		var rite_btn := button(rest_card, "Dưỡng mạch (+1 trần CN · 8 Thạch)", Rect2(20, 244, 292, 52), func():
+		var rite_btn := button(rest_card, "Pulse Rite (+1 Max PE · 8 Stones)", Rect2(20, 244, 292, 52), func():
 			if run.camp_rest("pulse_rite"):
 				persist()
 				show_result(), true, 15)
 		rite_btn.name = "pulse_rite"
 		rite_btn.disabled = run.pulse_rite or run.stones < 8
 
-	text(rest_card, "Mẹo: Nhấn 'Không Khiếu & Hợp Luyện' trên thanh đầu để ghép Cổ Nhị chuyển ngay tại trại!", Rect2(20, 326, 292, 82), 14, CYAN)
+	text(rest_card, "Tip: Click 'Aperture & Refining' in the top bar to refine Rank II Gu right here at camp!", Rect2(20, 326, 292, 82), 14, CYAN)
 
-	var leave_btn := button(rest_card, "Rời trại lên đường", Rect2(20, 514, 292, 52), func():
+	var leave_btn := button(rest_card, "Leave Camp", Rect2(20, 514, 292, 52), func():
 		if run.leave_camp():
 			persist()
 			show_result(), true, 18)
@@ -517,7 +517,7 @@ func draw_camp_screen() -> void:
 		ThemeUI.make_badge(scard, str(item.icon), Vector2(14, 14), 38.0)
 		text(scard, str(item.name), Rect2(60, 12, 180, 42), 17, GOLD, true)
 		text(scard, str(item.desc), Rect2(14, 62, 224, 68), 13, PALE)
-		var label_btn := "Đã mua" if sold else ("Đã mang" if owned_rel else "Mua · %d Thạch" % int(item.price))
+		var label_btn := "Purchased" if sold else ("Owned" if owned_rel else "Buy · %d Stones" % int(item.price))
 		var buy_btn := button(scard, label_btn, Rect2(14, 134, 224, 38), func():
 			if run.buy_shop_item(iid):
 				persist()
@@ -533,11 +533,11 @@ func draw_camp_screen() -> void:
 func draw_tin_trial_screen() -> void:
 	menu = make_menu("TinTrialScreen")
 	switch_to(menu)
-	draw_run_header("Đài Luyện Trong Sương", "TRUYỀN THỪA TÍN VƯƠNG · SO TÀI LUYỆN CỔ", false)
+	draw_run_header("Misty Refining Terrace", "CRANE KING INHERITANCE · GU REFINING DUEL", false)
 
 	var trial := run.tin_refinement
 	var bench := panel(menu, Rect2(96, 154, 648, 360), ThemeUI.PANEL_BG, CYAN)
-	text(bench, "Bí phương Luyện Hạc Giấy Cổ", Rect2(20, 16, 608, 40), 26, GOLD, true)
+	text(bench, "Paper Crane Gu Refining Recipe", Rect2(20, 16, 608, 40), 26, GOLD, true)
 	for index in range(Run.TinRefinement.STAGES.size()):
 		var y := 76 + index * 64
 		var done := index < trial.progress
@@ -545,25 +545,25 @@ func draw_tin_trial_screen() -> void:
 		var stage: String = Run.TinRefinement.STAGES[index]
 		var required: String = Run.TinRefinement.HEAT_NAMES[trial.recipe[index]]
 		var tint := GREEN if done else GOLD if active else MUTE
-		text(bench, "%d. %s  ·  Cần lửa %s" % [index + 1, stage, required.to_lower()], Rect2(24, y, 420, 40), 21, tint)
-		text(bench, "Đã xong" if done else ("Đang chờ" if active else "Chưa tới"), Rect2(450, y, 174, 40), 17, tint)
+		text(bench, "%d. %s  ·  Needs %s heat" % [index + 1, stage, required.to_lower()], Rect2(24, y, 420, 40), 21, tint)
+		text(bench, "Done" if done else ("Current" if active else "Pending"), Rect2(450, y, 174, 40), 17, tint)
 	text(bench, trial.report, Rect2(24, 286, 600, 56), 16, CYAN)
 
 	var status_card := panel(menu, Rect2(764, 154, 340, 360), ThemeUI.PANEL_BG, ThemeUI.BORDER_GOLD)
-	text(status_card, "Trạng thái lò luyện", Rect2(20, 16, 300, 28), 18, MUTE)
-	text(status_card, "Lửa " + Run.TinRefinement.HEAT_NAMES[trial.heat], Rect2(20, 50, 300, 52), 34, GOLD, true)
-	text(status_card, "Người Lông: %d / %d công đoạn" % [trial.opponent_progress(), Run.TinRefinement.STAGES.size()],
+	text(status_card, "Furnace Status", Rect2(20, 16, 300, 28), 18, MUTE)
+	text(status_card, "Heat: " + Run.TinRefinement.HEAT_NAMES[trial.heat], Rect2(20, 50, 300, 52), 34, GOLD, true)
+	text(status_card, "Hairy Man: %d / %d stages" % [trial.opponent_progress(), Run.TinRefinement.STAGES.size()],
 		Rect2(20, 126, 300, 30), 18, CYAN)
-	text(status_card, "Còn %d lượt" % [Run.TinRefinement.TURN_LIMIT - trial.turns], Rect2(20, 164, 300, 30), 20, GREEN)
-	text(status_card, "Chân nguyên: %d / %d" % [trial.qi, trial.max_qi], Rect2(20, 214, 300, 26), 17, PALE)
-	var qi_bar := ThemeUI.make_qi_orbs(status_card, Vector2(20, 246), 8.0, 5.0)
+	text(status_card, "Turns left: %d" % [Run.TinRefinement.TURN_LIMIT - trial.turns], Rect2(20, 164, 300, 30), 20, GREEN)
+	text(status_card, "Primeval Essence: %d / %d" % [trial.qi, trial.max_qi], Rect2(20, 214, 300, 26), 17, PALE)
+	var qi_bar := ThemeUI.make_qi_orbs(status_card, Vector2(20, 246), 8.0, 5.0, 300.0)
 	qi_bar.set_values(trial.qi, trial.max_qi, run.realm)
 
 	var acts := [
-		[Run.TinRefinement.HEAT_DOWN, "Hạ lửa (+1 CN)"],
-		[Run.TinRefinement.HEAT_UP, "Tăng lửa (+1 CN)"],
-		[Run.TinRefinement.REFINE, "Luyện công đoạn"],
-		[Run.TinRefinement.STABILIZE, "Ổn hỏa (−2 CN · Hoàn tất 1 bước)"],
+		[Run.TinRefinement.HEAT_DOWN, "Lower Heat (+1 PE)"],
+		[Run.TinRefinement.HEAT_UP, "Raise Heat (+1 PE)"],
+		[Run.TinRefinement.REFINE, "Refine Stage"],
+		[Run.TinRefinement.STABILIZE, "Stabilize (−2 PE · +1 Stage)"],
 	]
 	for idx in range(acts.size()):
 		var act: Array = acts[idx]
@@ -596,8 +596,8 @@ func open_aperture(readonly_equip: bool = false) -> void:
 	drawer.add_child(shade)
 
 	var modal := panel(drawer, Rect2(44, 34, 1112, 692), ThemeUI.PANEL_BG, ThemeUI.BORDER_GOLD)
-	text(modal, "KHÔNG KHIẾU · TÚI CỔ & HỢP LUYỆN", Rect2(26, 18, 700, 38), 28, GOLD, true)
-	var close := button(modal, "Đóng", Rect2(962, 16, 126, 40), func():
+	text(modal, "APERTURE · GU POUCH & REFINING", Rect2(26, 18, 700, 38), 28, GOLD, true)
+	var close := button(modal, "Close", Rect2(962, 16, 126, 40), func():
 		drawer.queue_free(), true, 16)
 	close.name = "close_aperture"
 
@@ -611,13 +611,13 @@ func open_aperture(readonly_equip: bool = false) -> void:
 	left.add_child(ap)
 	text(left, "%s · %d%%" % [run.profile.grade, run.profile.sea_pct], Rect2(16, 206, 228, 26), 17, CYAN).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	text(left, ThemeUI.realm_colors(run.realm).name, Rect2(16, 232, 228, 22), 14, GOLD).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	text(left, "Sinh lực: %d / %d\nChân nguyên: %d / %d\nNguyên thạch: %d\nSinh Cơ Diệp: %d\nBộ rượu Tứ Vị: %d" % [
+	text(left, "HP: %d / %d\nPrimeval Essence: %d / %d\nPrimeval Stones: %d\nVital Leaf: %d\nFour Flavor Wine: %d" % [
 		run.hp, Rules.MAX_HP, run.qi, run.max_qi, run.stones, run.leaves, run.wine_sets
 	], Rect2(18, 268, 224, 130), 15, PALE)
 
-	text(left, "BẢO VẬT (%d)" % run.relics.size(), Rect2(18, 412, 224, 22), 14, GOLD)
+	text(left, "RELICS (%d)" % run.relics.size(), Rect2(18, 412, 224, 22), 14, GOLD)
 	if run.relics.is_empty():
-		text(left, "Chưa có bảo vật.", Rect2(18, 438, 224, 30), 14, MUTE)
+		text(left, "No relics yet.", Rect2(18, 438, 224, 30), 14, MUTE)
 	else:
 		var ry := 438.0
 		for rid in run.relics.slice(0, 4):
@@ -628,20 +628,20 @@ func open_aperture(readonly_equip: bool = false) -> void:
 
 	# Middle Column: 4 Equipped Slots + Owned Gu Click-to-Equip
 	var mid := panel(modal, Rect2(302, 72, 418, 594), ThemeUI.PANEL_DARK, ThemeUI.BORDER_JADE)
-	text(mid, "4 Ô KHÔNG KHIẾU" + (" (Đang trong trận)" if readonly_equip else " · Bấm Cổ để đổi"), Rect2(18, 14, 382, 26), 16, GOLD)
+	text(mid, "4 APERTURE SLOTS" + (" (In Battle)" if readonly_equip else " · Click Gu to swap"), Rect2(18, 14, 382, 26), 16, GOLD)
 	var sy := 46.0
 	for slot_key in ["attack", "defense", "support", "killer"]:
 		var gid := str(run.loadout.get(slot_key, ""))
 		var sbox := panel(mid, Rect2(18, sy, 382, 56), ThemeUI.PANEL_BG, ThemeUI.BORDER_GOLD if not gid.is_empty() else Color("#35473f"))
 		if not gid.is_empty():
 			ThemeUI.make_badge(sbox, gid, Vector2(10, 10), 36.0)
-		text(sbox, Gu.SLOTS[slot_key] + ": " + (Gu.gu_name(gid) if not gid.is_empty() else "Ô trống"),
+		text(sbox, Gu.SLOTS[slot_key] + ": " + (Gu.gu_name(gid) if not gid.is_empty() else "Empty slot"),
 			Rect2(54, 4, 320, 20), 14, GOLD if not gid.is_empty() else MUTE)
-		text(sbox, Gu.equip_description(gid) if not gid.is_empty() else "Chưa trang bị Cổ cho ô này.",
+		text(sbox, Gu.equip_description(gid) if not gid.is_empty() else "No Gu equipped in this slot.",
 			Rect2(54, 24, 320, 28), 11, PALE if not gid.is_empty() else MUTE)
 		sy += 61.0
 
-	text(mid, "KHO CỔ SỞ HỮU", Rect2(18, 302, 382, 24), 16, GOLD)
+	text(mid, "OWNED GU STORAGE", Rect2(18, 302, 382, 24), 16, GOLD)
 	var gy := 330.0
 	var gx := 18.0
 	for gid in Gu.BOOK_ORDER:
@@ -670,7 +670,7 @@ func open_aperture(readonly_equip: bool = false) -> void:
 
 	# Right Column: Rank II Refinements & Killer Move Deduction
 	var right := panel(modal, Rect2(736, 72, 350, 594), ThemeUI.PANEL_DARK, ThemeUI.BORDER_JADE)
-	text(right, "HỢP LUYỆN & SÁT CHIÊU", Rect2(16, 14, 318, 26), 16, GOLD)
+	text(right, "REFINING & KILLER MOVES", Rect2(16, 14, 318, 26), 16, GOLD)
 	var ry2 := 44.0
 	for recipe_id in Gu.RECIPES:
 		var spec: Dictionary = Gu.REFINEMENTS[recipe_id]
@@ -679,7 +679,7 @@ func open_aperture(readonly_equip: bool = false) -> void:
 		ThemeUI.make_badge(rcard, recipe_id, Vector2(8, 8), 32.0)
 		text(rcard, str(spec.title), Rect2(46, 4, 264, 20), 13, GOLD)
 		text(rcard, str(spec.desc), Rect2(46, 22, 264, 28), 11, PALE)
-		var btn_txt := "Hợp luyện · %d Thạch" % int(spec.stones) if reason.is_empty() else reason
+		var btn_txt := "Refine · %d Stones" % int(spec.stones) if reason.is_empty() else reason
 		var rbtn := button(rcard, btn_txt, Rect2(8, 51, 302, 22), func():
 			if not readonly_equip and run.refine_gu(recipe_id):
 				persist()
@@ -695,7 +695,7 @@ func open_aperture(readonly_equip: bool = false) -> void:
 		ThemeUI.make_badge(kcard, kid, Vector2(8, 8), 32.0)
 		text(kcard, str(kspec.title), Rect2(46, 4, 264, 20), 13, CYAN)
 		text(kcard, str(kspec.desc), Rect2(46, 22, 264, 28), 11, PALE)
-		var kbtn_txt := "Suy diễn · %d Thạch" % int(kspec.stones) if kreason.is_empty() else kreason
+		var kbtn_txt := "Deduce · %d Stones" % int(kspec.stones) if kreason.is_empty() else kreason
 		var kbtn := button(kcard, kbtn_txt, Rect2(8, 51, 302, 22), func():
 			if not readonly_equip and run.unlock_killer(kid):
 				persist()
@@ -714,20 +714,20 @@ func open_aperture(readonly_equip: bool = false) -> void:
 func draw_ending_screen(won: bool) -> void:
 	menu = make_menu("EndingScreen")
 	switch_to(menu)
-	text(menu, "NAM CƯƠNG · CHUNG CUỘC", Rect2(96, 56, 900, 32), 18, GREEN if won else ThemeUI.DANGER)
-	text(menu, "Đoạt Truyền Thừa Tam Vương!" if won else "Đạo tiêu thân vẫn", Rect2(94, 92, 1000, 68), 50, GOLD, true)
+	text(menu, "SOUTHERN BORDER · FINALE", Rect2(96, 56, 900, 32), 18, GREEN if won else ThemeUI.DANGER)
+	text(menu, "Three Kings Inheritance Claimed!" if won else "Fallen on the Path", Rect2(94, 92, 1000, 68), 50, GOLD, true)
 
 	var card := panel(menu, Rect2(96, 186, 1008, 376), ThemeUI.PANEL_BG, ThemeUI.BORDER_GOLD if won else Color("#8a4b3f"))
 	if won and not run.cleared_crest.is_empty():
 		var cinfo: Array = Goods.RELICS.get(run.cleared_crest, [run.cleared_crest, ""])
 		ThemeUI.make_badge(card, run.cleared_crest, Vector2(36, 36), 72.0)
-		text(card, "Chứng nhận Truyền thừa: " + str(cinfo[0]), Rect2(130, 36, 840, 42), 28, GOLD, true)
+		text(card, "Inheritance Crest: " + str(cinfo[0]), Rect2(130, 36, 840, 42), 28, GOLD, true)
 		text(card, str(cinfo[1]), Rect2(130, 82, 840, 40), 18, CYAN)
 	else:
-		text(card, "Ngã xuống tại: %s (%s)" % [run.current_node().name, run.current_node().enemy],
+		text(card, "Fallen at: %s (%s)" % [run.current_node().name, run.current_node().enemy],
 			Rect2(36, 36, 936, 44), 26, GOLD, true)
 
-	text(card, "Cảnh giới: %s  ·  Tư chất: %s (%d%%)\nĐã vượt %d điểm trên hành trình  ·  Sở hữu %d Bảo vật" % [
+	text(card, "Realm: %s  ·  Aptitude: %s (%d%%)\nCleared %d nodes on the journey  ·  Relics owned: %d" % [
 		ThemeUI.realm_colors(run.realm).name, run.profile.grade, run.profile.sea_pct, run.visited.size(), run.relics.size()
 	], Rect2(36, 146, 936, 88), 19, PALE)
 
@@ -741,13 +741,13 @@ func draw_ending_screen(won: bool) -> void:
 		ThemeUI.make_badge(card, rid, Vector2(b_x, 260), 46.0, str(Goods.RELICS.get(rid, [rid])[0]))
 		b_x += 58.0
 
-	var act_btn := button(menu, "Bắt đầu kiếp mới" if won else "Tái sinh", Rect2(96, 600, 320, 56), func():
+	var act_btn := button(menu, "Start a New Life" if won else "Rebirth", Rect2(96, 600, 320, 56), func():
 		if not won:
 			show_entry()
 		else:
 			start_new_run(run.profile), true, 20)
 	act_btn.name = "new_run" if won else "rebirth"
-	button(menu, "Về Đại điển", Rect2(440, 600, 240, 56), show_entry, false, 18)
+	button(menu, "Back to Menu", Rect2(440, 600, 240, 56), show_entry, false, 18)
 
 
 # ---------------------------------------------------------------------------
@@ -776,40 +776,43 @@ func dropdown(parent: Control, id: String, title: String, items: Array, selected
 
 func training_builds() -> Array:
 	return [
-		["Nhất chuyển · Nguyệt Quang", "moon", "", "", ""],
-		["Nhị chuyển · Nguyệt Đạo (Liên Nguyệt)", "moon_edge", "white_jade", "brew", "moon_link"],
-		["Nhị chuyển · Hộ Thể (Bạch Quang)", "moon", "white_jade", "stone_veil", "white_light"],
-		["Tam chuyển · Tửu Quyền", "moon_edge", "jade_skin", "four_flavors", ""],
-		["Tam chuyển · Ẩn Nặc", "moon_edge", "white_jade", "scale_veil", ""],
-		["Truyền thừa · Bạo Trứng & Ngự Khuyển", "exploding_egg", "white_jade", "dog_control", ""],
+		["Rank I · Moonlight Gu", "moon", "", "", ""],
+		["Rank II · Moon Path (Moon Link)", "moon_edge", "white_jade", "brew", "moon_link"],
+		["Rank II · Ward (White Light Ward)", "moon", "white_jade", "stone_veil", "white_light"],
+		["Rank III · Liquor Fist", "moon_edge", "jade_skin", "four_flavors", ""],
+		["Rank III · Stealth", "moon_edge", "white_jade", "scale_veil", ""],
+		["Inheritance · Exploding Egg & Dog Control", "exploding_egg", "white_jade", "dog_control", ""],
 	]
 
 
 func show_training_setup() -> void:
 	menu = make_menu("TrainingSetup")
 	switch_to(menu)
-	text(menu, "Luyện trận · Thử nghiệm Cổ trùng", Rect2(94, 58, 990, 64), 46, GOLD, true)
-	text(menu, "Chọn đối thủ bất kỳ (kể cả Tam Vương) và bộ Cổ 4 ô để thực chiến.", Rect2(96, 130, 1006, 36), 19, PALE)
+	text(menu, "Training · Test Gu Builds", Rect2(94, 58, 990, 64), 46, GOLD, true)
+	text(menu, "Pick any opponent (including the Three Kings) and a 4-slot Gu loadout to practice.", Rect2(96, 130, 1006, 36), 19, PALE)
 	var card := panel(menu, Rect2(96, 190, 1008, 396), ThemeUI.PANEL_BG, ThemeUI.BORDER_JADE)
 
 	var opponent_items: Array = []
 	for stage in TRAINING_STAGES:
-		opponent_items.append("%s · %s (%d SL)" % [stage.enemy, stage.name, int(stage.hp)])
-	var opponent := dropdown(card, "training_opponent", "Đối thủ", opponent_items, training_options.opponent, Rect2(28, 24, 460, 44))
-	var hero := dropdown(card, "training_hero", "Nhân vật", ["Huyền bào", "Áo rêu"], training_options.hero, Rect2(520, 24, 460, 44))
-	var grades := dropdown(card, "training_grade", "Tư chất", TRAINING_GRADES, training_options.grade, Rect2(28, 134, 460, 44))
+		opponent_items.append("%s · %s (%d HP)" % [stage.enemy, stage.name, int(stage.hp)])
+	var opponent := dropdown(card, "training_opponent", "Opponent", opponent_items, training_options.opponent, Rect2(28, 24, 460, 44))
+	var hero := dropdown(card, "training_hero", "Hero", ["Black Robe", "Moss Robe"], training_options.hero, Rect2(520, 24, 460, 44))
+	var grades := dropdown(card, "training_grade", "Aptitude", TRAINING_GRADES, training_options.grade, Rect2(28, 134, 460, 44))
 
-	text(card, "Chân nguyên ban đầu", Rect2(520, 134, 220, 30), 17, GOLD)
+	text(card, "Starting PE", Rect2(520, 134, 220, 30), 17, GOLD)
 	var qi := SpinBox.new()
 	qi.name = "training_qi"
 	qi.position = Vector2(520, 170)
 	qi.size = Vector2(210, 44)
 	qi.min_value = 0
-	qi.max_value = training_options.grade + 5
-	qi.value = training_options.qi
+	qi.max_value = 4 + training_options.grade * 2
+	qi.value = mini(int(training_options.qi), int(qi.max_value))
+	grades.item_selected.connect(func(idx: int):
+		qi.max_value = 4 + idx * 2
+		qi.value = mini(int(qi.value), int(qi.max_value)))
 	card.add_child(qi)
 
-	text(card, "Sinh lực ban đầu", Rect2(760, 134, 220, 30), 17, GOLD)
+	text(card, "Starting HP", Rect2(760, 134, 220, 30), 17, GOLD)
 	var hp_box := SpinBox.new()
 	hp_box.name = "training_hp"
 	hp_box.position = Vector2(760, 170)
@@ -822,18 +825,18 @@ func show_training_setup() -> void:
 	var build_labels: Array = []
 	for setup in training_builds():
 		build_labels.append(setup[0])
-	var build := dropdown(card, "training_build", "Bộ Cổ 4 ô", build_labels, training_options.build, Rect2(28, 246, 460, 44))
+	var build := dropdown(card, "training_build", "4-Slot Gu Build", build_labels, training_options.build, Rect2(28, 246, 460, 44))
 
 	var leaf := CheckBox.new()
 	leaf.name = "training_leaf"
-	leaf.text = "Mang 2 Sinh Cơ Diệp"
+	leaf.text = "Carry 2 Vital Leaves"
 	leaf.position = Vector2(520, 286)
 	leaf.button_pressed = training_options.leaves > 0
 	card.add_child(leaf)
 
-	var back := button(menu, "Quay lại", Rect2(96, 622, 220, 52), training_return, false, 18)
+	var back := button(menu, "Back", Rect2(96, 622, 220, 52), training_return, false, 18)
 	back.name = "training_back"
-	var begin := button(menu, "Bắt đầu luyện", Rect2(806, 622, 298, 52), func():
+	var begin := button(menu, "Start Training", Rect2(806, 622, 298, 52), func():
 		training_options = {
 			"opponent": opponent.selected, "grade": grades.selected, "hero": hero.selected,
 			"qi": int(qi.value), "hp": int(hp_box.value), "leaves": 2 if leaf.button_pressed else 0,
@@ -854,8 +857,8 @@ func show_training_battle() -> void:
 		"hero": "ao-reu" if training_options.hero == 1 else "huyen-bao",
 		"grade": TRAINING_GRADES[training_options.grade],
 		"hp": training_options.hp,
-		"qi": training_options.qi,
-		"max_qi": training_options.grade + 5,
+		"qi": mini(training_options.qi, 4 + training_options.grade * 2),
+		"max_qi": 4 + training_options.grade * 2,
 		"leaves": training_options.leaves,
 		"attack_gu": build_row[1],
 		"defense_gu": build_row[2],

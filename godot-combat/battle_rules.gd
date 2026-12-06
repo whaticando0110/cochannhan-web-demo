@@ -46,7 +46,7 @@ var result := ""
 var rocks: Array = ROCKS
 var max_qi := MAX_QI
 var wolf_max := MAX_HP
-var heavy_name := "Vồ mồi"
+var heavy_name := "Pounce"
 var heavy_damage := 12
 var bite_damage := 8
 var pace := 1
@@ -386,15 +386,15 @@ func forecast() -> void:
 	var enraged := enraged_phase()
 	var heavy_turn := (turn - 1) % 2 == 0 or enraged
 	if recovering:
-		var name := "Hở lôi giáp" if tactic == "thunder_boss" else "Hồi thế"
+		var name := "Exposed Armor" if tactic == "thunder_boss" else "Recovering"
 		if tactic == "marsh":
-			name = "Hở hàm"
+			name = "Exposed Jaw"
 		elif pulse_open:
-			name = "Hở mạch"
+			name = "Pulse Opening"
 		elif tactic == "tin_guardian":
-			name = "Thu hạc lộ sơ hở"
+			name = "Cranes Recalled"
 		elif tactic == "bao_volcano":
-			name = "Tán hỏa"
+			name = "Flames Dispersed"
 		intent = {"kind": "recover", "name": name, "cells": [], "damage": 0}
 	elif tactic == "thunder_boss" and gap <= 5:
 		forecast_thunder()
@@ -416,18 +416,18 @@ func forecast() -> void:
 		forecast_bao_volcano(gap)
 	elif tactic == "kennel":
 		if gap == 1:
-			intent = {"kind": "strike", "name": "Chó hoang táp", "cells": [hero], "damage": bite_damage}
+			intent = {"kind": "strike", "name": "Wild Dog Bite", "cells": [hero], "damage": bite_damage}
 		else:
-			intent = {"kind": "advance", "name": "Chó hoang áp sát", "cells": [], "damage": 0}
+			intent = {"kind": "advance", "name": "Wild Dog Closing", "cells": [], "damage": 0}
 	elif tactic == "ford" and heavy_turn and heavy_count % 2 == 0:
-		intent = {"kind": "flood", "name": "Dẫn lôi qua nước", "cells": water, "damage": heavy_damage, "pattern": "water"}
+		intent = {"kind": "flood", "name": "Shocking Flood", "cells": water, "damage": heavy_damage, "pattern": "water"}
 	elif tactic == "ambush" and heavy_turn and heavy_count % 2 == 1:
-		intent = {"kind": "fall", "name": "Đá rơi", "cells": cracks, "damage": heavy_damage + 3, "pattern": "rubble"}
+		intent = {"kind": "fall", "name": "Falling Rocks", "cells": cracks, "damage": heavy_damage + 3, "pattern": "rubble"}
 	elif ranged and heavy_turn and gap <= (5 if tactic == "ambush" else Gu.MOON_EDGE_RANGE) and ray_blocker(wolf, hero) < 0:
 		if tactic == "ambush":
-			intent = {"kind": "ambush", "name": "Vồ phục kích", "cells": cells_around_hero(), "damage": heavy_damage}
+			intent = {"kind": "ambush", "name": "Ambush Pounce", "cells": cells_around_hero(), "damage": heavy_damage}
 		else:
-			intent = {"kind": "shot", "name": "Hồ quang", "cells": [hero], "damage": heavy_damage, "pattern": "bolt"}
+			intent = {"kind": "shot", "name": "Arc Bolt", "cells": [hero], "damage": heavy_damage, "pattern": "bolt"}
 	elif not ranged and heavy_turn and gap <= 5:
 		var is_charge := (tactic in ["elite", "den"] and heavy_count % 2 == 1) or (
 			tactic == "king" and (heavy_count % 2 == 0) == enraged)
@@ -438,15 +438,15 @@ func forecast() -> void:
 				var cell := row * COLUMNS + column
 				if cell not in rocks:
 					cells.append(cell)
-			intent = {"kind": "heavy", "name": "Quét hành lang" if tactic == "king" else "Lao xuyên hàng",
+			intent = {"kind": "heavy", "name": "Row Sweep" if tactic == "king" else "Row Charge",
 				"cells": cells, "damage": heavy_damage, "pattern": "row", "row": row,
 				"direction": 1 if grid(wolf).x <= grid(hero).x else -1}
 			return
 		intent = {"kind": "heavy", "name": heavy_name, "cells": cells_around_hero(), "damage": heavy_damage}
 	elif gap == 1:
-		intent = {"kind": "strike", "name": "Cắn xé", "cells": [hero], "damage": bite_damage}
+		intent = {"kind": "strike", "name": "Bite", "cells": [hero], "damage": bite_damage}
 	else:
-		intent = {"kind": "advance", "name": "Áp sát", "cells": [], "damage": 0}
+		intent = {"kind": "advance", "name": "Closing In", "cells": [], "damage": 0}
 
 
 func enraged_phase() -> bool:
@@ -461,15 +461,15 @@ func forecast_tin_guardian(gap: int) -> void:
 			var c := row * COLUMNS + col
 			if c not in rocks:
 				cells.append(c)
-		intent = {"kind": "heavy", "name": "Tín Hạc Trảm Hàng", "cells": cells,
+		intent = {"kind": "heavy", "name": "Crane Row Slash", "cells": cells,
 			"damage": heavy_damage, "pattern": "row", "row": row,
 			"direction": 1 if grid(wolf).x <= grid(hero).x else -1}
 	elif gap <= 5 and ray_blocker(wolf, hero) < 0:
-		intent = {"kind": "shot", "name": "Phi Hạc Phóng Tiễn", "cells": [hero], "damage": heavy_damage - 2, "pattern": "bolt"}
+		intent = {"kind": "shot", "name": "Flying Crane Bolt", "cells": [hero], "damage": heavy_damage - 2, "pattern": "bolt"}
 	elif gap == 1:
-		intent = {"kind": "strike", "name": "Chưởng kích", "cells": [hero], "damage": bite_damage}
+		intent = {"kind": "strike", "name": "Palm Strike", "cells": [hero], "damage": bite_damage}
 	else:
-		intent = {"kind": "advance", "name": "Hộ pháp áp sát", "cells": [], "damage": 0}
+		intent = {"kind": "advance", "name": "Guardian Advances", "cells": [], "damage": 0}
 
 
 func forecast_bao_volcano(gap: int) -> void:
@@ -485,9 +485,9 @@ func forecast_bao_volcano(gap: int) -> void:
 			cells.append(hero)
 		intent = {"kind": "fall", "name": heavy_name, "cells": cells, "damage": heavy_damage, "pattern": "rubble"}
 	elif gap <= 3:
-		intent = {"kind": "ambush", "name": "Bạo Hỏa Vồ", "cells": cells_around_hero(), "damage": heavy_damage}
+		intent = {"kind": "ambush", "name": "Blazing Pounce", "cells": cells_around_hero(), "damage": heavy_damage}
 	else:
-		intent = {"kind": "advance", "name": "Thú lửa áp sát", "cells": [], "damage": 0}
+		intent = {"kind": "advance", "name": "Flame Beast Advances", "cells": [], "damage": 0}
 
 
 func forecast_pulse() -> void:
@@ -498,7 +498,7 @@ func forecast_pulse() -> void:
 	for cell in range(COLUMNS * ROWS):
 		if cell not in rocks and (distance(cell, wolf) <= radius) == inner:
 			cells.append(cell)
-	intent = {"kind": "core_wave", "pattern": "core_wave", "name": heavy_name if inner else "Ngoại Chấn",
+	intent = {"kind": "core_wave", "pattern": "core_wave", "name": heavy_name if inner else "Outer Pulse",
 		"cells": cells, "damage": heavy_damage + (PULSE_ENRAGE_DAMAGE if enraged else 0),
 		"inner": inner, "radius": radius}
 
@@ -522,27 +522,27 @@ func forecast_hound(gap: int) -> void:
 				"damage": heavy_damage, "pattern": "hound_rush"}
 			return
 	if gap == 1:
-		intent = {"kind": "strike", "name": "Cắn xé", "cells": [hero], "damage": bite_damage}
+		intent = {"kind": "strike", "name": "Bite", "cells": [hero], "damage": bite_damage}
 	else:
-		intent = {"kind": "advance", "name": "Áp sát", "cells": [], "damage": 0}
+		intent = {"kind": "advance", "name": "Closing In", "cells": [], "damage": 0}
 
 
 func forecast_nodo(gap: int) -> void:
 	if live_hound() >= 0 and ordered_cell >= 0:
 		if distance(hound_cell, ordered_cell) <= NODO_HOUND_RANGE and ray_blocker(hound_cell, ordered_cell, wolf) < 0:
-			intent = {"kind": "nodo_hound", "name": "Khuyển thú vồ", "cells": [ordered_cell],
+			intent = {"kind": "nodo_hound", "name": "Hound Pounce", "cells": [ordered_cell],
 				"damage": heavy_damage, "pattern": "hound_rush"}
 		else:
-			intent = {"kind": "nodo_hound_advance", "name": "Khuyển thú áp sát", "cells": [],
+			intent = {"kind": "nodo_hound_advance", "name": "Hound Advances", "cells": [],
 				"damage": 0, "destination": enemy_step(hound_cell, 1, wolf)}
 	elif live_hound() >= 0 and (turn - 1) % 3 == 0:
-		intent = {"kind": "nodo_command", "name": "Ra lệnh khuyển thú", "cells": [], "damage": 0}
+		intent = {"kind": "nodo_command", "name": "Hound Command", "cells": [], "damage": 0}
 	elif gap == 1:
-		intent = {"kind": "strike", "name": "Đánh tay không", "cells": [hero], "damage": bite_damage}
+		intent = {"kind": "strike", "name": "Strike", "cells": [hero], "damage": bite_damage}
 	elif gap <= Gu.MOON_EDGE_RANGE and ray_blocker(wolf, hero, live_hound()) < 0:
-		intent = {"kind": "nodo_shot", "name": "Phóng Cổ công kích", "cells": [hero], "damage": bite_damage, "pattern": "bolt"}
+		intent = {"kind": "nodo_shot", "name": "Gu Shot", "cells": [hero], "damage": bite_damage, "pattern": "bolt"}
 	else:
-		intent = {"kind": "advance", "name": "Cổ sư áp sát", "cells": [], "damage": 0}
+		intent = {"kind": "advance", "name": "Gu Master Advances", "cells": [], "damage": 0}
 
 
 func hound_guards(from: int) -> bool:
@@ -559,9 +559,9 @@ func forecast_altar(gap: int) -> void:
 				cells.append(cell)
 		intent = {"kind": "seal_burst", "name": heavy_name, "cells": cells, "damage": heavy_damage, "pattern": "seal_burst"}
 	elif gap == 1:
-		intent = {"kind": "strike", "name": "Cắn xé", "cells": [hero], "damage": bite_damage}
+		intent = {"kind": "strike", "name": "Bite", "cells": [hero], "damage": bite_damage}
 	else:
-		intent = {"kind": "advance", "name": "Áp sát", "cells": [], "damage": 0}
+		intent = {"kind": "advance", "name": "Closing In", "cells": [], "damage": 0}
 
 
 func forecast_thunder() -> void:
@@ -572,7 +572,7 @@ func forecast_thunder() -> void:
 		var point := grid(cell)
 		if cell not in rocks and (point.y == target.y or (cross and point.x == target.x)):
 			cells.append(cell)
-	intent = {"kind": "thunder", "name": "Lôi chữ thập" if cross else heavy_name,
+	intent = {"kind": "thunder", "name": "Cross Lightning" if cross else heavy_name,
 		"cells": cells, "damage": heavy_damage + (THUNDER_CROSS_BONUS if cross else 0),
 		"pattern": "thunder", "cross": cross}
 
@@ -584,11 +584,11 @@ func forecast_marsh(gap: int) -> void:
 		var cells := water.filter(func(cell: int) -> bool: return (grid(cell).x < COLUMNS / 2.0) == left)
 		intent = {"kind": "poison", "name": heavy_name, "cells": cells, "damage": heavy_damage, "pattern": "poison"}
 	elif turn % 3 == 2 and gap <= 4 and ray_blocker(wolf, hero) < 0:
-		intent = {"kind": "ambush", "name": "Táp độc", "cells": [hero], "damage": MARSH_LUNGE_DAMAGE}
+		intent = {"kind": "ambush", "name": "Poison Lunge", "cells": [hero], "damage": MARSH_LUNGE_DAMAGE}
 	elif gap == 1:
-		intent = {"kind": "strike", "name": "Cắn xé", "cells": [hero], "damage": bite_damage}
+		intent = {"kind": "strike", "name": "Bite", "cells": [hero], "damage": bite_damage}
 	else:
-		intent = {"kind": "advance", "name": "Áp sát", "cells": [], "damage": 0}
+		intent = {"kind": "advance", "name": "Closing In", "cells": [], "damage": 0}
 
 
 func forecast_wind_pass(gap: int) -> void:
@@ -606,11 +606,11 @@ func forecast_wind_pass(gap: int) -> void:
 		intent = {"kind": "wind", "pattern": "wind", "name": heavy_name, "cells": cells,
 			"damage": heavy_damage, "direction": 1 if from_west else -1}
 	elif turn % 3 == 2 and gap <= 4 and ray_blocker(wolf, hero) < 0:
-		intent = {"kind": "ambush", "name": "Vồ qua gió", "cells": [hero], "damage": heavy_damage - 2}
+		intent = {"kind": "ambush", "name": "Gale Pounce", "cells": [hero], "damage": heavy_damage - 2}
 	elif gap == 1:
-		intent = {"kind": "strike", "name": "Cắn xé", "cells": [hero], "damage": bite_damage}
+		intent = {"kind": "strike", "name": "Bite", "cells": [hero], "damage": bite_damage}
 	else:
-		intent = {"kind": "advance", "name": "Áp sát", "cells": [], "damage": 0}
+		intent = {"kind": "advance", "name": "Closing In", "cells": [], "damage": 0}
 
 
 func cells_around_hero() -> Array[int]:
@@ -647,134 +647,134 @@ func counter_bonus() -> int:
 
 func shot_unavailable(action: String, cost: int, attack_range: int, target: int) -> String:
 	if qi < cost:
-		return "Cần %d chân nguyên để phóng %s." % [cost, Gu.gu_name(action)]
+		return "Need %d PE to cast %s." % [cost, Gu.gu_name(action)]
 	var effective_range := attack_range + attack_range_bonus()
 	if distance(hero, target) > effective_range:
-		return "Đối thủ ở ngoài tầm %d ô." % effective_range
+		return "Enemy out of %d-tile range." % effective_range
 	if action == "exploding_egg":
 		if distance(hero, target) < 2:
-			return "Bạo Trứng Cổ cần ném cách tối thiểu 2 ô."
+			return "Exploding Egg Gu needs 2+ tiles."
 		return ""
 	if uses_cover():
 		var cover := shot_blocker(target)
 		if cover >= 0 and (cover == live_hound() or cover == wolf):
-			return "Đối thủ ở %s chắn đường phóng." % cell_name(cover)
+			return "Enemy at %s blocks the shot." % cell_name(cover)
 		if cover >= 0:
-			return "Vách đá ở %s chặn %s." % [cell_name(cover), Gu.gu_name(action)]
+			return "Rock at %s blocks %s." % [cell_name(cover), Gu.gu_name(action)]
 	return ""
 
 
 func unavailable(action: String, target: int = -1) -> String:
 	if not result.is_empty():
-		return "Trận đấu đã kết thúc."
+		return "Battle has ended."
 	if action == "bind_hound":
 		if tactic != "kennel":
-			return "Không phải trận thu phục chó hoang."
+			return "Not a wild dog taming battle."
 		if target not in [-1, wolf]:
-			return "Chọn đúng ô của chó hoang."
+			return "Select the wild dog's tile."
 		if qi < BIND_COST:
-			return "Cần %d chân nguyên để thôi động Ngự Khuyển." % BIND_COST
+			return "Need %d PE to use Dog Control Gu." % BIND_COST
 		if distance(hero, wolf) > BIND_RANGE:
-			return "Chó hoang ở ngoài tầm %d ô." % BIND_RANGE
+			return "Wild dog out of %d-tile range." % BIND_RANGE
 		var cover := ray_blocker(hero, wolf)
-		return "Tảng đá ở %s chắn đường thu phục." % cell_name(cover) if cover >= 0 else ""
+		return "Rock at %s blocks taming." % cell_name(cover) if cover >= 0 else ""
 	if tactic == "kennel" and action not in ["move", "guard", "dog_control"]:
-		return "Dùng Ngự Khuyển Cổ hoặc di chuyển để tiếp cận."
+		return "Use Dog Control Gu or Move closer."
 	var aim := attack_cell(target)
 	if action in ["strike", "moon", "moon_edge", "moon_link", "exploding_egg"] and aim != wolf and (aim < 0 or aim != live_hound()):
-		return "Chọn một đối thủ còn trên sân."
+		return "Select a living enemy."
 	match action:
 		"move":
 			if move_targets().is_empty():
-				return "Không còn ô di chuyển."
+				return "No reachable tiles."
 		"strike":
 			if distance(hero, aim) != 1:
-				return "Tay không cần đứng kề đối thủ."
+				return "Must stand adjacent to Strike."
 		"moon":
 			if not has_gu("moon"):
-				return "Nguyệt Quang Cổ chưa được trang bị."
+				return "Moonlight Gu not equipped."
 			return shot_unavailable(action, MOON_COST, MOON_RANGE, aim)
 		"moon_edge":
 			if not has_gu("moon_edge"):
-				return "Nguyệt Mang Cổ chưa được trang bị."
+				return "Moon Edge Gu not equipped."
 			return shot_unavailable(action, Gu.MOON_EDGE_COST, Gu.MOON_EDGE_RANGE, aim)
 		"moon_link":
 			if not moon_link_equipped:
-				return "Cần mang Nguyệt Mang và sát chiêu Liên Nguyệt."
+				return "Requires Moon Edge Gu and Moon Link."
 			if moon_link_used:
-				return "Liên Nguyệt đã dùng trong trận này."
+				return "Moon Link already used this battle."
 			return shot_unavailable(action, Gu.MOON_LINK_COST, Gu.MOON_LINK_RANGE, aim)
 		"exploding_egg":
 			if not has_gu("exploding_egg"):
-				return "Bạo Trứng Cổ chưa được trang bị."
+				return "Exploding Egg Gu not equipped."
 			return shot_unavailable(action, Gu.EGG_COST, Gu.EGG_RANGE, aim)
 		"guard":
 			pass
 		"jade_skin":
 			if not has_gu("jade_skin"):
-				return "Ngọc Bì Cổ chưa được trang bị."
+				return "Jade Skin Gu not equipped."
 			if jade_turns > 0:
-				return "Lớp ngọc vẫn còn hiệu lực."
+				return "Ward is still active."
 			if qi < JADE_COST:
-				return "Cần %d chân nguyên để dùng Ngọc Bì Cổ." % JADE_COST
+				return "Need %d PE to use Jade Skin Gu." % JADE_COST
 		"white_jade":
 			if not has_gu("white_jade"):
-				return "Bạch Ngọc Cổ chưa được trang bị."
+				return "White Jade Gu not equipped."
 			if jade_turns > 0 and (ward_strength >= white_jade_absorb() or white_light_hits > 0):
-				return "Lớp phòng hộ vẫn còn hiệu lực."
+				return "Ward is still active."
 			if qi < white_jade_cost():
-				return "Cần %d chân nguyên để dùng Bạch Ngọc Cổ." % white_jade_cost()
+				return "Need %d PE to use White Jade Gu." % white_jade_cost()
 		"white_light":
 			if not white_light_equipped:
-				return "Cần mang Bạch Ngọc và sát chiêu Bạch Quang Hộ Thể."
+				return "Requires White Jade Gu and White Light Ward."
 			if white_light_used:
-				return "Bạch Quang Hộ Thể đã dùng trong trận này."
+				return "White Light Ward already used this battle."
 			if jade_turns > 0:
-				return "Chờ lớp phòng hộ hiện tại tan."
+				return "Wait for current Ward to fade."
 			if qi < Gu.WHITE_LIGHT_COST:
-				return "Cần %d chân nguyên để mở Bạch Quang Hộ Thể." % Gu.WHITE_LIGHT_COST
+				return "Need %d PE for White Light Ward." % Gu.WHITE_LIGHT_COST
 		"brew":
 			if not has_gu("brew"):
-				return "Tửu Trùng chưa được trang bị."
+				return "Liquor Worm Gu not equipped."
 			if brew_left <= 0:
-				return "Tửu Trùng đã dùng hết lượt trong trận."
+				return "Liquor Worm Gu has no charges left."
 			if qi >= max_qi:
-				return "Chân nguyên đang đầy."
+				return "Primeval Essence is full."
 		"four_flavors":
 			if not has_gu("four_flavors"):
-				return "Tứ Vị Tửu Trùng chưa được trang bị."
+				return "Four Flavor Liquor Worm Gu not equipped."
 			if strong_strikes > 0:
-				return "Cú Tay không vẫn đang được cường hóa."
+				return "Strike is already empowered."
 			if qi < Gu.FOUR_FLAVORS_COST:
-				return "Cần %d chân nguyên để dùng Tứ Vị Tửu Trùng." % Gu.FOUR_FLAVORS_COST
+				return "Need %d PE for Four Flavor Liquor Worm Gu." % Gu.FOUR_FLAVORS_COST
 		"stone_veil":
 			if not has_gu("stone_veil"):
-				return "Ẩn Thạch Cổ chưa được trang bị."
+				return "Stone Veil Gu not equipped."
 			if steps_bonus > 0:
-				return "Bước ẩn đang được chuẩn bị."
+				return "Veil step is already ready."
 			if qi < Gu.STONE_VEIL_COST:
-				return "Cần %d chân nguyên để dùng Ẩn Thạch Cổ." % Gu.STONE_VEIL_COST
+				return "Need %d PE to use Stone Veil Gu." % Gu.STONE_VEIL_COST
 		"scale_veil":
 			if not has_gu("scale_veil"):
-				return "Ẩn Lân Cổ chưa được trang bị."
+				return "Scale Veil Gu not equipped."
 			if veil_turns > 0:
-				return "Ẩn Lân vẫn còn hiệu lực."
+				return "Scale Veil is still active."
 			if qi < scale_veil_cost():
-				return "Cần %d chân nguyên để dùng Ẩn Lân Cổ." % scale_veil_cost()
+				return "Need %d PE to use Scale Veil Gu." % scale_veil_cost()
 		"dog_control":
 			if not has_gu("dog_control"):
-				return "Ngự Khuyển Cổ chưa được trang bị."
+				return "Dog Control Gu not equipped."
 			if qi < Gu.DOG_CONTROL_COST:
-				return "Cần %d chân nguyên để thôi động Ngự Khuyển." % Gu.DOG_CONTROL_COST
+				return "Need %d PE to use Dog Control Gu." % Gu.DOG_CONTROL_COST
 			if live_ally_hound() < 0 and pick_open_neighbor(hero) < 0:
-				return "Không có ô trống bên cạnh để gọi Khuyển thú."
+				return "No empty adjacent tile to summon Hound."
 		"vital_leaf":
 			if leaves <= 0:
-				return "Đã hết Sinh Cơ Diệp."
+				return "No Vital Leaf left."
 			if hp >= MAX_HP:
-				return "Sinh lực đang đầy."
+				return "HP is already full."
 		_:
-			return "Hành động không hợp lệ."
+			return "Invalid action."
 	return ""
 
 
@@ -800,7 +800,7 @@ func preview_action(action: String, target: int = -1) -> Dictionary:
 		var parents := {}
 		steps = reach(hero, movement_range(), wolf, parents, live_hound(), occupied_allies_excluded()).get(target, 0)
 		if steps == 0:
-			return {"error": "Chọn ô có ký hiệu chỉ đường để di chuyển."}
+			return {"error": "Select a marked tile to Move."}
 		var cell := target
 		while cell != hero:
 			path.push_front(cell)
@@ -1090,23 +1090,23 @@ func take_turn(action: String, target: int = -1) -> Dictionary:
 	if is_quick:
 		hero = target
 		step_used = true
-		notes.append("Bước nhẹ đến %s · Còn lượt hành động." % cell_name(hero))
+		notes.append("Quick Step to %s · Action kept." % cell_name(hero))
 		if target in runes:
-			notes.append("Ấn đá vô hiệu Thạch Giáp trong %d lượt." % seal_turns)
+			notes.append("Rune breaks Stone Armor (%d turns)." % seal_turns)
 		if preview.relic_qi > 0:
-			notes.append("Ấn Dẫn Phong hồi %d chân nguyên." % preview.relic_qi)
+			notes.append("Wind Seal restores %d PE." % preview.relic_qi)
 		return exchange
 
 	match action:
 		"move":
 			hero = target
-			notes.append("Bạn di chuyển đến %s." % cell_name(hero))
+			notes.append("Moved to %s." % cell_name(hero))
 			if target in runes:
-				notes.append("Ấn đá vô hiệu Thạch Giáp trong %d lượt kế tiếp." % seal_turns)
+				notes.append("Rune breaks Stone Armor (%d turns)." % seal_turns)
 			if preview.relic_qi > 0:
-				notes.append("Ấn Dẫn Phong hồi %d chân nguyên." % preview.relic_qi)
+				notes.append("Wind Seal restores %d PE." % preview.relic_qi)
 			elif had_reed_ready and not has_ready_relic("reed_boots"):
-				notes.append("Giày Cỏ Lau đã hỗ trợ bước đầu.")
+				notes.append("Reed Boots boosted first Move.")
 		"strike", "moon", "moon_edge", "moon_link", "exploding_egg":
 			if action == "moon_link":
 				moon_link_used = true
@@ -1125,67 +1125,67 @@ func take_turn(action: String, target: int = -1) -> Dictionary:
 				else:
 					hound_hp = maxi(0, hound_hp - splash)
 					exchange.hound_damage += splash
-				notes.append("Vụ nổ lan gây thêm %d sát thương!" % splash)
-			var name: String = Gu.gu_name(action) if Gu.GU.has(action) else "Tay không"
+				notes.append("Splash blast deals +%d DMG!" % splash)
+			var name: String = Gu.gu_name(action) if Gu.GU.has(action) else "Strike"
 			if tactic in ["nodo", "kennel_boss"]:
-				var recipient := "khuyển thú địch" if preview.hits_hound else "chủ tướng"
-				notes.append("%s gây %d sát thương lên %s." % [name, damage, recipient])
+				var recipient := "enemy hound" if preview.hits_hound else "leader"
+				notes.append("%s deals %d DMG to %s." % [name, damage, recipient])
 			else:
-				notes.append("%s gây %d sát thương." % [name, damage])
+				notes.append("%s deals %d DMG." % [name, damage])
 			if preview.armor_block > 0:
-				notes.append("Thạch Giáp chặn %d sát thương." % preview.armor_block)
+				notes.append("Stone Armor blocked %d DMG." % preview.armor_block)
 			if preview.exposed_damage > 0:
 				var opening_name: String = intent.name
 				if tactic == "seal_altar":
-					opening_name = "Vỡ Thạch Giáp"
+					opening_name = "Broken Armor"
 				elif tactic == "armored_hound":
-					opening_name = "Đánh sườn"
-				notes.append("%s cộng %d sát thương." % [opening_name, preview.exposed_damage])
+					opening_name = "Flank Strike"
+				notes.append("%s adds %d DMG." % [opening_name, preview.exposed_damage])
 			if preview.relic_damage > 0:
-				notes.append("Bảo vật cộng thêm %d sát thương." % preview.relic_damage)
+				notes.append("Relic adds %d DMG." % preview.relic_damage)
 			if action == "moon_edge" and preview.set_trigger:
-				notes.append("Nguyệt Mang kích phát Nguyệt Ấn.")
+				notes.append("Moon Edge Gu triggers Moon Mark.")
 			elif action == "strike" and preview.set_trigger:
-				notes.append("Bạn dùng thế Phản đòn." if had_counter else "Đòn tay không được tinh nguyên cường hóa.")
+				notes.append("You unleash Counter." if had_counter else "Essence-boosted Strike.")
 			elif preview.moon_mark and not had_mark:
-				notes.append("Nguyệt Ấn bám trên đối thủ.")
+				notes.append("Moon Mark applied.")
 		"dog_control":
 			if live_ally_hound() >= 0:
 				ally_hound_hp = mini(ally_hound_max, ally_hound_hp + 12)
-				notes.append("Ngự Khuyển tiếp sức cho Khuyển thú (+12 SL).")
+				notes.append("Dog Control Gu heals Hound (+12 HP).")
 			else:
 				ally_hound_hp = ally_hound_max
 				ally_hound_cell = pick_open_neighbor(hero)
-				notes.append("Triệu hồi Khuyển thú đồng hành (%d SL)!" % ally_hound_hp)
+				notes.append("Summoned allied Hound (%d HP)!" % ally_hound_hp)
 		"guard":
-			notes.append("Thủ thế · Hồi %d chân nguyên." % (action_qi - previous_qi) if action_qi > previous_qi else "Bạn vào thế thủ.")
+			notes.append("Guard · +%d PE." % (action_qi - previous_qi) if action_qi > previous_qi else "Entered Guard stance.")
 		"jade_skin":
-			notes.append("Ngọc Bì Cổ tạo một lớp bảo hộ.")
+			notes.append("Jade Skin Gu forms a Ward.")
 		"white_jade":
-			notes.append("Bạch Ngọc tạo lớp chặn %d sát thương." % preview.ward_strength)
+			notes.append("White Jade Gu blocks %d DMG." % preview.ward_strength)
 		"white_light":
 			white_light_used = true
-			notes.append("Bạch Quang Hộ Thể chặn tối đa %d sát thương mỗi đòn." % Gu.WHITE_LIGHT_ABSORB)
+			notes.append("White Light Ward blocks %d DMG/hit." % Gu.WHITE_LIGHT_ABSORB)
 		"brew":
 			brew_left -= 1
-			notes.append("Tửu Trùng hồi %d chân nguyên." % (action_qi - previous_qi))
+			notes.append("Liquor Worm Gu restores %d PE." % (action_qi - previous_qi))
 		"four_flavors":
-			notes.append("Tứ Vị cường hóa %d cú Tay không." % strong_strikes)
+			notes.append("Four Flavor Gu boosts %d Strike(s)." % strong_strikes)
 		"stone_veil":
-			notes.append("Ẩn Thạch chuẩn bị một bước đi xa.")
+			notes.append("Stone Veil Gu primes a long step.")
 		"scale_veil":
-			notes.append("Ẩn Lân che thân và y phục.")
+			notes.append("Scale Veil Gu conceals you.")
 			if preview.set_trigger:
-				notes.append("Bước ẩn kế tiếp đi tối đa 4 ô.")
+				notes.append("Next Move reaches up to 4 tiles.")
 		"vital_leaf":
 			leaves -= 1
 			hp += int(preview.healed)
-			notes.append("Sinh Cơ Diệp hồi %d sinh lực." % preview.healed)
+			notes.append("Vital Leaf heals %d HP." % preview.healed)
 
 	if preview.relic_qi > 0:
-		notes.append("Bảo vật hoàn lại %d chân nguyên." % preview.relic_qi)
+		notes.append("Relic refunds %d PE." % preview.relic_qi)
 	if pulse_open:
-		notes.append("Né đúng nhịp. Đòn trúng lượt sau cộng %d sát thương." % PULSE_OPEN_BONUS)
+		notes.append("Clean dodge! Next hit +%d DMG." % PULSE_OPEN_BONUS)
 
 	# Allied hound acts after player's main turn if target is still alive
 	if live_ally_hound() >= 0 and wolf_hp > 0 and action != "bind_hound":
@@ -1219,72 +1219,72 @@ func take_turn(action: String, target: int = -1) -> Dictionary:
 				hound_hp -= dmg
 				exchange.hound_damage += dmg
 				exchange.ally_events.append({"kind": "bite", "to": ally_target_cell, "damage": dmg})
-				notes.append("Khuyển thú của bạn táp %d ST vào chó địch." % dmg)
+				notes.append("Your Hound bites enemy hound (%d DMG)." % dmg)
 			elif wolf_hp > 0:
 				var dmg := mini(wolf_hp, bite)
 				wolf_hp -= dmg
 				exchange.wolf_damage += dmg
 				exchange.ally_events.append({"kind": "bite", "to": ally_target_cell, "damage": dmg})
-				notes.append("Khuyển thú của bạn táp %d ST." % dmg)
+				notes.append("Your Hound bites for %d DMG." % dmg)
 
 	if action == "bind_hound":
 		result = VICTORY
-		notes.append("Ngự Khuyển đã thu phục chó hoang!")
+		notes.append("Dog Control Gu tamed wild dog!")
 	elif wolf_hp <= 0:
 		result = VICTORY
-		notes.append("Đối thủ đã gục.")
+		notes.append("Enemy defeated.")
 	elif preview.stops_hound and intent.kind in ["nodo_command", "nodo_hound", "nodo_hound_advance"]:
-		notes.append("Khuyển thú địch đã gục. Lệnh vồ mất hiệu lực.")
+		notes.append("Enemy hound fell. Pounce stopped.")
 	elif intent.kind == "nodo_command":
 		if preview.interrupts:
-			notes.append("Đòn trúng đối thủ, ngắt lệnh vồ.")
+			notes.append("Hit enemy, breaking hound order.")
 		else:
 			ordered_cell = hero
-			notes.append("Khuyển thú địch nhắm ô %s." % cell_name(ordered_cell))
+			notes.append("Enemy hound targets %s." % cell_name(ordered_cell))
 	elif intent.kind == "nodo_hound_advance":
 		if intent.destination != hound_cell and intent.destination != hero:
 			hound_cell = intent.destination
 			exchange.reaction = "hound_advance"
-			notes.append("Khuyển thú địch áp sát tới %s." % cell_name(hound_cell))
+			notes.append("Enemy hound moves to %s." % cell_name(hound_cell))
 		else:
-			notes.append("Khuyển thú địch giữ vị trí.")
+			notes.append("Enemy hound holds position.")
 	elif intent.kind == "recover":
-		notes.append("Đối thủ hồi thế. Bạn có một lượt an toàn.")
+		notes.append("Enemy recovering. Safe turn.")
 	elif intent.kind == "advance":
 		wolf = enemy_step(wolf, pace, live_hound())
 		if wolf != exchange.wolf_from:
 			exchange.reaction = "advance"
-			notes.append("Đối thủ áp sát đến %s." % cell_name(wolf))
+			notes.append("Enemy moves to %s." % cell_name(wolf))
 		else:
-			notes.append("Đối thủ giữ vị trí.")
+			notes.append("Enemy holds position.")
 	elif preview.evaded:
 		exchange.reaction = "miss"
-		notes.append("Ẩn Lân làm đối thủ mất dấu.")
+		notes.append("Scale Veil Gu evaded the attack.")
 	elif hero in intent.cells:
 		var damage: int = preview.receives
 		hp -= damage
 		exchange.hero_damage = damage
 		exchange.reaction = intent.kind
 		if action == "guard":
-			notes.append("Đỡ %s, còn chịu %d sát thương." % [str(intent.name).to_lower(), damage])
+			notes.append("Blocked %s, took %d DMG." % [str(intent.name).to_lower(), damage])
 		else:
-			notes.append("%s trúng bạn, mất %d sinh lực." % [intent.name, damage])
+			notes.append("%s hits you, -%d HP." % [intent.name, damage])
 		if preview.absorbed > 0:
-			notes.append("Lớp ngọc chặn %d sát thương." % preview.absorbed)
+			notes.append("Ward blocked %d DMG." % preview.absorbed)
 		if preview.relic_block > 0:
-			notes.append("Bảo vật chặn thêm %d sát thương." % preview.relic_block)
+			notes.append("Relic blocked %d more DMG." % preview.relic_block)
 		if preview.qi_drained > 0:
-			notes.append("Độc rút %d chân nguyên." % preview.qi_drained)
+			notes.append("Poison drains %d PE." % preview.qi_drained)
 		if counter_ready and (not had_counter or action == "strike"):
-			notes.append("Phản đòn đã sẵn sàng.")
+			notes.append("Counter is ready.")
 		if hp <= 0:
 			result = DEFEAT
 	else:
 		exchange.reaction = "miss"
-		notes.append("Bạn đứng ngoài vùng nước nhiễm điện." if intent.kind == "flood" else "Bạn né được %s." % str(intent.name).to_lower())
+		notes.append("You stayed out of shocked water." if intent.kind == "flood" else "You dodged %s." % str(intent.name).to_lower())
 
 	if preview.stops_hound and intent.kind not in ["nodo_hound", "nodo_hound_advance", "nodo_command"]:
-		notes.append("Khuyển thú địch đã gục.")
+		notes.append("Enemy hound defeated.")
 	if intent.kind in ["nodo_hound", "nodo_hound_advance"] or not result.is_empty():
 		ordered_cell = -1
 	if result.is_empty():

@@ -1,39 +1,39 @@
 extends RefCounted
 
 const GU := {
-	"moon": {"name": "Nguyệt Quang Cổ", "family": "lunar", "rank": 1, "slot": "attack"},
-	"small_light": {"name": "Tiểu Quang Cổ", "family": "lunar", "rank": 1, "slot": "material"},
-	"moon_edge": {"name": "Nguyệt Mang Cổ", "family": "lunar", "rank": 2, "slot": "attack"},
-	"moon_link": {"name": "Liên Nguyệt", "family": "lunar", "rank": 2, "slot": "killer"},
-	"jade_skin": {"name": "Ngọc Bì Cổ", "family": "ward", "rank": 1, "slot": "defense"},
-	"white_boar": {"name": "Bạch Thỉ Cổ", "rank": 1, "slot": "material"},
-	"dog_control": {"name": "Ngự Khuyển Cổ", "family": "kennel", "rank": 1, "slot": "support"},
-	"white_jade": {"name": "Bạch Ngọc Cổ", "family": "ward", "rank": 2, "slot": "defense"},
-	"white_light": {"name": "Bạch Quang Hộ Thể", "family": "ward", "rank": 2, "slot": "killer"},
-	"brew": {"name": "Tửu Trùng", "family": "brew", "rank": 1, "slot": "support"},
-	"four_flavors": {"name": "Tứ Vị Tửu Trùng", "family": "brew", "rank": 2, "slot": "support"},
-	"stone_veil": {"name": "Ẩn Thạch Cổ", "family": "veil", "rank": 1, "slot": "support"},
-	"scale_veil": {"name": "Ẩn Lân Cổ", "family": "veil", "rank": 2, "slot": "support"},
-	"fish_scale": {"name": "Ngư Lân Cổ", "rank": 1, "slot": "material"},
-	"paper_crane": {"name": "Hạc Giấy Cổ", "family": "crane", "rank": 2, "slot": "material"},
-	"exploding_egg": {"name": "Bạo Trứng Cổ", "family": "flame", "rank": 2, "slot": "attack"},
+	"moon": {"name": "Moonlight Gu", "family": "lunar", "rank": 1, "slot": "attack"},
+	"small_light": {"name": "Little Light Gu", "family": "lunar", "rank": 1, "slot": "material"},
+	"moon_edge": {"name": "Moon Edge Gu", "family": "lunar", "rank": 2, "slot": "attack"},
+	"moon_link": {"name": "Moon Link", "family": "lunar", "rank": 2, "slot": "killer"},
+	"jade_skin": {"name": "Jade Skin Gu", "family": "ward", "rank": 1, "slot": "defense"},
+	"white_boar": {"name": "White Boar Gu", "rank": 1, "slot": "material"},
+	"dog_control": {"name": "Dog Control Gu", "family": "kennel", "rank": 1, "slot": "support"},
+	"white_jade": {"name": "White Jade Gu", "family": "ward", "rank": 2, "slot": "defense"},
+	"white_light": {"name": "White Light Ward", "family": "ward", "rank": 2, "slot": "killer"},
+	"brew": {"name": "Liquor Worm Gu", "family": "brew", "rank": 1, "slot": "support"},
+	"four_flavors": {"name": "Four Flavor Liquor Worm Gu", "family": "brew", "rank": 2, "slot": "support"},
+	"stone_veil": {"name": "Stone Veil Gu", "family": "veil", "rank": 1, "slot": "support"},
+	"scale_veil": {"name": "Scale Veil Gu", "family": "veil", "rank": 2, "slot": "support"},
+	"fish_scale": {"name": "Fish Scale Gu", "rank": 1, "slot": "material"},
+	"paper_crane": {"name": "Paper Crane Gu", "family": "crane", "rank": 2, "slot": "material"},
+	"exploding_egg": {"name": "Exploding Egg Gu", "family": "flame", "rank": 2, "slot": "attack"},
 }
 
 const FAMILIES := {
-	"lunar": "Nguyệt Đạo",
-	"ward": "Hộ Thể",
-	"brew": "Tửu Đạo",
-	"veil": "Ẩn Nặc",
-	"kennel": "Nô Đạo",
-	"flame": "Viêm Đạo",
-	"crane": "Tín Đạo",
+	"lunar": "Moon Path",
+	"ward": "Ward",
+	"brew": "Liquor Path",
+	"veil": "Veil",
+	"kennel": "Dog Path",
+	"flame": "Flame Path",
+	"crane": "Crane Path",
 }
 
 const SLOTS := {
-	"attack": "Công phạt",
-	"defense": "Phòng hộ",
-	"support": "Phụ trợ",
-	"killer": "Sát chiêu",
+	"attack": "Attack",
+	"defense": "Defense",
+	"support": "Support",
+	"killer": "Killer Move",
 }
 
 const ATTACK_POOL := ["moon", "moon_edge", "exploding_egg"]
@@ -54,44 +54,44 @@ const BOOK_ORDER := [
 
 const REFINEMENTS := {
 	"moon_edge": {
-		"title": "Hợp luyện Nguyệt Mang Cổ",
+		"title": "Refine Moon Edge Gu",
 		"needs": {"moon": 1, "small_light": 1},
 		"stones": 2,
-		"desc": "Công phạt II · 30 ST, tầm 6, kích Ấn (+12).",
+		"desc": "Attack II · 30 DMG, range 6, triggers Mark (+12).",
 	},
 	"white_jade": {
-		"title": "Hợp luyện Bạch Ngọc Cổ",
+		"title": "Refine White Jade Gu",
 		"needs": {"jade_skin": 1, "white_boar": 1},
 		"stones": 2,
-		"desc": "Phòng hộ II · Chặn 11 ST, mở Phản đòn (+10).",
+		"desc": "Defense II · Block 11 DMG, opens Counter (+10).",
 	},
 	"four_flavors": {
-		"title": "Hợp luyện Tứ Vị Tửu Trùng",
+		"title": "Refine Four Flavor Liquor Worm Gu",
 		"needs": {"brew": 1},
 		"wine": 1,
 		"stones": 2,
-		"desc": "Phụ trợ II · Đấm +12 ST (×2 nếu nối Tửu).",
+		"desc": "Support II · Strike +12 DMG (×2 with Liquor).",
 	},
 	"scale_veil": {
-		"title": "Hợp luyện Ẩn Lân Cổ",
+		"title": "Refine Scale Veil Gu",
 		"needs": {"stone_veil": 1, "fish_scale": 1},
 		"stones": 2,
-		"desc": "Thân pháp II · Ẩn thân né đòn 2 lượt.",
+		"desc": "Support II · Vanish to evade hits for 2 turns.",
 	},
 }
 
 const KILLER_UNLOCKS := {
 	"moon_link": {
-		"title": "Suy diễn Sát chiêu Liên Nguyệt",
+		"title": "Deduce Killer Move: Moon Link",
 		"needs": {"moon_edge": 1, "small_light": 1},
 		"stones": 3,
-		"desc": "Sát chiêu · 4 CN, tầm 5 ô, gây 42 ST.",
+		"desc": "Killer Move · 4 PE, range 5 tiles, 42 DMG.",
 	},
 	"white_light": {
-		"title": "Suy diễn Bạch Quang Hộ Thể",
+		"title": "Deduce White Light Ward",
 		"needs": {"white_jade": 1, "small_light": 1},
 		"stones": 3,
-		"desc": "Sát chiêu · 3 CN, chặn 9 ST ×2 đòn (3 lượt).",
+		"desc": "Killer Move · 3 PE, block 9 DMG ×2 hits (3 turns).",
 	},
 }
 
@@ -102,7 +102,7 @@ const MOON_EDGE_RANGE := 6
 const MOON_EDGE_COST := 3
 const MOON_EDGE_DAMAGE := 30
 const MOON_MARK_BONUS := 12
-const WHITE_LIGHT_NAME := "Bạch Quang Hộ Thể"
+const WHITE_LIGHT_NAME := "White Light Ward"
 const WHITE_LIGHT_COST := 3
 const WHITE_LIGHT_ABSORB := 9
 const WHITE_LIGHT_HITS := 2
@@ -148,43 +148,43 @@ static func gu_name(id: String) -> String:
 static func equip_description(id: String, revised_ward: bool = true) -> String:
 	match id:
 		"moon":
-			return "2 CN · 26 ST tầm 4 ô. Đặt Nguyệt Ấn (nếu có Nguyệt Mang) hoặc dọn đường."
+			return "2 PE · 26 DMG, range 4. Sets Moon Mark or clears path."
 		"moon_edge":
-			return "%d CN · %d ST tầm %d ô. Đòn Tay không cũng đặt Nguyệt Ấn để kích thêm +%d ST." % [
+			return "%d PE · %d DMG, range %d. Strike sets Moon Mark (+%d DMG)." % [
 				MOON_EDGE_COST, MOON_EDGE_DAMAGE, MOON_EDGE_RANGE, MOON_MARK_BONUS]
 		"moon_link":
-			return "%d CN · %d ST tầm %d ô (1 lần/trận)." % [MOON_LINK_COST, MOON_LINK_DAMAGE, MOON_LINK_RANGE]
+			return "%d PE · %d DMG, range %d tiles (1/battle)." % [MOON_LINK_COST, MOON_LINK_DAMAGE, MOON_LINK_RANGE]
 		"exploding_egg":
-			return "%d CN · Ném xa 2–%d ô, nổ %d ST (vùng chữ thập +%d ST), xuyên Thạch Giáp." % [
+			return "%d PE · Throw 2–%d, %d DMG (+%d cross), pierces Stone Armor." % [
 				EGG_COST, EGG_RANGE, EGG_CENTER_DAMAGE, EGG_SPLASH_DAMAGE]
 		"jade_skin":
-			return "1 CN · Tạo lớp ngọc chặn 5 ST trong 2 lượt."
+			return "1 PE · Jade Ward blocks 5 DMG for 2 turns."
 		"white_jade":
 			var block := WHITE_JADE_REVISED_ABSORB if revised_ward else WHITE_JADE_ABSORB
-			return "%d CN · Chặn %d ST và mở Phản đòn (+%d ST Tay không)." % [
+			return "%d PE · Block %d DMG & ready Counter (+%d Strike DMG)." % [
 				WHITE_JADE_COST, block, REVISED_COUNTER_BONUS if revised_ward else WARD_COUNTER_BONUS]
 		"white_light":
-			return "%d CN · Chặn tối đa %d ST cho %d đòn trong %d lượt (1 lần/trận)." % [
+			return "%d PE · Block %d DMG ×%d hits over %d turns (1/battle)." % [
 				WHITE_LIGHT_COST, WHITE_LIGHT_ABSORB, WHITE_LIGHT_HITS, WHITE_LIGHT_TURNS]
 		"brew":
-			return "0 CN · Hồi %d Chân nguyên (%d lần/trận)." % [BREW_QI, BREW_CHARGES]
+			return "0 PE · Restore %d PE (%d uses/battle)." % [BREW_QI, BREW_CHARGES]
 		"four_flavors":
-			return "%d CN · Cường hóa cú Tay không kế tiếp thêm +%d ST." % [FOUR_FLAVORS_COST, BREW_STRIKE_BONUS]
+			return "%d PE · Empower next Strike by +%d DMG." % [FOUR_FLAVORS_COST, BREW_STRIKE_BONUS]
 		"stone_veil":
-			return "%d CN · Bước tiếp theo đi xa thêm +1 ô (+2 ô nếu ghép Ẩn Đạo)." % STONE_VEIL_COST
+			return "%d PE · Next move +1 tile (+2 with Veil synergy)." % STONE_VEIL_COST
 		"scale_veil":
-			return "%d CN · Ẩn thân 2 lượt, né toàn bộ đòn nhắm thẳng." % SCALE_VEIL_COST
+			return "%d PE · Vanish 2 turns, evading all direct hits." % SCALE_VEIL_COST
 		"dog_control":
-			return "%d CN · Triệu hồi / tiếp sức Khuyển thú đồng hành (%d SL, táp %d ST mỗi lượt)." % [
+			return "%d PE · Summon/heal ally hound (%d HP, %d DMG/turn)." % [
 				DOG_CONTROL_COST, ALLY_HOUND_HP, ALLY_HOUND_BITE]
 		"small_light":
-			return "Cổ phụ trợ · Nguyên liệu hợp luyện Nguyệt Mang và suy diễn Sát chiêu."
+			return "Support Gu · Material for Moon Edge & Killer Moves."
 		"white_boar":
-			return "Cổ nguyên liệu · Khí lực Bạch Thỉ để hợp luyện Bạch Ngọc Cổ."
+			return "Material Gu · Boar might to refine White Jade Gu."
 		"fish_scale":
-			return "Cổ nguyên liệu · Vảy cá ẩn thủy để hợp luyện Ẩn Lân Cổ."
+			return "Material Gu · Water scales to refine Scale Veil Gu."
 		"paper_crane":
-			return "Cổ Tín Đạo · Thành quả đài luyện Tín Vương."
+			return "Crane Path Gu · Forged at King Xin's altar."
 		_:
 			return ""
 
@@ -192,12 +192,12 @@ static func equip_description(id: String, revised_ward: bool = true) -> String:
 static func synergy_text(family: String, revised_ward: bool = true) -> String:
 	match family:
 		"lunar":
-			return "Nguyệt Quang hoặc Tay không đặt Nguyệt Ấn; Nguyệt Mang tiêu ấn gây thêm %d ST." % MOON_MARK_BONUS
+			return "Moonlight Gu or Strike sets Moon Mark; Moon Edge consumes it for +%d DMG." % MOON_MARK_BONUS
 		"ward":
 			var counter := REVISED_COUNTER_BONUS if revised_ward else WARD_COUNTER_BONUS
-			return "Chặn đòn bằng Bạch Ngọc sẽ mở thế Phản đòn (+%d ST Tay không)." % counter
+			return "Blocking with White Jade Gu readies Counter (+%d Strike DMG)." % counter
 		"brew":
-			return "Dùng Tửu Trùng trước để Tứ Vị cường hóa hai cú Tay không liên tiếp."
+			return "Use Liquor Worm Gu first so Four Flavor Liquor Worm Gu empowers two Strikes in a row."
 		"veil":
-			return "Dùng Ẩn Thạch trước để Ẩn Lân giảm còn 1 CN và tăng bước ẩn."
+			return "Use Stone Veil Gu first to cut Scale Veil Gu to 1 PE and boost stealth step."
 	return ""

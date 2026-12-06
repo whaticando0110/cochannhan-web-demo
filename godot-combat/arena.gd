@@ -654,7 +654,7 @@ func _draw() -> void:
 		if shock_slash_dir != 0:
 			var arc_ang := 0.0 if shock_slash_dir > 0 else PI
 			draw_arc(shock_point, 26.0, arc_ang - 0.85, arc_ang + 0.85, 14, Color("#e9fff8", alpha), 3.5, true)
-		var marker := shock_caption if not shock_caption.is_empty() else ("Đỡ  −%d" % shock_damage if shock_guarded else "−%d" % shock_damage)
+		var marker := shock_caption if not shock_caption.is_empty() else ("Guard  −%d" % shock_damage if shock_guarded else "−%d" % shock_damage)
 		draw_string(ThemeDB.fallback_font, shock_point + Vector2(-12, -10 - 28 * shock_progress), marker,
 			HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color(tone, alpha))
 
@@ -783,7 +783,7 @@ func play_binding() -> void:
 	await travel.finished
 	binding_progress = -1.0
 	bound_visible = true
-	impact(wolf_point + Vector2(-29, -10), 0, true, false, "Thu phục")
+	impact(wolf_point + Vector2(-29, -10), 0, true, false, "Tamed")
 	await get_tree().create_timer(.34).timeout
 
 
@@ -794,14 +794,14 @@ func enemy_contact(exchange: Dictionary, point: Vector2, guarding: bool, recoil:
 		veiled = false
 		play_effect(Art.CONTACTS.uncloak, hero_point, 112, face)
 		play_effect(Art.CONTACTS.lost_target, wolf_point + Vector2(0, -58), 44)
-		impact(hero_point + Vector2(0, -15), 0, true, false, "Mất dấu")
+		impact(hero_point + Vector2(0, -15), 0, true, false, "Lost Sight")
 		return
 	if exchange.absorbed > 0 and Art.CONTACTS.has(ward_kind):
 		play_effect(Art.CONTACTS[ward_kind], hero_point, 112, face)
 		if rules.white_light_hits == 0:
 			ward_kind = ""
 	if exchange.hero_damage > 0:
-		var caption := "Chặn %d  /  −%d" % [exchange.absorbed, exchange.hero_damage] if exchange.absorbed > 0 else ""
+		var caption := "Block %d  /  −%d" % [exchange.absorbed, exchange.hero_damage] if exchange.absorbed > 0 else ""
 		impact(point, exchange.hero_damage, false, guarding, caption)
 		if recoil:
 			if guarding:
@@ -810,7 +810,7 @@ func enemy_contact(exchange: Dictionary, point: Vector2, guarding: bool, recoil:
 				hero_art = "cast"
 				hero_frame = 9
 	elif exchange.absorbed > 0:
-		impact(point, 0, true, false, "Chặn %d" % exchange.absorbed)
+		impact(point, 0, true, false, "Block %d" % exchange.absorbed)
 
 
 func storm_shot(target: Vector2, exchange: Dictionary, guarding: bool) -> void:
@@ -1013,7 +1013,7 @@ func play_exchange(exchange: Dictionary) -> void:
 		await summon_pose.finished
 		ally_hound_visible = true
 		ally_hound_point = cell_center(rules.ally_hound_cell)
-		impact(ally_hound_point, 0, true, false, "Khuyển thú")
+		impact(ally_hound_point, 0, true, false, "Ally Hound")
 	elif exchange.action in ["moon", "moon_edge", "moon_link"]:
 		await cast(aimed_at, exchange.action != "moon", exchange.set_trigger or exchange.action == "moon_link")
 		mark_visible = rules.moon_mark

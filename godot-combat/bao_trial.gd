@@ -20,7 +20,7 @@ var turns := 0
 var spent := false
 var won := false
 var lost := false
-var report := "Đàn địch đang áp sát từ bãi đá."
+var report := "Enemy pack closing in from the rocks."
 
 
 func _init(layout: int, health: int, essence: int, maximum: int) -> void:
@@ -93,7 +93,7 @@ func apply(action: String, target: int) -> bool:
 			enemies.assign(enemies.filter(func(cell: int): return cell not in area))
 			won = enemies.is_empty()
 			lost = not won
-			report = "Cả đàn đã gục trong một lần thi triển." if won else "Cổ đã dùng hết. Còn %d đối thủ trên sân." % enemies.size()
+			report = "Pack wiped out in one blast." if won else "Gu spent. %d enemies remain." % enemies.size()
 			return true
 		"bao_move":
 			if not walkable(target):
@@ -116,5 +116,5 @@ func apply(action: String, target: int) -> bool:
 			enemies[index] = order[index]
 	hp = maxi(0, hp - damage)
 	lost = hp == 0
-	report = "Đã chịu %d sát thương khi Thủ thế." % damage if damage > 0 else "Đàn địch áp sát thêm."
+	report = "Took %d DMG while Guarding." % damage if damage > 0 else "Enemy pack closes in."
 	return true

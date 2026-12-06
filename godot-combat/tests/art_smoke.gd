@@ -27,7 +27,7 @@ func capture(name: String) -> void:
 
 func training(overrides: Dictionary = {}) -> Control:
 	var options := {"stage": Run.NODE_DEFS.c2_ridge, "room": 1, "tactic": "storm", "hero": "huyen-bao",
-		"grade": "Giáp đẳng", "hp": 24, "qi": 4, "max_qi": 7, "jade_skin": true, "leaves": 1}
+		"grade": "Grade A", "hp": 24, "qi": 4, "max_qi": 10, "jade_skin": true, "leaves": 1}
 	options.merge(overrides, true)
 	var scene := Scene.instantiate()
 	scene.configure_training(options)
@@ -95,7 +95,7 @@ func test_cast(action: String, setup: Dictionary) -> void:
 		check(lost and scene.state.hp == 24, "Evaded attack did not show the lost-target effect")
 	await wait_turn(scene)
 	if action == "four_flavors":
-		check(scene.state.strong_strikes == 2 and scene.field.brew_stacks == 2, "Tứ Vị did not display the stronger two-stack artwork")
+		check(scene.state.strong_strikes == 2 and scene.field.brew_stacks == 2, "Four Flavor Liquor Worm Gu did not display the stronger two-stack artwork")
 		await capture("godot-art-tu-vi-hai-tang.png")
 	check(contacts.size() == 1, "Duplicate player contact for " + action)
 	scene.reset_battle()

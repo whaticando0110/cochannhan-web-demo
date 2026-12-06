@@ -19,10 +19,10 @@ const MUTE := Color("#8ea398")
 const DANGER := Color("#ef937e")
 
 const REALM_COLORS := {
-	1: {"sea": Color("#48b996"), "foam": Color("#bdf3de"), "name": "Nhất chuyển · Thanh Đồng"},
-	2: {"sea": Color("#d9655c"), "foam": Color("#f9c3b8"), "name": "Nhị chuyển · Xích Thiết"},
-	3: {"sea": Color("#9bdce8"), "foam": Color("#eafaff"), "name": "Tam chuyển · Bạch Ngân"},
-	4: {"sea": Color("#edc46a"), "foam": Color("#fff0be"), "name": "Tam Vương · Truyền Thừa"},
+	1: {"sea": Color("#48b996"), "foam": Color("#bdf3de"), "name": "Rank I · Bronze"},
+	2: {"sea": Color("#d9655c"), "foam": Color("#f9c3b8"), "name": "Rank II · Red Steel"},
+	3: {"sea": Color("#9bdce8"), "foam": Color("#eafaff"), "name": "Rank III · White Silver"},
+	4: {"sea": Color("#edc46a"), "foam": Color("#fff0be"), "name": "Rank IV · Inheritance"},
 }
 
 
@@ -140,12 +140,12 @@ static func make_hp_meter(parent: Control, bounds: Rect2, tint: Color = Color("#
 	return meter
 
 
-static func make_qi_orbs(parent: Control, at: Vector2, radius: float = 8.0, gap: float = 6.0) -> Control:
+static func make_qi_orbs(parent: Control, at: Vector2, radius: float = 8.0, gap: float = 6.0, width: float = 276.0) -> Control:
 	var orbs := QiOrbsControl.new()
 	orbs.position = at
 	orbs.radius = radius
 	orbs.gap = gap
-	orbs.size = Vector2(220.0, radius * 2.4)
+	orbs.size = Vector2(width, radius * 2.4)
 	orbs.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	parent.add_child(orbs)
 	return orbs
@@ -305,19 +305,23 @@ class QiOrbsControl extends Control:
 		var palette: Dictionary = REALM_COLORS.get(clampi(realm, 1, 4), REALM_COLORS[1])
 		var sea: Color = palette.sea
 		var foam: Color = palette.foam
-		var step := radius * 2.0 + gap
+		var natural_span := maxf(1.0, float(max_qi) * (radius * 2.0 + gap) - gap)
+		var fit := 1.0 if (natural_span + 4.0) <= size.x else maxf(0.45, (size.x - 4.0) / natural_span)
+		var draw_r := radius * fit
+		var draw_gap := gap * fit
+		var step := draw_r * 2.0 + draw_gap
 		for index in range(max_qi):
-			var center := Vector2(radius + 2.0 + index * step, size.y * 0.5)
+			var center := Vector2(draw_r + 2.0 + index * step, size.y * 0.5)
 			var filled := index < qi
 			var pending := preview_qi >= 0 and index < preview_qi and not filled
 			var spending := preview_qi >= 0 and index >= preview_qi and filled
-			draw_circle(center, radius, Color("#111b19"))
+			draw_circle(center, draw_r, Color("#111b19"))
 			if filled and not spending:
-				draw_circle(center, radius - 1.5, sea)
-				draw_circle(center + Vector2(-radius * 0.28, -radius * 0.28), radius * 0.28, foam)
+				draw_circle(center, draw_r - 1.5, sea)
+				draw_circle(center + Vector2(-draw_r * 0.28, -draw_r * 0.28), draw_r * 0.28, foam)
 			elif spending:
-				draw_circle(center, radius - 1.5, Color(sea.r, sea.g, sea.b, 0.35))
-				draw_arc(center, radius, 0.0, TAU, 16, GOLD, 1.5, true)
+				draw_circle(center, draw_r - 1.5, Color(sea.r, sea.g, sea.b, 0.35))
+				draw_arc(center, draw_r, 0.0, TAU, 16, GOLD, 1.5, true)
 			elif pending:
-				draw_circle(center, radius - 1.5, Color(foam.r, foam.g, foam.b, 0.55))
-			draw_arc(center, radius, 0.0, TAU, 18, foam if (filled and not spending) else Color("#3e5950"), 1.5, true)
+				draw_circle(center, draw_r - 1.5, Color(foam.r, foam.g, foam.b, 0.55))
+			draw_arc(center, draw_r, 0.0, TAU, 18, foam if (filled and not spending) else Color("#3e5950"), 1.5, true)

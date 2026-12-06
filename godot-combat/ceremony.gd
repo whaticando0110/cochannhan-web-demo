@@ -21,11 +21,11 @@ const GREEN := ThemeUI.GREEN
 const MUTE := ThemeUI.MUTE
 const BACKDROP := ThemeUI.BG_DEEP
 const TEXT := [
-	"Thuở hoang sơ, bầy thú Khốn Cảnh săn đuổi Nhân Tổ khắp mọi nẻo.",
-	"Nhân Tổ đổi tuổi trẻ lấy Sức Mạnh Cổ, rồi đổi tuổi trung niên lấy Trí Tuệ Cổ.",
-	"Khi cả hai bỏ đi, một con Cổ nhỏ bé đến xin Nhân Tổ trao cho nó một trái tim.",
-	"Nhân Tổ bằng lòng. Ánh sáng từ Hy Vọng Cổ đẩy lùi bầy thú Khốn Cảnh.",
-	"Từ đó, ngay cả trong tuyệt cảnh, con người vẫn có một tia hy vọng để bước tiếp.",
+	"In ancient times, the beasts of Predicament hunted the Human Ancestor everywhere.",
+	"The Human Ancestor traded his youth for Strength Gu, then his middle age for Wisdom Gu.",
+	"When both abandoned him, a tiny Gu came and asked the Human Ancestor to give it a heart.",
+	"The Human Ancestor agreed. Light from Hope Gu drove back the beasts of Predicament.",
+	"Ever since, even in despair, humanity holds a spark of hope to press onward.",
 ]
 const KEYS := {
 	KEY_W: Vector2i.UP, KEY_UP: Vector2i.UP, KEY_A: Vector2i.LEFT, KEY_LEFT: Vector2i.LEFT,
@@ -55,17 +55,17 @@ var result: Dictionary
 func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	state = Rules.new(fixed_limit)
-	ThemeUI.label(self, "CỔ NGUYỆT SƠN TRẠI    /    HANG NGUYỆT LAN", Rect2(34, 22, 870, 25), 16, CYAN)
-	ThemeUI.label(self, "Đại điển Khai Khiếu", Rect2(32, 51, 830, 58), 46, GOLD, true)
-	heading = ThemeUI.label(self, "0 bước  ·  Qua sông", Rect2(810, 71, 354, 34), 20, PALE)
+	ThemeUI.label(self, "GU YUE MOUNTAIN STRONGHOLD    /    MOON ORCHID CAVE", Rect2(34, 22, 870, 25), 16, CYAN)
+	ThemeUI.label(self, "Aperture Opening Ceremony", Rect2(32, 51, 830, 58), 46, GOLD, true)
+	heading = ThemeUI.label(self, "0 steps  ·  Cross river", Rect2(810, 71, 354, 34), 20, PALE)
 	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	var back := ThemeUI.styled_button(self, "Quay lại", Rect2(1001, 21, 165, 42), func(): back_requested.emit())
+	var back := ThemeUI.styled_button(self, "Back", Rect2(1001, 21, 165, 42), func(): back_requested.emit())
 	back.name = "ceremony_back"
-	ThemeUI.label(self, "Tư chất", Rect2(846, 108, 108, 22), 14, MUTE).horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	ThemeUI.label(self, "Aptitude", Rect2(846, 108, 108, 22), 14, MUTE).horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	ThemeUI.styled_panel(self, Rect2(34, 614, 1132, 92), ThemeUI.PANEL_BG, ThemeUI.BORDER_JADE, 4, 1)
-	ThemeUI.label(self, "NHÂN TỔ TRUYỆN", Rect2(50, 623, 270, 24), 14, GOLD)
-	story = ThemeUI.label(self, "Qua sông ngầm ở đoạn nước nông để bắt đầu nghi lễ.", Rect2(50, 650, 1100, 48), 19, PALE)
-	ThemeUI.label(self, "WASD / Phím mũi tên · Bấm một ô để tự đi", Rect2(38, 716, 1122, 27), 15, MUTE)
+	ThemeUI.label(self, "LEGEND OF HUMAN ANCESTOR", Rect2(50, 623, 270, 24), 14, GOLD)
+	story = ThemeUI.label(self, "Cross the underground river at the shallows to begin the ceremony.", Rect2(50, 650, 1100, 48), 19, PALE)
+	ThemeUI.label(self, "WASD / Arrow keys · Click a tile to move", Rect2(38, 716, 1122, 27), 15, MUTE)
 
 
 func camera() -> float:
@@ -84,12 +84,12 @@ func advance(point: Vector2i) -> void:
 	var profile := Rules.profile_for(hero_id, state.depth)
 	var rank := " · %s" % profile.grade if not profile.is_empty() else ""
 	if state.depth == 10 or state.depth == 11:
-		rank = " · Đinh đẳng"
+		rank = " · Grade D"
 	elif state.depth == 0:
-		rank = " · Qua sông"
+		rank = " · Cross river"
 	elif rank.is_empty():
-		rank = " · Cần 12 bước"
-	heading.text = "%d bước%s" % [state.depth, rank]
+		rank = " · Need 12 steps"
+	heading.text = "%d steps%s" % [state.depth, rank]
 	var line := -1
 	if state.depth >= 34:
 		line = 4
@@ -105,7 +105,7 @@ func advance(point: Vector2i) -> void:
 	if story_index >= 0:
 		story.text = TEXT[story_index]
 		if state.limit - state.depth <= 4 and not state.finished():
-			story.text += "  Bước chân nặng dần."
+			story.text += "  Your steps grow heavy."
 
 
 func _process(delta: float) -> void:
@@ -276,19 +276,19 @@ func show_result() -> void:
 	shade.size = size
 	add_child(shade)
 	result_panel = ThemeUI.styled_panel(self, Rect2(290, 158, 620, 444), Color("#152520"), ThemeUI.BORDER_GOLD, 6, 1)
-	ThemeUI.label(result_panel, "Không Khiếu đã mở", Rect2(34, 24, 552, 50), 36, GOLD, true)
+	ThemeUI.label(result_panel, "Aperture Awakened", Rect2(34, 24, 552, 50), 36, GOLD, true)
 	var aperture := Aperture.new()
 	aperture.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	aperture.position = Vector2(30, 102)
 	aperture.size = Vector2(194, 194)
 	aperture.target = result.sea_pct / 100.0
 	result_panel.add_child(aperture)
-	ThemeUI.label(result_panel, "%s  ·  %d bước" % [result.grade, result.depth], Rect2(242, 102, 348, 34), 24, PALE)
-	ThemeUI.label(result_panel, "Thanh Đồng Nguyên Hải  %d%%" % result.sea_pct, Rect2(242, 144, 348, 32), 21, CYAN)
-	ThemeUI.label(result_panel, "Sức chứa khởi điểm: %d chân nguyên" % result.max_qi, Rect2(242, 186, 348, 30), 18, PALE)
-	ThemeUI.label(result_panel, "Mang theo: %d nguyên thạch · %d Sinh Cơ Diệp" % [result.stones, result.leaves],
+	ThemeUI.label(result_panel, "%s  ·  %d steps" % [result.grade, result.depth], Rect2(242, 102, 348, 34), 24, PALE)
+	ThemeUI.label(result_panel, "Bronze Primeval Sea  %d%%" % result.sea_pct, Rect2(242, 144, 348, 32), 21, CYAN)
+	ThemeUI.label(result_panel, "Starting capacity: %d PE" % result.max_qi, Rect2(242, 186, 348, 30), 18, PALE)
+	ThemeUI.label(result_panel, "Carried: %d primeval stones · %d Vital Leaf" % [result.stones, result.leaves],
 		Rect2(242, 226, 348, 44), 16, GREEN)
 	ThemeUI.label(result_panel, result.trait, Rect2(242, 278, 348, 54), 15, MUTE)
-	result_confirm = ThemeUI.styled_button(result_panel, "Bắt đầu hành trình", Rect2(36, 354, 548, 52), Callable(), true, 20)
+	result_confirm = ThemeUI.styled_button(result_panel, "Begin Journey", Rect2(36, 354, 548, 52), Callable(), true, 20)
 	result_confirm.pressed.connect(func(): awakened.emit(result))
 	result_confirm.grab_focus()

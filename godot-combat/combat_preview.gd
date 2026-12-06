@@ -28,10 +28,10 @@ const RED := ThemeUI.DANGER
 
 var state: Rules = Rules.new()
 var run: RunData
-var room_title := "Rìa rừng Thanh Mao"
-var enemy_name := "Điện Lang"
-var hero_name := "Cổ sư Huyền bào"
-var grade := "Đinh đẳng"
+var room_title := "Qing Mao Forest Edge"
+var enemy_name := "Lightning Wolf"
+var hero_name := "Black Robe"
+var grade := "Grade D"
 var skin := "huyen-bao"
 var room := 0
 var training: Dictionary = {}
@@ -78,7 +78,7 @@ func configure(current_run: RunData) -> void:
 	run = current_run
 	state = run.battle
 	var floor_data: Dictionary = run.current_stage()
-	var known_grade := "%s · Nguyên Hải %d%%" % [run.profile.grade, run.profile.sea_pct]
+	var known_grade := "%s · Primeval Sea %d%%" % [run.profile.grade, run.profile.sea_pct]
 	var arena_room := int(floor_data.get("room", 0))
 	configure_identity(floor_data, arena_room, run.profile.hero, known_grade)
 
@@ -99,7 +99,7 @@ func configure_identity(stage: Dictionary, arena_room: int, chosen_skin: String,
 	room = arena_room
 	skin = chosen_skin
 	grade = starting_grade
-	hero_name = "Cổ sư Áo rêu" if skin == "ao-reu" else "Cổ sư Huyền bào"
+	hero_name = "Moss Robe" if skin == "ao-reu" else "Black Robe"
 
 
 func label(text_value: String, x: float, y: float, w: float, h: float, text_size: int,
@@ -137,41 +137,41 @@ func draw_hero_portrait(parent: Control, at: Vector2) -> void:
 
 func build_hud() -> void:
 	draw_backdrop()
-	var area := "NAM CƯƠNG · BÁCH XOA SƠN"
+	var area := "SOUTHERN BORDER · BAI CHA MOUNTAIN"
 	if state.tactic in ["kennel", "kennel_pack", "kennel_boss", "tin_guardian", "bao_volcano"]:
-		area = "PHÚC ĐỊA TAM VƯƠNG"
+		area = "THREE KINGS BLESSED LAND"
 	elif run != null:
-		area = "CHƯƠNG %d · %s" % [state.realm, ThemeUI.realm_colors(state.realm).name.to_upper()]
+		area = "CHAPTER %d · %s" % [state.realm, ThemeUI.realm_colors(state.realm).name.to_upper()]
 	elif state.tactic in ["", "ravine", "elite", "king"]:
-		area = "THANH MAO SƠN"
-	label("CỔ CHÂN NHÂN  /  " + area, 36, 18, 640, 26, 15, GREEN)
+		area = "QING MAO MOUNTAIN"
+	label("REVEREND INSANITY  /  " + area, 36, 18, 640, 26, 15, GREEN)
 	label(room_title, 34, 44, 790, 52, 42, GOLD, true)
 
-	var mode := "Chiến đấu theo lượt"
+	var mode := "Turn-Based Combat"
 	if state is Pack:
-		mode = "Khuyển Vương · Vòng %d" % (state as Pack).round_number
+		mode = "Dog King · Round %d" % (state as Pack).round_number
 	elif run != null:
 		var node: Dictionary = run.current_node()
-		mode = str(node.get("badge", "Trận chiến"))
+		mode = str(node.get("badge", "Battle"))
 	elif not training.is_empty():
-		mode = "Luyện trận"
+		mode = "Training"
 	label("%s  ·  %s" % [mode, enemy_name], 38, 104, 520, 26, 18, MUTE)
 
 	turn_label = label("", 660, 102, 178, 30, 19, GOLD, true)
 	turn_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 
-	reset_button = button("Chơi lại trận", 1006, 36, 160, 44)
+	reset_button = button("Restart Battle", 1006, 36, 160, 44)
 	reset_button.visible = run == null
 	reset_button.pressed.connect(reset_battle)
 	if run != null:
-		gu_book_button = button("Không Khiếu", 856, 36, 140, 44, true)
+		gu_book_button = button("Aperture", 856, 36, 140, 44, true)
 		gu_book_button.name = "open_gu_book"
 		gu_book_button.pressed.connect(func(): gu_book_requested.emit())
-		training_button = button("Bản đồ", 1006, 36, 160, 44)
+		training_button = button("Map", 1006, 36, 160, 44)
 		training_button.name = "open_map"
 		training_button.pressed.connect(func(): map_requested.emit())
 	elif not training.is_empty():
-		training_button = button("Đổi thiết lập", 836, 36, 160, 44)
+		training_button = button("Change Setup", 836, 36, 160, 44)
 		training_button.pressed.connect(func(): training_setup_requested.emit())
 
 	panel(33, 146, 806, 482, ThemeUI.PANEL_DARK, ThemeUI.BORDER_JADE)
@@ -190,14 +190,14 @@ func build_hud() -> void:
 	draw_hero_portrait(hero_card, Vector2(14, 12))
 	label(hero_name, 940, 154, 214, 28, 22, GOLD, true)
 	label(grade, 940, 182, 214, 20, 13, MUTE)
-	quick_step_label = label("Bước nhẹ 1 ô: Sẵn sàng", 940, 201, 214, 20, 13, CYAN)
+	quick_step_label = label("Quick Step 1 tile: Ready", 940, 201, 214, 20, 13, CYAN)
 
-	label("Sinh lực", 874, 220, 120, 24, 15, IVORY)
+	label("HP", 874, 220, 120, 24, 15, IVORY)
 	hp_label = label("", 1044, 220, 108, 24, 15, GREEN)
 	hp_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	hp_meter = ThemeUI.make_hp_meter(hero_card, Rect2(14, 99, 278, 10), Color("#46b57e"))
 
-	label("Chân nguyên", 874, 255, 140, 24, 15, IVORY)
+	label("Primeval Essence", 874, 255, 140, 24, 15, IVORY)
 	qi_label = label("", 1044, 255, 108, 24, 15, ThemeUI.realm_colors(state.realm).foam)
 	qi_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	qi_orbs = ThemeUI.make_qi_orbs(hero_card, Vector2(14, 130), 6.8, 4.5)
@@ -243,7 +243,7 @@ func build_hud() -> void:
 
 	# Battle log & active effects card
 	panel(860, 488, 306, 140, ThemeUI.PANEL_BG, ThemeUI.BORDER_JADE)
-	label("Diễn biến", 874, 496, 120, 26, 21, GOLD, true)
+	label("Battle Log", 874, 496, 120, 26, 21, GOLD, true)
 	wards_label = label("", 874, 524, 278, 22, 13, GREEN)
 	report_label = label("", 874, 548, 278, 76, 14, MUTE)
 	report_label.max_lines_visible = 4
@@ -251,62 +251,62 @@ func build_hud() -> void:
 
 	# Build dynamic action deck from actually equipped slots
 	var descriptions: Array = [
-		["move", "1  Di chuyển\n1 ô giữ lượt · %d ô" % state.movement_range()],
+		["move", "1  Move\n1 free · %d tiles" % state.movement_range()],
 	]
 	if state is Pack:
 		descriptions.append_array([
-			["dog_move", "2  Điều chó\nTối đa %d ô" % Pack.DOG_STEPS],
-			["bind_hound", "3  Ngự Khuyển\nTầm %d · −%d CN" % [Rules.BIND_RANGE, Rules.BIND_COST]],
-			["dog_bite", "5  Lệnh táp\nÁp sát và cắn"],
+			["dog_move", "2  Move Dog\nUp to %d tiles" % Pack.DOG_STEPS],
+			["bind_hound", "3  Dog Control\nRange %d · −%d PE" % [Rules.BIND_RANGE, Rules.BIND_COST]],
+			["dog_bite", "5  Dog Bite\nClose & bite"],
 		])
 		if (state as Pack).round_number >= 6:
-			descriptions.append(["dog_cover", "7  Yểm hộ\nĐổi chỗ"])
+			descriptions.append(["dog_cover", "7  Cover\nSwap places"])
 	elif state.tactic == "kennel":
-		descriptions.append(["bind_hound", "3  Ngự Khuyển Cổ\nTầm %d · −%d CN" % [Rules.BIND_RANGE, Rules.BIND_COST]])
+		descriptions.append(["bind_hound", "3  Dog Control\nRange %d · −%d PE" % [Rules.BIND_RANGE, Rules.BIND_COST]])
 	else:
-		descriptions.append(["strike", "2  Tay không\n%d ST · +1 CN" % (Rules.STRIKE_DAMAGE + state.strike_bonus)])
+		descriptions.append(["strike", "2  Strike\n%d DMG · +1 PE" % (Rules.STRIKE_DAMAGE + state.strike_bonus)])
 
 	# Slot 3: Equipped Attack Gu (if any)
 	var atk := state.attack_gu
 	if atk == "moon":
-		descriptions.append(["moon", "3  Nguyệt Quang\nTầm %d · −%d CN" % [Rules.MOON_RANGE + state.attack_range_bonus(), Rules.MOON_COST]])
+		descriptions.append(["moon", "3  Moonlight\nRange %d · −%d PE" % [Rules.MOON_RANGE + state.attack_range_bonus(), Rules.MOON_COST]])
 	elif atk == "moon_edge":
-		descriptions.append(["moon_edge", "3  Nguyệt Mang\nTầm %d · −%d CN" % [Gu.MOON_EDGE_RANGE + state.attack_range_bonus(), Gu.MOON_EDGE_COST]])
+		descriptions.append(["moon_edge", "3  Moon Edge\nRange %d · −%d PE" % [Gu.MOON_EDGE_RANGE + state.attack_range_bonus(), Gu.MOON_EDGE_COST]])
 	elif atk == "exploding_egg":
-		descriptions.append(["exploding_egg", "3  Bạo Trứng Cổ\nNổ lan · −%d CN" % Gu.EGG_COST])
+		descriptions.append(["exploding_egg", "3  Exploding Egg\nSplash · −%d PE" % Gu.EGG_COST])
 
-	descriptions.append(["guard", "4  Thủ thế\nGiảm %d%% · +%d CN" % [roundi(Rules.GUARD_REDUCTION * 100), Rules.GUARD_QI]])
+	descriptions.append(["guard", "4  Guard\nCut %d%% · +%d PE" % [roundi(Rules.GUARD_REDUCTION * 100), Rules.GUARD_QI]])
 
 	# Slot 5: Equipped Defense Gu (if any)
 	var def_gu := state.defense_gu
 	if def_gu == "jade_skin":
-		descriptions.append(["jade_skin", "5  Ngọc Bì Cổ\nChặn %d · −%d CN" % [Rules.JADE_ABSORB, Rules.JADE_COST]])
+		descriptions.append(["jade_skin", "5  Jade Skin\nBlock %d · −%d PE" % [Rules.JADE_ABSORB, Rules.JADE_COST]])
 	elif def_gu == "white_jade":
-		descriptions.append(["white_jade", "5  Bạch Ngọc Cổ\nChặn %d · −%d CN" % [state.white_jade_absorb(), state.white_jade_cost()]])
+		descriptions.append(["white_jade", "5  White Jade\nBlock %d · −%d PE" % [state.white_jade_absorb(), state.white_jade_cost()]])
 
 	if state.leaves > 0:
-		descriptions.append(["vital_leaf", "6  Sinh Cơ Diệp\nHồi %d SL" % Rules.LEAF_HEAL])
+		descriptions.append(["vital_leaf", "6  Vital Leaf\nHeal %d HP" % Rules.LEAF_HEAL])
 
 	# Slot 7: Equipped Support / Utility Gu
 	var sup := state.support_gu
 	match sup:
 		"brew":
-			descriptions.append(["brew", "7  Tửu Trùng\n+%d CN · 0 CN" % Gu.BREW_QI])
+			descriptions.append(["brew", "7  Liquor Worm\n+%d PE · 0 PE" % Gu.BREW_QI])
 		"four_flavors":
-			descriptions.append(["four_flavors", "7  Tứ Vị Tửu\nĐấm +%d · −%d CN" % [Gu.BREW_STRIKE_BONUS, Gu.FOUR_FLAVORS_COST]])
+			descriptions.append(["four_flavors", "7  Four Flavor\nStrike +%d · −%d PE" % [Gu.BREW_STRIKE_BONUS, Gu.FOUR_FLAVORS_COST]])
 		"stone_veil":
-			descriptions.append(["stone_veil", "7  Ẩn Thạch Cổ\n+1 bước · −%d CN" % Gu.STONE_VEIL_COST])
+			descriptions.append(["stone_veil", "7  Stone Veil\n+1 tile · −%d PE" % Gu.STONE_VEIL_COST])
 		"scale_veil":
-			descriptions.append(["scale_veil", "7  Ẩn Lân Cổ\nNé đòn · −%d CN" % state.scale_veil_cost()])
+			descriptions.append(["scale_veil", "7  Scale Veil\nEvade · −%d PE" % state.scale_veil_cost()])
 		"dog_control":
 			if state.tactic != "kennel":
-				descriptions.append(["dog_control", "7  Ngự Khuyển\nKhuyển thú · −%d CN" % Gu.DOG_CONTROL_COST])
+				descriptions.append(["dog_control", "7  Dog Control\nHound · −%d PE" % Gu.DOG_CONTROL_COST])
 
 	# Slot 8: Equipped Killer Move
 	if state.moon_link_equipped:
-		descriptions.append(["moon_link", "8  Liên Nguyệt\n42 ST · −%d CN" % Gu.MOON_LINK_COST])
+		descriptions.append(["moon_link", "8  Moon Link\n42 DMG · −%d PE" % Gu.MOON_LINK_COST])
 	elif state.white_light_equipped:
-		descriptions.append(["white_light", "8  Bạch Quang\nChặn 9×2 · −%d CN" % Gu.WHITE_LIGHT_COST])
+		descriptions.append(["white_light", "8  White Light\nBlock 9×2 · −%d PE" % Gu.WHITE_LIGHT_COST])
 
 	var width := (1132.0 - 10.0 * (descriptions.size() - 1)) / descriptions.size()
 	var compact := descriptions.size() >= 7
@@ -351,8 +351,8 @@ func update_player_contact() -> void:
 	wolf_label.text = "%d / %d" % [state.wolf_hp, state.wolf_max]
 	wolf_meter.set_values(state.wolf_hp, state.wolf_max)
 	if lead_target != null:
-		lead_target.text = "%s\n%d/%d" % [enemy_name.left(12), state.wolf_hp, state.wolf_max]
-		hound_target.text = "Khuyển · %s\n%d/%d" % [Rules.cell_name(state.hound_cell), state.hound_hp, state.hound_max]
+		lead_target.text = "Leader\n%d/%d" % [state.wolf_hp, state.wolf_max]
+		hound_target.text = "Hound · %s\n%d/%d" % [Rules.cell_name(state.hound_cell), state.hound_hp, state.hound_max]
 
 
 func aim_enemy(hound: bool) -> void:
@@ -373,10 +373,10 @@ func update_hud() -> void:
 	update_hero_hp(state.hp)
 	update_player_contact()
 	if state.step_used:
-		quick_step_label.text = "Bước nhẹ 1 ô: Đã dùng"
+		quick_step_label.text = "Quick Step 1 tile: Used"
 		quick_step_label.add_theme_color_override("font_color", MUTE)
 	else:
-		quick_step_label.text = "Bước nhẹ 1 ô: Sẵn sàng"
+		quick_step_label.text = "Quick Step 1 tile: Ready"
 		quick_step_label.add_theme_color_override("font_color", CYAN)
 
 	if state is Pack:
@@ -392,88 +392,88 @@ func update_hud() -> void:
 
 	var supplies: PackedStringArray = []
 	if state.white_light_hits > 0:
-		supplies.append("Bạch Quang %d×%d" % [state.white_light_hits, state.jade_turns])
+		supplies.append("White Light %d×%d" % [state.white_light_hits, state.jade_turns])
 	elif state.jade_turns > 0:
-		supplies.append("Ngọc %d (%dL)" % [state.ward_strength, state.jade_turns])
+		supplies.append("Ward %d (%dT)" % [state.ward_strength, state.jade_turns])
 	if state.moon_mark:
-		supplies.append("Nguyệt Ấn")
+		supplies.append("Moon Mark")
 	if state.counter_ready:
-		supplies.append("Phản +%d" % state.counter_bonus())
+		supplies.append("Counter +%d" % state.counter_bonus())
 	if state.brew_ready:
-		supplies.append("Ủ Tửu")
+		supplies.append("Brew Ready")
 	if state.strong_strikes > 0:
-		supplies.append("Cường lực ×%d" % state.strong_strikes)
+		supplies.append("Empowered ×%d" % state.strong_strikes)
 	if state.veil_turns > 0:
-		supplies.append("Ẩn Lân (%dL)" % state.veil_turns)
+		supplies.append("Scale Veil (%dT)" % state.veil_turns)
 	if state.live_ally_hound() >= 0:
-		supplies.append("Khuyển đồng hành %d/%d" % [state.ally_hound_hp, state.ally_hound_max])
+		supplies.append("Ally Hound %d/%d" % [state.ally_hound_hp, state.ally_hound_max])
 	if state.tactic == "seal_altar":
-		supplies.append("Vỡ giáp (%dL)" % state.seal_turns if state.seal_turns > 0 else "Thạch Giáp")
+		supplies.append("Armor Broken (%dT)" % state.seal_turns if state.seal_turns > 0 else "Stone Armor")
 	elif state.tactic == "armored_hound":
-		supplies.append("Thiết Giáp %s" % ("Tây" if state.hound_facing < 0 else "Đông"))
-	wards_label.text = " · ".join(supplies) if not supplies.is_empty() else "Trạng thái bình ổn"
+		supplies.append("Iron Armor %s" % ("West" if state.hound_facing < 0 else "East"))
+	wards_label.text = " · ".join(supplies) if not supplies.is_empty() else "No active effects"
 
-	turn_label.text = "Lượt %02d" % state.turn
+	turn_label.text = "Turn %02d" % state.turn
 	match state.result:
 		Rules.VICTORY:
-			intent_name.text = "Thắng trận"
-			intent_copy.text = "Chó hoang đã theo lệnh bạn." if state.tactic == "kennel" else "Bạn đã hạ %s." % enemy_name
+			intent_name.text = "Victory"
+			intent_copy.text = "The wild hound obeys your command." if state.tactic == "kennel" else "You defeated %s." % enemy_name
 		Rules.DEFEAT:
-			intent_name.text = "Bạn đã gục"
-			intent_copy.text = "Chọn Chơi lại trận hoặc nhấn R." if run == null else "Lượt chơi đã kết thúc."
+			intent_name.text = "Defeat"
+			intent_copy.text = "Click Restart Battle or press R." if run == null else "Your run has ended."
 		_:
 			intent_name.text = state.intent.name
 			if state.enraged_phase():
-				intent_name.text += " · Cuồng nộ"
+				intent_name.text += " · Enraged"
 			if state.intent.get("pattern") == "row":
-				intent_copy.text = "Hàng %d · %d ST. Rời hàng để né." % [int(state.intent.row) + 1, state.intent.damage]
+				intent_copy.text = "Row %d · %d DMG. Leave row to dodge." % [int(state.intent.row) + 1, state.intent.damage]
 			elif state.intent.kind == "nodo_command":
-				intent_copy.text = "Khuyển chờ lệnh. Đánh trúng chủ tướng để ngắt."
+				intent_copy.text = "Hound awaits order. Hit leader to interrupt."
 			elif state.intent.kind == "nodo_hound_advance":
-				intent_copy.text = "Khuyển áp sát về %s." % Rules.cell_name(state.intent.destination)
+				intent_copy.text = "Hound closes in toward %s." % Rules.cell_name(state.intent.destination)
 			elif state.intent.kind == "nodo_hound":
-				intent_copy.text = "Khuyển vồ %s · %d ST. Né khỏi ô đó." % [Rules.cell_name(state.ordered_cell), state.intent.damage]
+				intent_copy.text = "Hound pounces %s · %d DMG. Leave tile." % [Rules.cell_name(state.ordered_cell), state.intent.damage]
 			elif state.intent.get("pattern") == "hound_rush":
-				intent_copy.text = "Húc về %s · %d ST. Né sang hàng khác." % [
-					"Tây" if state.hound_facing < 0 else "Đông", state.intent.damage]
+				intent_copy.text = "Charges %s · %d DMG. Switch rows." % [
+					"West" if state.hound_facing < 0 else "East", state.intent.damage]
 			elif state.intent.kind == "shot":
-				intent_copy.text = "Đánh xa khóa %s · %d ST." % [Rules.cell_name(state.intent.cells[0]), state.intent.damage]
+				intent_copy.text = "Ranged lock on %s · %d DMG." % [Rules.cell_name(state.intent.cells[0]), state.intent.damage]
 			elif state.intent.kind == "flood":
-				intent_copy.text = "Nước nhiễm điện %d ST. Lên ô khô." % state.intent.damage
+				intent_copy.text = "Electrified water %d DMG. Step on dry tile." % state.intent.damage
 			elif state.intent.kind == "fall":
-				intent_copy.text = "Đá / hỏa thạch giáng ô sáng · %d ST." % state.intent.damage
+				intent_copy.text = "Falling stone / magma on lit tiles · %d DMG." % state.intent.damage
 			elif state.intent.kind == "ambush":
-				intent_copy.text = "Tấn công vùng quanh bạn · %d ST." % state.intent.damage
+				intent_copy.text = "Area attack around you · %d DMG." % state.intent.damage
 			elif state.intent.kind == "poison":
-				intent_copy.text = "Độc đầm %d ST · −1 CN nếu mất SL." % state.intent.damage
+				intent_copy.text = "Poison marsh %d DMG · −1 PE if HP lost." % state.intent.damage
 			elif state.intent.kind == "wind":
-				var direction := "Tây → Đông" if state.intent.direction > 0 else "Đông → Tây"
-				intent_copy.text = "%s · %d ST. Nấp sau đá." % [direction, state.intent.damage]
+				var direction := "West → East" if state.intent.direction > 0 else "East → West"
+				intent_copy.text = "%s · %d DMG. Hide behind rocks." % [direction, state.intent.damage]
 			elif state.intent.kind == "seal_burst":
-				intent_copy.text = "Chấn 3×3 quanh bạn · %d ST." % state.intent.damage
+				intent_copy.text = "3×3 tremor around you · %d DMG." % state.intent.damage
 			elif state.intent.kind == "core_wave":
 				var distance_text := "≤" if state.intent.inner else ">"
-				intent_copy.text = "Cách boss %s %d ô · %d ST." % [distance_text, state.intent.radius, state.intent.damage]
+				intent_copy.text = "Boss range %s %d tiles · %d DMG." % [distance_text, state.intent.radius, state.intent.damage]
 			elif state.intent.kind == "thunder":
-				intent_copy.text = "%s · %d ST. Rời vùng sấm." % ["Chữ thập" if state.intent.cross else "Cùng hàng", state.intent.damage]
+				intent_copy.text = "%s · %d DMG. Leave thunder zone." % ["Cross" if state.intent.cross else "Same row", state.intent.damage]
 			elif state.intent.kind == "recover":
-				intent_copy.text = "Đối thủ hở thế · Thời cơ phản kích!"
+				intent_copy.text = "Enemy is exposed · Strike back now!"
 			elif state.intent.damage > 0:
-				intent_copy.text = "Gây %d sát thương tại vùng báo đỏ." % state.intent.damage
+				intent_copy.text = "Deals %d DMG in the red zone." % state.intent.damage
 			else:
-				intent_copy.text = "%s sẽ áp sát vị trí của bạn." % enemy_name
+				intent_copy.text = "%s will advance toward you." % enemy_name
 
 	report_label.text = "\n".join(report.slice(0, 3))
-	actions.move.text = "1  Di chuyển\n" + ("Hết Bước nhẹ" if state.step_used else "1 ô giữ lượt")
+	actions.move.text = "1  Move\n" + ("Quick Step used" if state.step_used else "1-tile Quick Step")
 	if actions.has("brew"):
-		actions.brew.text = "7  Tửu Trùng\n+%d CN · còn %d" % [Gu.BREW_QI, state.brew_left]
+		actions.brew.text = "7  Liquor Worm\n+%d PE · %d left" % [Gu.BREW_QI, state.brew_left]
 	if actions.has("white_jade"):
 		var block := state.white_jade_absorb() + (Gu.WHITE_JADE_BONUS if state.can_upgrade_ward() else 0)
-		actions.white_jade.text = "5  Bạch Ngọc\nChặn %d · −%d CN" % [block, state.white_jade_cost()]
+		actions.white_jade.text = "5  White Jade\nBlock %d · −%d PE" % [block, state.white_jade_cost()]
 	if actions.has("scale_veil"):
-		actions.scale_veil.text = "7  Ẩn Lân Cổ\nNé đòn · −%d CN" % state.scale_veil_cost()
+		actions.scale_veil.text = "7  Scale Veil\nEvade · −%d PE" % state.scale_veil_cost()
 	if actions.has("vital_leaf"):
-		actions.vital_leaf.text = "6  Sinh Cơ\nHồi %d · còn %d" % [Rules.LEAF_HEAL, state.leaves]
+		actions.vital_leaf.text = "6  Vital Leaf\nHeal %d · %d left" % [Rules.LEAF_HEAL, state.leaves]
 	for action in actions:
 		var control: Button = actions[action]
 		var reason := state.unavailable(action, attack_target(action))
@@ -488,20 +488,20 @@ func update_pack_hud(pack: Pack) -> void:
 		pack_choice = 0 if my_dogs[0] == 0 else 1
 	for index in range(pack_buttons.size()):
 		var id := 0 if index == 0 else pack.bound_id
-		var caption := "A · Chó vòng đầu" if index == 0 else "B · Chó mới"
-		var status := "Chưa thu phục"
+		var caption := "A · Lead Hound" if index == 0 else "B · New Hound"
+		var status := "Unbound"
 		if id >= 0:
 			var dog: Dictionary = pack.dogs[id]
-			status = "%d/%d · %s" % [dog.hp, dog.max_hp, Rules.cell_name(dog.cell)] if dog.hp > 0 else "Đã gục"
+			status = "%d/%d · %s" % [dog.hp, dog.max_hp, Rules.cell_name(dog.cell)] if dog.hp > 0 else "Down"
 		pack_buttons[index].text = "%s\n%s" % [caption, status]
 		pack_buttons[index].disabled = busy or id not in my_dogs or not state.result.is_empty()
 		pack_buttons[index].modulate = GOLD if index == pack_choice and id in my_dogs else Color.WHITE
 	field.set_aim(pack.actor_cell(pack_dog_id()) if pack_dog_id() in my_dogs else -1)
-	turn_label.text = "Lượt %02d" % state.turn
-	wards_label.text = "Ngự Khuyển Cổ ×%d" % pack.gu_left
-	intent_name.text = state.intent.get("name", "Vòng đã kết thúc")
+	turn_label.text = "Turn %02d" % state.turn
+	wards_label.text = "Dog Control Gu ×%d" % pack.gu_left
+	intent_name.text = state.intent.get("name", "Round Complete")
 	var wild_count := pack.living_dogs(false).size()
-	intent_copy.text = "Còn %d chó hoang trên sân." % wild_count
+	intent_copy.text = "%d wild hounds remaining." % wild_count
 	report_label.text = "\n".join(report.slice(0, 3))
 	for action: String in actions:
 		var reason := pack.unavailable(pack_action(action))
@@ -574,7 +574,7 @@ func show_battle() -> void:
 	field.clear_effects()
 	field.set_selecting(false)
 	field.set_state(state)
-	report.assign(["%s đang chuẩn bị hành động." % enemy_name])
+	report.assign(["%s is preparing its move." % enemy_name])
 	update_hud()
 	show_hint()
 	reset_button.release_focus()
@@ -591,25 +591,25 @@ func show_hint() -> void:
 	if busy or not state.result.is_empty():
 		return
 	if selecting:
-		hint_label.text = "Ô lam (1 bước): Bước nhẹ giữ lượt! Ô lục (2+ bước): Chạy nhanh qua lượt."
+		hint_label.text = "Blue tile (1 step): Quick Step keeps turn! Green tile (2+ steps): Sprint ends turn."
 		return
 	if state.tactic == "ford":
-		hint_label.text = "Nước dẫn điện khi báo tím. Bước nhẹ 1 ô để né rồi tung đòn ngay!"
+		hint_label.text = "Water conducts lightning when purple. Quick Step 1 tile out, then strike!"
 	elif state.tactic == "kennel":
-		hint_label.text = "Áp sát hoặc Thủ thế (+2 CN), dùng Ngự Khuyển Cổ khi chó hoang vào tầm 2 ô."
+		hint_label.text = "Close in or Guard (+2 PE), then use Dog Control Gu within 2 tiles."
 	else:
-		hint_label.text = "Mẹo: Bước nhẹ 1 ô (phím 1) KHÔNG mất lượt — né đòn xong vẫn có thể đánh ngay!"
+		hint_label.text = "Tip: Quick Step 1 tile (Key 1) keeps your turn — dodge, then attack at once!"
 
 
 func show_exchange(cue: String) -> void:
 	match cue:
 		"player":
-			hint_label.text = "Bạn đang ra chiêu…"
+			hint_label.text = "Executing your action…"
 		"player_contact":
 			update_player_contact()
 			update_hero_hp(hp_at_contact)
 		"enemy":
-			hint_label.text = "%s đang đáp trả…" % enemy_name
+			hint_label.text = "%s retaliates…" % enemy_name
 		"enemy_contact":
 			update_hero_hp(state.hp)
 
@@ -619,11 +619,11 @@ func inspect_action(action: String) -> void:
 		return
 	if state is Pack:
 		var reason := state.unavailable(pack_action(action))
-		hint_label.text = reason if not reason.is_empty() else "Chọn ô hợp lệ trên sân."
+		hint_label.text = reason if not reason.is_empty() else "Select a valid tile on the arena."
 		return
 	field.show_cover_ray(shot_range(action), state.attack_cell(attack_target(action)))
 	if action == "move":
-		hint_label.text = "Đi 1 ô: Bước nhẹ (giữ lượt)." if not state.step_used else "Di chuyển tối đa %d ô (qua lượt)." % state.movement_range()
+		hint_label.text = "Move 1 tile: Quick Step (keeps turn)." if not state.step_used else "Move up to %d tiles (ends turn)." % state.movement_range()
 		return
 	var res := state.preview_action(action, attack_target(action))
 	if res.has("error"):
@@ -637,20 +637,20 @@ func inspect_action(action: String) -> void:
 		qi_orbs.set_values(state.qi, state.max_qi, state.realm, int(res.qi))
 	var pieces: PackedStringArray = []
 	if res.dealt > 0:
-		pieces.append("Gây %d ST" % res.dealt)
+		pieces.append("Deals %d DMG" % res.dealt)
 	if res.get("splash_dealt", 0) > 0:
-		pieces.append("Nổ lan +%d ST" % res.splash_dealt)
+		pieces.append("Splash +%d DMG" % res.splash_dealt)
 	if res.healed > 0:
-		pieces.append("Hồi %d SL" % res.healed)
+		pieces.append("Heal %d HP" % res.healed)
 	if res.absorbed > 0:
-		pieces.append("Ngọc chặn %d" % res.absorbed)
+		pieces.append("Ward blocks %d" % res.absorbed)
 	if res.receives > 0:
-		pieces.append("Chịu %d ST" % res.receives)
+		pieces.append("Takes %d DMG" % res.receives)
 	elif res.dealt >= state.wolf_hp and not res.hits_hound:
-		pieces.append("Kết liễu đối thủ!")
+		pieces.append("Finishes enemy!")
 	else:
-		pieces.append("An toàn lượt này")
-	pieces.append("CN còn %d/%d" % [res.qi, state.max_qi])
+		pieces.append("Safe this turn")
+	pieces.append("PE left %d/%d" % [res.qi, state.max_qi])
 	hint_label.text = "  ·  ".join(pieces)
 
 
@@ -668,19 +668,19 @@ func inspect_cell(cell: int) -> void:
 	var preview := state.preview_action("move", cell)
 	var cname := Rules.cell_name(cell)
 	if preview.has("error"):
-		hint_label.text = "%s · Không thể đi vào ô này." % cname
+		hint_label.text = "%s · Cannot move onto this tile." % cname
 		return
 	if is_instance_valid(hp_meter):
 		hp_meter.set_values(state.hp, Rules.MAX_HP, int(preview.receives), 0)
 	if is_instance_valid(qi_orbs):
 		qi_orbs.set_values(state.qi, state.max_qi, state.realm, int(preview.qi))
 	if preview.get("quick_step", false):
-		var warn := " · Ô đang bị nhắm đòn (nhớ né tiếp hoặc Thủ thế)" if cell in state.intent.cells else " · Né được đòn"
-		hint_label.text = "%s · Bước nhẹ 1 ô (GIỮ LƯỢT)%s" % [cname, warn if not state.intent.cells.is_empty() else ""]
+		var warn := " · Targeted tile (dodge again or Guard)" if cell in state.intent.cells else " · Dodges the attack"
+		hint_label.text = "%s · Quick Step 1 tile (KEEPS TURN)%s" % [cname, warn if not state.intent.cells.is_empty() else ""]
 		return
-	var outcome := "Né được đòn" if (cell not in state.intent.cells and not state.intent.cells.is_empty()) else (
-		"Chịu %d sát thương" % preview.receives if preview.receives > 0 else "Giữ nguyên sinh lực")
-	hint_label.text = "%s · %d bước · %s" % [cname, preview.steps, outcome]
+	var outcome := "Dodges the attack" if (cell not in state.intent.cells and not state.intent.cells.is_empty()) else (
+		"Takes %d DMG" % preview.receives if preview.receives > 0 else "No HP lost")
+	hint_label.text = "%s · %d-tile move · %s" % [cname, preview.steps, outcome]
 
 
 func choose(action: String) -> void:
@@ -770,7 +770,7 @@ func resolve(action: String, cell: int = -1) -> void:
 	if state.result.is_empty():
 		show_hint()
 	elif run == null:
-		hint_label.text = "Nhấn R hoặc chọn Chơi lại trận."
+		hint_label.text = "Press R or click Restart Battle."
 	else:
 		battle_finished.emit()
 

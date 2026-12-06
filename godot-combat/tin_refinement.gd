@@ -1,7 +1,7 @@
 extends RefCounted
 
-const HEAT_NAMES := ["Thấp", "Vừa", "Cao"]
-const STAGES := ["Sơ chế", "Dung hợp", "Định hình"]
+const HEAT_NAMES := ["Low", "Medium", "High"]
+const STAGES := ["Preparation", "Fusion", "Shaping"]
 const RECIPES := [[1, 2, 1], [1, 0, 1], [2, 1, 0]]
 const START_HEAT := [0, 1, 2]
 const TURN_LIMIT := 8
@@ -20,7 +20,7 @@ var turns := 0
 var progress := 0
 var won := false
 var lost := false
-var report := "Cả hai bên nhận cùng một phần nguyên liệu. Có thể dùng Chân nguyên để Ổn hỏa luyện thẳng một công đoạn."
+var report := "Both sides receive identical materials. Spend Primeval Essence to Stabilize and complete a stage directly."
 
 
 func _init(layout: int, start_qi: int = 4, cap_qi: int = 4) -> void:
@@ -38,19 +38,19 @@ func opponent_progress() -> int:
 
 func unavailable(action: String) -> String:
 	if won or lost:
-		return "Vòng đã kết thúc."
+		return "The trial has ended."
 	match action:
 		HEAT_UP:
-			return "Lửa đã ở mức cao." if heat == HEAT_NAMES.size() - 1 else ""
+			return "Flame is already at High." if heat == HEAT_NAMES.size() - 1 else ""
 		HEAT_DOWN:
-			return "Lửa đã ở mức thấp." if heat == 0 else ""
+			return "Flame is already at Low." if heat == 0 else ""
 		REFINE:
 			return ""
 		STABILIZE:
 			if qi < STABILIZE_COST:
-				return "Cần %d chân nguyên để Ổn hỏa." % STABILIZE_COST
+				return "Requires %d Primeval Essence to Stabilize." % STABILIZE_COST
 			return ""
-	return "Chỉ được điều lửa, luyện công đoạn hoặc dùng Ổn hỏa."
+	return "Only heat adjustment, stage refinement, or Stabilize is allowed."
 
 
 func apply(action: String) -> bool:
@@ -61,21 +61,21 @@ func apply(action: String) -> bool:
 		HEAT_UP:
 			heat += 1
 			qi = mini(max_qi, qi + 1)
-			report = "Nâng lửa lên mức %s (+1 CN)." % HEAT_NAMES[heat].to_lower()
+			report = "Raised heat to %s (+1 PE)." % HEAT_NAMES[heat].to_lower()
 		HEAT_DOWN:
 			heat -= 1
 			qi = mini(max_qi, qi + 1)
-			report = "Hạ lửa xuống mức %s (+1 CN)." % HEAT_NAMES[heat].to_lower()
+			report = "Lowered heat to %s (+1 PE)." % HEAT_NAMES[heat].to_lower()
 		REFINE:
 			if heat != recipe[progress]:
-				report = "Sai nhiệt! Phôi chưa tiến thêm."
+				report = "Wrong heat! The Gu blank made no progress."
 			else:
-				report = "%s thành công theo bí phương." % STAGES[progress]
+				report = "%s succeeded according to the recipe." % STAGES[progress]
 				progress += 1
 		STABILIZE:
 			qi -= STABILIZE_COST
 			heat = recipe[progress]
-			report = "Dùng %d Chân nguyên dẫn hỏa, hoàn thành %s!" % [STABILIZE_COST, STAGES[progress]]
+			report = "Spent %d Primeval Essence to guide the flame, completing %s!" % [STABILIZE_COST, STAGES[progress]]
 			progress += 1
 	won = progress == STAGES.size()
 	lost = not won and turns >= TURN_LIMIT
