@@ -7,7 +7,7 @@ const HOPE := [Vector2i(8, 4), Vector2i(14, 3), Vector2i(20, 3), Vector2i(26, 4)
 	Vector2i(32, 5), Vector2i(38, 5), Vector2i(44, 4)]
 
 const TIER_PERKS := [
-	{"stones": 11, "leaves": 2, "trait": "500-year resolve · Abundant starting primeval stones & Vital Leaves."},
+	{"stones": 11, "leaves": 2, "trait": "500-year resolve · Abundant starting primeval stones & Vitality Leaves."},
 	{"stones": 8, "leaves": 1, "trait": "Steady foundation · Balanced resources & Primeval Sea."},
 	{"stones": 5, "leaves": 1, "trait": "Clan elite · Broad Primeval Sea."},
 	{"stones": 2, "leaves": 0, "trait": "Grade A prodigy · Maximum Primeval Essence capacity."},

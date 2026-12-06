@@ -316,7 +316,7 @@ func unavailable(action: String, target: int = -1) -> String:
 			return "" if target == -1 else "Guard is used on your current tile."
 		"bind_hound":
 			if gu_left == 0:
-				return "Dog Control Gu already used this round."
+				return "Dog Enslavement Gu already used this round."
 			if qi < BIND_COST:
 				return "Need %d PE to tame." % BIND_COST
 		"move", LEAD_MOVE, LEAD_BITE, BOUND_MOVE, BOUND_BITE, LEAD_COVER, BOUND_COVER:

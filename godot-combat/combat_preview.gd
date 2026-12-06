@@ -137,7 +137,7 @@ func draw_hero_portrait(parent: Control, at: Vector2) -> void:
 
 func build_hud() -> void:
 	draw_backdrop()
-	var area := "SOUTHERN BORDER · BAI CHA MOUNTAIN"
+	var area := "SOUTHERN BORDER"
 	if state.tactic in ["kennel", "kennel_pack", "kennel_boss", "tin_guardian", "bao_volcano"]:
 		area = "THREE KINGS BLESSED LAND"
 	elif run != null:
@@ -149,7 +149,7 @@ func build_hud() -> void:
 
 	var mode := "Turn-Based Combat"
 	if state is Pack:
-		mode = "Dog King · Round %d" % (state as Pack).round_number
+		mode = "King Quan · Round %d" % (state as Pack).round_number
 	elif run != null:
 		var node: Dictionary = run.current_node()
 		mode = str(node.get("badge", "Battle"))
@@ -256,13 +256,13 @@ func build_hud() -> void:
 	if state is Pack:
 		descriptions.append_array([
 			["dog_move", "2  Move Dog\nUp to %d tiles" % Pack.DOG_STEPS],
-			["bind_hound", "3  Dog Control\nRange %d · −%d PE" % [Rules.BIND_RANGE, Rules.BIND_COST]],
+			["bind_hound", "3  Dog Enslave\nRange %d · −%d PE" % [Rules.BIND_RANGE, Rules.BIND_COST]],
 			["dog_bite", "5  Dog Bite\nClose & bite"],
 		])
 		if (state as Pack).round_number >= 6:
 			descriptions.append(["dog_cover", "7  Cover\nSwap places"])
 	elif state.tactic == "kennel":
-		descriptions.append(["bind_hound", "3  Dog Control\nRange %d · −%d PE" % [Rules.BIND_RANGE, Rules.BIND_COST]])
+		descriptions.append(["bind_hound", "3  Dog Enslave\nRange %d · −%d PE" % [Rules.BIND_RANGE, Rules.BIND_COST]])
 	else:
 		descriptions.append(["strike", "2  Strike\n%d DMG · +1 PE" % (Rules.STRIKE_DAMAGE + state.strike_bonus)])
 
@@ -271,7 +271,7 @@ func build_hud() -> void:
 	if atk == "moon":
 		descriptions.append(["moon", "3  Moonlight\nRange %d · −%d PE" % [Rules.MOON_RANGE + state.attack_range_bonus(), Rules.MOON_COST]])
 	elif atk == "moon_edge":
-		descriptions.append(["moon_edge", "3  Moon Edge\nRange %d · −%d PE" % [Gu.MOON_EDGE_RANGE + state.attack_range_bonus(), Gu.MOON_EDGE_COST]])
+		descriptions.append(["moon_edge", "3  Moonglow\nRange %d · −%d PE" % [Gu.MOON_EDGE_RANGE + state.attack_range_bonus(), Gu.MOON_EDGE_COST]])
 	elif atk == "exploding_egg":
 		descriptions.append(["exploding_egg", "3  Exploding Egg\nSplash · −%d PE" % Gu.EGG_COST])
 
@@ -285,7 +285,7 @@ func build_hud() -> void:
 		descriptions.append(["white_jade", "5  White Jade\nBlock %d · −%d PE" % [state.white_jade_absorb(), state.white_jade_cost()]])
 
 	if state.leaves > 0:
-		descriptions.append(["vital_leaf", "6  Vital Leaf\nHeal %d HP" % Rules.LEAF_HEAL])
+		descriptions.append(["vital_leaf", "6  Vitality Leaf\nHeal %d HP" % Rules.LEAF_HEAL])
 
 	# Slot 7: Equipped Support / Utility Gu
 	var sup := state.support_gu
@@ -293,14 +293,14 @@ func build_hud() -> void:
 		"brew":
 			descriptions.append(["brew", "7  Liquor Worm\n+%d PE · 0 PE" % Gu.BREW_QI])
 		"four_flavors":
-			descriptions.append(["four_flavors", "7  Four Flavor\nStrike +%d · −%d PE" % [Gu.BREW_STRIKE_BONUS, Gu.FOUR_FLAVORS_COST]])
+			descriptions.append(["four_flavors", "7  Four Flavors\nStrike +%d · −%d PE" % [Gu.BREW_STRIKE_BONUS, Gu.FOUR_FLAVORS_COST]])
 		"stone_veil":
-			descriptions.append(["stone_veil", "7  Stone Veil\n+1 tile · −%d PE" % Gu.STONE_VEIL_COST])
+			descriptions.append(["stone_veil", "7  Stealth Rock\n+1 tile · −%d PE" % Gu.STONE_VEIL_COST])
 		"scale_veil":
-			descriptions.append(["scale_veil", "7  Scale Veil\nEvade · −%d PE" % state.scale_veil_cost()])
+			descriptions.append(["scale_veil", "7  Stealth Scales\nEvade · −%d PE" % state.scale_veil_cost()])
 		"dog_control":
 			if state.tactic != "kennel":
-				descriptions.append(["dog_control", "7  Dog Control\nHound · −%d PE" % Gu.DOG_CONTROL_COST])
+				descriptions.append(["dog_control", "7  Dog Enslave\nHound · −%d PE" % Gu.DOG_CONTROL_COST])
 
 	# Slot 8: Equipped Killer Move
 	if state.moon_link_equipped:
@@ -404,7 +404,7 @@ func update_hud() -> void:
 	if state.strong_strikes > 0:
 		supplies.append("Empowered ×%d" % state.strong_strikes)
 	if state.veil_turns > 0:
-		supplies.append("Scale Veil (%dT)" % state.veil_turns)
+		supplies.append("Stealth Scales (%dT)" % state.veil_turns)
 	if state.live_ally_hound() >= 0:
 		supplies.append("Ally Hound %d/%d" % [state.ally_hound_hp, state.ally_hound_max])
 	if state.tactic == "seal_altar":
@@ -471,9 +471,9 @@ func update_hud() -> void:
 		var block := state.white_jade_absorb() + (Gu.WHITE_JADE_BONUS if state.can_upgrade_ward() else 0)
 		actions.white_jade.text = "5  White Jade\nBlock %d · −%d PE" % [block, state.white_jade_cost()]
 	if actions.has("scale_veil"):
-		actions.scale_veil.text = "7  Scale Veil\nEvade · −%d PE" % state.scale_veil_cost()
+		actions.scale_veil.text = "7  Stealth Scales\nEvade · −%d PE" % state.scale_veil_cost()
 	if actions.has("vital_leaf"):
-		actions.vital_leaf.text = "6  Vital Leaf\nHeal %d · %d left" % [Rules.LEAF_HEAL, state.leaves]
+		actions.vital_leaf.text = "6  Vitality Leaf\nHeal %d · %d left" % [Rules.LEAF_HEAL, state.leaves]
 	for action in actions:
 		var control: Button = actions[action]
 		var reason := state.unavailable(action, attack_target(action))
@@ -498,7 +498,7 @@ func update_pack_hud(pack: Pack) -> void:
 		pack_buttons[index].modulate = GOLD if index == pack_choice and id in my_dogs else Color.WHITE
 	field.set_aim(pack.actor_cell(pack_dog_id()) if pack_dog_id() in my_dogs else -1)
 	turn_label.text = "Turn %02d" % state.turn
-	wards_label.text = "Dog Control Gu ×%d" % pack.gu_left
+	wards_label.text = "Dog Enslavement Gu ×%d" % pack.gu_left
 	intent_name.text = state.intent.get("name", "Round Complete")
 	var wild_count := pack.living_dogs(false).size()
 	intent_copy.text = "%d wild hounds remaining." % wild_count
@@ -596,7 +596,7 @@ func show_hint() -> void:
 	if state.tactic == "ford":
 		hint_label.text = "Water conducts lightning when purple. Quick Step 1 tile out, then strike!"
 	elif state.tactic == "kennel":
-		hint_label.text = "Close in or Guard (+2 PE), then use Dog Control Gu within 2 tiles."
+		hint_label.text = "Close in or Guard (+2 PE), then use Dog Enslavement Gu within 2 tiles."
 	else:
 		hint_label.text = "Tip: Quick Step 1 tile (Key 1) keeps your turn — dodge, then attack at once!"
 

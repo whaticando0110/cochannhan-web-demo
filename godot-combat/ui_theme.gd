@@ -19,10 +19,10 @@ const MUTE := Color("#8ea398")
 const DANGER := Color("#ef937e")
 
 const REALM_COLORS := {
-	1: {"sea": Color("#48b996"), "foam": Color("#bdf3de"), "name": "Rank I · Bronze"},
-	2: {"sea": Color("#d9655c"), "foam": Color("#f9c3b8"), "name": "Rank II · Red Steel"},
-	3: {"sea": Color("#9bdce8"), "foam": Color("#eafaff"), "name": "Rank III · White Silver"},
-	4: {"sea": Color("#edc46a"), "foam": Color("#fff0be"), "name": "Rank IV · Inheritance"},
+	1: {"sea": Color("#48b996"), "foam": Color("#bdf3de"), "name": "Rank 1 · Green Copper"},
+	2: {"sea": Color("#d9655c"), "foam": Color("#f9c3b8"), "name": "Rank 2 · Red Steel"},
+	3: {"sea": Color("#9bdce8"), "foam": Color("#eafaff"), "name": "Rank 3 · White Silver"},
+	4: {"sea": Color("#edc46a"), "foam": Color("#fff0be"), "name": "Rank 4 · Inheritance"},
 }
 
 

@@ -112,7 +112,7 @@ func test_awakening_and_owned_aperture() -> void:
 
 	var summon := b.take_turn("dog_control")
 	check(b.turn == 2 and not b.step_used and b.live_ally_hound() >= 0 and b.ally_hound_hp == Gu.ALLY_HOUND_HP,
-		"Dog Control Gu must summon an allied Hound and resolve turn")
+		"Dog Enslavement Gu must summon an allied Hound and resolve turn")
 	check(not summon.ally_events.is_empty(), "Allied Hound should act cleanly after summoning")
 
 	var boom := b.take_turn("exploding_egg", b.wolf)
@@ -133,10 +133,10 @@ func test_awakening_and_owned_aperture() -> void:
 	r.change_owned_gu("stone_veil", 1, "test")
 	r.change_owned_gu("fish_scale", 1, "test")
 	r.stones += 30
-	check(r.refine_gu("moon_edge") and r.loadout.attack == "moon_edge", "Moon Edge refine & auto-equip failed")
+	check(r.refine_gu("moon_edge") and r.loadout.attack == "moon_edge", "Moonglow Gu refine & auto-equip failed")
 	check(r.refine_gu("white_jade") and r.loadout.defense == "white_jade", "White Jade refine failed")
 	check(r.refine_gu("four_flavors") and r.loadout.support == "four_flavors", "Four Flavors refine failed")
-	check(r.refine_gu("scale_veil"), "Scale Veil refine failed")
+	check(r.refine_gu("scale_veil"), "Stealth Scales Gu refine failed")
 	check(r.unlock_killer("moon_link") and "moon_link" in r.unlocked_killers, "Moon Link killer unlock failed")
 	check(r.unlock_killer("white_light") and r.equip_gu("killer", "white_light"), "White Light unlock/equip failed")
 
@@ -202,12 +202,12 @@ func test_all_tam_vuong_routes() -> void:
 			finish_battle_fast(r)
 		elif route_head == "c4_kennel_1":
 			check(r.battle.has_gu("moon_edge") and r.battle.has_gu("white_jade") and r.battle.live_ally_hound() >= 0,
-				"Dog King must keep full Gu loadout + allied hound!")
+				"King Quan must keep full Gu loadout + allied hound!")
 			finish_battle_fast(r)
 			r.claim_reward(str(r.reward_offers[0].id))
 			r.enter_node("c4_kennel_boss")
 			finish_battle_fast(r)
-			check("hound_crest" in r.relics, "Dog King boss must award hound_crest")
+			check("hound_crest" in r.relics, "King Quan boss must award hound_crest")
 		else:
 			check(r.owned_gu.get("exploding_egg", 0) >= 1 and r.battle.has_gu("white_jade"),
 				"King Bao must grant Exploding Egg Gu & keep full defense/relics")

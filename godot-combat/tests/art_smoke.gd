@@ -95,7 +95,7 @@ func test_cast(action: String, setup: Dictionary) -> void:
 		check(lost and scene.state.hp == 24, "Evaded attack did not show the lost-target effect")
 	await wait_turn(scene)
 	if action == "four_flavors":
-		check(scene.state.strong_strikes == 2 and scene.field.brew_stacks == 2, "Four Flavor Liquor Worm Gu did not display the stronger two-stack artwork")
+		check(scene.state.strong_strikes == 2 and scene.field.brew_stacks == 2, "Four Flavors Liquor Worm did not display the stronger two-stack artwork")
 		await capture("godot-art-tu-vi-hai-tang.png")
 	check(contacts.size() == 1, "Duplicate player contact for " + action)
 	scene.reset_battle()
@@ -121,7 +121,7 @@ func test_moon_edge() -> void:
 				await capture("godot-art-moon-marked.png" if marked else "godot-art-moon-edge.png")
 				break
 		await wait_turn(scene)
-		check(seen and scene.state.wolf_hp == (30 if marked else 42), "Moon edge did not resolve its original damage")
+		check(seen and scene.state.wolf_hp == (30 if marked else 42), "Moonglow Gu did not resolve its original damage")
 		scene.queue_free()
 		await process_frame
 

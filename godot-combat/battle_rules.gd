@@ -673,13 +673,13 @@ func unavailable(action: String, target: int = -1) -> String:
 		if target not in [-1, wolf]:
 			return "Select the wild dog's tile."
 		if qi < BIND_COST:
-			return "Need %d PE to use Dog Control Gu." % BIND_COST
+			return "Need %d PE to use Dog Enslavement Gu." % BIND_COST
 		if distance(hero, wolf) > BIND_RANGE:
 			return "Wild dog out of %d-tile range." % BIND_RANGE
 		var cover := ray_blocker(hero, wolf)
 		return "Rock at %s blocks taming." % cell_name(cover) if cover >= 0 else ""
 	if tactic == "kennel" and action not in ["move", "guard", "dog_control"]:
-		return "Use Dog Control Gu or Move closer."
+		return "Use Dog Enslavement Gu or Move closer."
 	var aim := attack_cell(target)
 	if action in ["strike", "moon", "moon_edge", "moon_link", "exploding_egg"] and aim != wolf and (aim < 0 or aim != live_hound()):
 		return "Select a living enemy."
@@ -696,11 +696,11 @@ func unavailable(action: String, target: int = -1) -> String:
 			return shot_unavailable(action, MOON_COST, MOON_RANGE, aim)
 		"moon_edge":
 			if not has_gu("moon_edge"):
-				return "Moon Edge Gu not equipped."
+				return "Moonglow Gu not equipped."
 			return shot_unavailable(action, Gu.MOON_EDGE_COST, Gu.MOON_EDGE_RANGE, aim)
 		"moon_link":
 			if not moon_link_equipped:
-				return "Requires Moon Edge Gu and Moon Link."
+				return "Requires Moonglow Gu and Moon Link."
 			if moon_link_used:
 				return "Moon Link already used this battle."
 			return shot_unavailable(action, Gu.MOON_LINK_COST, Gu.MOON_LINK_RANGE, aim)
@@ -735,42 +735,42 @@ func unavailable(action: String, target: int = -1) -> String:
 				return "Need %d PE for White Light Ward." % Gu.WHITE_LIGHT_COST
 		"brew":
 			if not has_gu("brew"):
-				return "Liquor Worm Gu not equipped."
+				return "Liquor Worm not equipped."
 			if brew_left <= 0:
-				return "Liquor Worm Gu has no charges left."
+				return "Liquor Worm has no charges left."
 			if qi >= max_qi:
 				return "Primeval Essence is full."
 		"four_flavors":
 			if not has_gu("four_flavors"):
-				return "Four Flavor Liquor Worm Gu not equipped."
+				return "Four Flavors Liquor Worm not equipped."
 			if strong_strikes > 0:
 				return "Strike is already empowered."
 			if qi < Gu.FOUR_FLAVORS_COST:
-				return "Need %d PE for Four Flavor Liquor Worm Gu." % Gu.FOUR_FLAVORS_COST
+				return "Need %d PE for Four Flavors Liquor Worm." % Gu.FOUR_FLAVORS_COST
 		"stone_veil":
 			if not has_gu("stone_veil"):
-				return "Stone Veil Gu not equipped."
+				return "Stealth Rock Gu not equipped."
 			if steps_bonus > 0:
-				return "Veil step is already ready."
+				return "Stealth step is already ready."
 			if qi < Gu.STONE_VEIL_COST:
-				return "Need %d PE to use Stone Veil Gu." % Gu.STONE_VEIL_COST
+				return "Need %d PE to use Stealth Rock Gu." % Gu.STONE_VEIL_COST
 		"scale_veil":
 			if not has_gu("scale_veil"):
-				return "Scale Veil Gu not equipped."
+				return "Stealth Scales Gu not equipped."
 			if veil_turns > 0:
-				return "Scale Veil is still active."
+				return "Stealth Scales is still active."
 			if qi < scale_veil_cost():
-				return "Need %d PE to use Scale Veil Gu." % scale_veil_cost()
+				return "Need %d PE to use Stealth Scales Gu." % scale_veil_cost()
 		"dog_control":
 			if not has_gu("dog_control"):
-				return "Dog Control Gu not equipped."
+				return "Dog Enslavement Gu not equipped."
 			if qi < Gu.DOG_CONTROL_COST:
-				return "Need %d PE to use Dog Control Gu." % Gu.DOG_CONTROL_COST
+				return "Need %d PE to use Dog Enslavement Gu." % Gu.DOG_CONTROL_COST
 			if live_ally_hound() < 0 and pick_open_neighbor(hero) < 0:
 				return "No empty adjacent tile to summon Hound."
 		"vital_leaf":
 			if leaves <= 0:
-				return "No Vital Leaf left."
+				return "No Vitality Leaf left."
 			if hp >= MAX_HP:
 				return "HP is already full."
 		_:
@@ -1144,7 +1144,7 @@ func take_turn(action: String, target: int = -1) -> Dictionary:
 			if preview.relic_damage > 0:
 				notes.append("Relic adds %d DMG." % preview.relic_damage)
 			if action == "moon_edge" and preview.set_trigger:
-				notes.append("Moon Edge Gu triggers Moon Mark.")
+				notes.append("Moonglow Gu triggers Moon Mark.")
 			elif action == "strike" and preview.set_trigger:
 				notes.append("You unleash Counter." if had_counter else "Essence-boosted Strike.")
 			elif preview.moon_mark and not had_mark:
@@ -1152,7 +1152,7 @@ func take_turn(action: String, target: int = -1) -> Dictionary:
 		"dog_control":
 			if live_ally_hound() >= 0:
 				ally_hound_hp = mini(ally_hound_max, ally_hound_hp + 12)
-				notes.append("Dog Control Gu heals Hound (+12 HP).")
+				notes.append("Dog Enslavement Gu heals Hound (+12 HP).")
 			else:
 				ally_hound_hp = ally_hound_max
 				ally_hound_cell = pick_open_neighbor(hero)
@@ -1168,19 +1168,19 @@ func take_turn(action: String, target: int = -1) -> Dictionary:
 			notes.append("White Light Ward blocks %d DMG/hit." % Gu.WHITE_LIGHT_ABSORB)
 		"brew":
 			brew_left -= 1
-			notes.append("Liquor Worm Gu restores %d PE." % (action_qi - previous_qi))
+			notes.append("Liquor Worm restores %d PE." % (action_qi - previous_qi))
 		"four_flavors":
-			notes.append("Four Flavor Gu boosts %d Strike(s)." % strong_strikes)
+			notes.append("Four Flavors boosts %d Strike(s)." % strong_strikes)
 		"stone_veil":
-			notes.append("Stone Veil Gu primes a long step.")
+			notes.append("Stealth Rock Gu primes a long step.")
 		"scale_veil":
-			notes.append("Scale Veil Gu conceals you.")
+			notes.append("Stealth Scales Gu conceals you.")
 			if preview.set_trigger:
 				notes.append("Next Move reaches up to 4 tiles.")
 		"vital_leaf":
 			leaves -= 1
 			hp += int(preview.healed)
-			notes.append("Vital Leaf heals %d HP." % preview.healed)
+			notes.append("Vitality Leaf heals %d HP." % preview.healed)
 
 	if preview.relic_qi > 0:
 		notes.append("Relic refunds %d PE." % preview.relic_qi)
@@ -1229,7 +1229,7 @@ func take_turn(action: String, target: int = -1) -> Dictionary:
 
 	if action == "bind_hound":
 		result = VICTORY
-		notes.append("Dog Control Gu tamed wild dog!")
+		notes.append("Dog Enslavement Gu tamed wild dog!")
 	elif wolf_hp <= 0:
 		result = VICTORY
 		notes.append("Enemy defeated.")
@@ -1259,7 +1259,7 @@ func take_turn(action: String, target: int = -1) -> Dictionary:
 			notes.append("Enemy holds position.")
 	elif preview.evaded:
 		exchange.reaction = "miss"
-		notes.append("Scale Veil Gu evaded the attack.")
+		notes.append("Stealth Scales Gu evaded the attack.")
 	elif hero in intent.cells:
 		var damage: int = preview.receives
 		hp -= damage

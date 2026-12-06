@@ -29,9 +29,9 @@ const RELICS := {
 	"wind_seal": ["Wind Guide Seal", "Once per battle, escaping a danger zone with Move restores up to %d PE." % WIND_SEAL_QI],
 	"pulse_pearl": ["Essence Return Pearl", "Once per battle, refunds up to %d PE from your first Gu that spends PE." % PULSE_PEARL_QI],
 	"iron_hide": ["Ironhide Armor", "Once per battle, your first Guard that still takes DMG blocks up to +%d DMG." % IRON_HIDE_BLOCK],
-	"hound_crest": ["Dog King Crest", "Start battle with an allied Hound (28 HP) that automatically closes in and bites foes."],
-	"crane_crest": ["Crane King Crest", "All Attack Gu gain +1 range; your first Gu cast each battle refunds 1 PE."],
-	"blast_crest": ["Blast King Crest", "Your first Gu attack each battle deals +%d explosive fire DMG." % BLAST_CREST_BONUS],
+	"hound_crest": ["King Quan Crest", "Start battle with an allied Hound (28 HP) that automatically closes in and bites foes."],
+	"crane_crest": ["King Xin Crest", "All Attack Gu gain +1 range; your first Gu cast each battle refunds 1 PE."],
+	"blast_crest": ["King Bao Crest", "Your first Gu attack each battle deals +%d explosive fire DMG." % BLAST_CREST_BONUS],
 }
 
 const ELITE_REWARDS := {"elite_fang": "Elite Fang", "elite_remedy": "Hunter's Remedy Pouch"}

@@ -26,7 +26,7 @@ const NODE_DEFS := {
 	},
 	"c1_market": {
 		"chapter": 1, "col": 1, "row": 1, "type": "camp", "badge": "Clan Village",
-		"name": "Village Market", "desc": "Bandage wounds, meditate, and buy Rank I Gu worms or Relics.",
+		"name": "Village Market", "desc": "Bandage wounds, meditate, and buy Rank 1 Gu worms or Relics.",
 		"enemy": "Merchant", "stones": 0, "next": ["c1_boss"],
 	},
 	"c1_elite": {
@@ -37,9 +37,9 @@ const NODE_DEFS := {
 		"stones": 6, "next": ["c1_boss"],
 	},
 	"c1_boss": {
-		"chapter": 1, "col": 2, "row": 1, "type": "battle", "badge": "Boss I",
-		"name": "Mad Lightning Wolf Den", "desc": "Defeat the Mad Lightning Wolf to break through to Rank II!",
-		"enemy": "Mad Lightning Wolf", "hp": 84, "damage": 22, "bite": 13, "heavy": "Mad Thunder Pounce", "pace": 2, "tactic": "king", "room": 2,
+		"chapter": 1, "col": 2, "row": 1, "type": "battle", "badge": "Boss 1",
+		"name": "Frenzy Wolf Den", "desc": "Defeat the Frenzy Lightning Wolf to advance to Rank 2!",
+		"enemy": "Frenzy Lightning Wolf", "hp": 84, "damage": 22, "bite": 13, "heavy": "Frenzy Thunder Pounce", "pace": 2, "tactic": "king", "room": 2,
 		"rocks": [[2, 11, 28, 35], [5, 10, 29, 34], [3, 13, 26, 36]],
 		"stones": 6, "breakthrough": 2, "next": ["c2_ridge", "c2_ford"],
 	},
@@ -62,7 +62,7 @@ const NODE_DEFS := {
 	},
 	"c2_hub": {
 		"chapter": 2, "col": 1, "row": 0, "type": "camp", "badge": "Waystation",
-		"name": "Mountain Waystation", "desc": "Buy Rank II materials, Vital Leaves, and Relics.",
+		"name": "Mountain Waystation", "desc": "Buy Rank 2 materials, Vitality Leaves, and Relics.",
 		"enemy": "Traveler", "stones": 0, "next": ["c2_ambush", "c2_marsh"],
 	},
 	"c2_elite_den": {
@@ -89,8 +89,8 @@ const NODE_DEFS := {
 		"stones": 6, "next": ["c2_boss"],
 	},
 	"c2_boss": {
-		"chapter": 2, "col": 3, "row": 1, "type": "battle", "badge": "Boss II",
-		"name": "Thunder Fang Platform", "desc": "Defeat the Thunder Fang Guardian to ascend to Rank III White Silver!",
+		"chapter": 2, "col": 3, "row": 1, "type": "battle", "badge": "Boss 2",
+		"name": "Thunder Fang Platform", "desc": "Defeat the Thunder Fang Guardian to ascend to Rank 3 White Silver!",
 		"enemy": "Thunder Fang Guardian", "hp": 110, "damage": 20, "bite": 12, "heavy": "Thunder Sweep", "pace": 2, "tactic": "thunder_boss", "room": 2,
 		"wolf_cell": 21, "rocks": [[3, 12, 27, 35], [4, 11, 26, 37], [5, 13, 28, 34]],
 		"stones": 8, "breakthrough": 3, "next": ["c3_wind", "c3_altar"],
@@ -126,53 +126,53 @@ const NODE_DEFS := {
 		"stones": 7, "next": ["c3_boss"],
 	},
 	"c3_boss": {
-		"chapter": 3, "col": 2, "row": 1, "type": "battle", "badge": "Boss III",
+		"chapter": 3, "col": 2, "row": 1, "type": "battle", "badge": "Boss 3",
 		"name": "Pulse Hall", "desc": "Defeat the Stone King to unlock the three pillars of Three Kings Blessed Land!",
 		"enemy": "Stone King", "hp": 138, "damage": 19, "bite": 12, "heavy": "Inner Tremor", "pace": 2, "tactic": "pulse_boss", "room": 2,
 		"wolf_cell": 21, "rocks": [[4, 10, 27, 35], [3, 12, 26, 37], [5, 11, 28, 34]],
 		"stones": 8, "breakthrough": 4, "next": ["c4_kennel_1", "c4_tin_1", "c4_bao_1"],
 	},
 
-	# Chapter IV — Truyền Thừa Tam Vương (Full Build Kept!)
+	# Chapter IV — Three Kings Inheritance (Full Build Kept!)
 	"c4_kennel_1": {
-		"chapter": 4, "col": 0, "row": 0, "type": "battle", "badge": "Dog King I",
-		"name": "Hundred-Hound Gorge", "desc": "Keep all your Gu & Relics; lead an allied Hound past the Ironclad Hound.",
-		"enemy": "Ironclad Hound", "hp": 130, "damage": 19, "bite": 12, "heavy": "Armored Ram", "pace": 2, "tactic": "armored_hound", "room": 1,
+		"chapter": 4, "col": 0, "row": 0, "type": "battle", "badge": "King Quan 1",
+		"name": "Hundred-Hound Gorge", "desc": "Keep all your Gu & Relics; lead an allied Hound past the Steel Armor Dog.",
+		"enemy": "Steel Armor Dog", "hp": 130, "damage": 19, "bite": 12, "heavy": "Armored Ram", "pace": 2, "tactic": "armored_hound", "room": 1,
 		"wolf_cell": 21, "ally_hound_hp": 28, "rocks": [[4, 11, 27, 35], [3, 13, 26, 37], [5, 10, 18, 34]],
 		"stones": 6, "next": ["c4_kennel_boss"],
 	},
 	"c4_kennel_boss": {
-		"chapter": 4, "col": 1, "row": 0, "type": "battle", "badge": "Dog King",
-		"name": "Dog King Sanctum", "desc": "Battle the Dog King Beast Sovereign with your full Gu loadout and allied Hound.",
-		"enemy": "Dog King Beast Sovereign", "hp": 152, "damage": 21, "bite": 13, "heavy": "Royal Hound Decree", "pace": 2, "tactic": "kennel_boss", "room": 2,
+		"chapter": 4, "col": 1, "row": 0, "type": "battle", "badge": "King Quan",
+		"name": "King Quan's Palace", "desc": "Battle King Quan's Dog Emperor with your full Gu loadout and allied Hound.",
+		"enemy": "King Quan's Dog Emperor", "hp": 152, "damage": 21, "bite": 13, "heavy": "Dog Emperor Decree", "pace": 2, "tactic": "kennel_boss", "room": 2,
 		"wolf_cell": 21, "hound_hp": 44, "hound_cells": [29, 28, 25], "ally_hound_hp": 28,
 		"rocks": [[4, 11, 26, 35], [3, 14, 27, 37], [5, 10, 19, 34]],
 		"stones": 0, "victory_crest": "hound_crest", "next": [],
 	},
 	"c4_tin_1": {
-		"chapter": 4, "col": 0, "row": 1, "type": "tin", "badge": "Crane King I",
-		"name": "Misty Forge Platform", "desc": "Compete against a Furman to refine Paper Crane Gu using your true Primeval Essence.",
-		"enemy": "Furman", "stones": 6, "next": ["c4_tin_boss"],
+		"chapter": 4, "col": 0, "row": 1, "type": "tin", "badge": "King Xin 1",
+		"name": "Misty Refinement Platform", "desc": "Compete against a Hairy Man to refine Paper Crane Gu using your true Primeval Essence.",
+		"enemy": "Hairy Man", "stones": 6, "next": ["c4_tin_boss"],
 	},
 	"c4_tin_boss": {
-		"chapter": 4, "col": 1, "row": 1, "type": "battle", "badge": "Crane King",
-		"name": "Crane King Palace", "desc": "Wield the Crane King Crest against the Crane King Guardian on the Gu Master arena.",
-		"enemy": "Crane King Guardian", "hp": 150, "damage": 21, "bite": 12, "heavy": "Crane Row Slash", "pace": 2, "tactic": "tin_guardian", "room": 2,
+		"chapter": 4, "col": 1, "row": 1, "type": "battle", "badge": "King Xin",
+		"name": "King Xin's Palace", "desc": "Wield the King Xin Crest against King Xin's Guardian on the Gu Master arena.",
+		"enemy": "King Xin's Guardian", "hp": 150, "damage": 21, "bite": 12, "heavy": "Crane Row Slash", "pace": 2, "tactic": "tin_guardian", "room": 2,
 		"wolf_cell": 21, "rocks": [[4, 11, 26, 36], [3, 12, 27, 35], [5, 10, 28, 34]],
 		"stones": 0, "victory_crest": "crane_crest", "next": [],
 	},
 	"c4_bao_1": {
-		"chapter": 4, "col": 0, "row": 2, "type": "battle", "badge": "Blast King I",
-		"name": "Volcanic Crag Field", "desc": "Receive Exploding Egg Gu and overcome the Flame Beast amid lava fissures.",
-		"enemy": "Bald-Peak Flame Beast", "hp": 136, "damage": 20, "bite": 12, "heavy": "Lava Burst", "pace": 2, "tactic": "bao_volcano", "room": 5,
+		"chapter": 4, "col": 0, "row": 2, "type": "battle", "badge": "King Bao 1",
+		"name": "Volcanic Crag Field", "desc": "Receive Exploding Egg Gu and overcome the Fire Beast amid lava fissures.",
+		"enemy": "Bald-Peak Fire Beast", "hp": 136, "damage": 20, "bite": 12, "heavy": "Lava Burst", "pace": 2, "tactic": "bao_volcano", "room": 5,
 		"wolf_cell": 22, "rocks": [[9, 12, 18, 28], [5, 13, 25, 36], [4, 11, 26, 35]],
 		"cracks": [[19, 20, 21, 27], [17, 18, 19, 28], [18, 20, 27, 29]],
 		"stones": 6, "next": ["c4_bao_boss"],
 	},
 	"c4_bao_boss": {
-		"chapter": 4, "col": 1, "row": 2, "type": "battle", "badge": "Blast King",
-		"name": "Blast King Hall", "desc": "Wield the Blast King Crest in a final clash with the Flame Spirit King to claim the Red Inheritance!",
-		"enemy": "Flame Spirit King", "hp": 164, "damage": 22, "bite": 13, "heavy": "Inferno Quake", "pace": 2, "tactic": "bao_volcano", "room": 2,
+		"chapter": 4, "col": 1, "row": 2, "type": "battle", "badge": "King Bao",
+		"name": "King Bao's Hall", "desc": "Wield the King Bao Crest in a final clash with the Fire Spirit King to claim the Red Inheritance!",
+		"enemy": "Fire Spirit King", "hp": 164, "damage": 22, "bite": 13, "heavy": "Inferno Quake", "pace": 2, "tactic": "bao_volcano", "room": 2,
 		"wolf_cell": 21, "rocks": [[3, 12, 26, 35], [4, 11, 27, 36], [5, 13, 28, 34]],
 		"cracks": [[16, 17, 18, 25, 29], [10, 19, 20, 28, 33], [11, 18, 22, 27, 35]],
 		"stones": 0, "victory_crest": "blast_crest", "next": [],
@@ -280,11 +280,11 @@ func enter_node(id: String) -> bool:
 		return true
 	# Setup tactical combat on real battle_rules
 	if id == "c4_kennel_1" and owned_gu.get("dog_control", 0) <= 0:
-		change_owned_gu("dog_control", 1, "Dog King Inheritance")
+		change_owned_gu("dog_control", 1, "King Quan Inheritance")
 		if str(loadout.support).is_empty():
 			loadout.support = "dog_control"
 	elif id == "c4_bao_1" and owned_gu.get("exploding_egg", 0) <= 0:
-		change_owned_gu("exploding_egg", 1, "Blast King Inheritance")
+		change_owned_gu("exploding_egg", 1, "King Bao Inheritance")
 		if owned_gu.get("moon_edge", 0) <= 0:
 			loadout.attack = "exploding_egg"
 	battle = build_battle_for_node(node)
@@ -406,12 +406,12 @@ func build_rewards_for(id: String) -> Array[Dictionary]:
 		"c1_edge":
 			return [
 				{"id": "gu_jade_skin", "title": "Jade Skin Gu", "desc": Gu.equip_description("jade_skin"), "icon": "jade_skin"},
-				{"id": "gu_brew", "title": "Liquor Worm Gu", "desc": Gu.equip_description("brew"), "icon": "brew"},
-				{"id": "gu_stone_veil", "title": "Stone Veil Gu", "desc": Gu.equip_description("stone_veil"), "icon": "stone_veil"},
+				{"id": "gu_brew", "title": "Liquor Worm", "desc": Gu.equip_description("brew"), "icon": "brew"},
+				{"id": "gu_stone_veil", "title": "Stealth Rock Gu", "desc": Gu.equip_description("stone_veil"), "icon": "stone_veil"},
 			]
 		"c1_ravine":
 			return [
-				{"id": "loot_small_light_leaf", "title": "Little Light ×2 & Leaf", "desc": "Receive 2 Little Light Gu and 1 Vital Leaf.", "icon": "small_light"},
+				{"id": "loot_small_light_leaf", "title": "Little Light ×2 & Leaf", "desc": "Receive 2 Little Light Gu and 1 Vitality Leaf.", "icon": "small_light"},
 				{"id": "perk_moon_boost", "title": "Moon Path Insight", "desc": "Permanently gain +7 DMG with Moonlight Gu.", "icon": "moon"},
 				{"id": "rest_full", "title": "Breathing & Recovery", "desc": "Restore up to 16 HP and full Primeval Essence.", "icon": "vital_leaf"},
 			]
@@ -423,24 +423,24 @@ func build_rewards_for(id: String) -> Array[Dictionary]:
 			]
 		"c1_boss":
 			return [
-				{"id": "boss_lunar_pack", "title": "Path to Moon Edge", "desc": "Receive 2 Little Light Gu + 1 Vital Leaf to refine Moon Edge Gu.", "icon": "moon_edge"},
+				{"id": "boss_lunar_pack", "title": "Path to Moonglow Gu", "desc": "Receive 2 Little Light Gu + 1 Vitality Leaf to refine Moonglow Gu.", "icon": "moon_edge"},
 				{"id": "boss_ward_pack", "title": "White Jade Materials", "desc": "Receive 1 White Boar Gu + 1 Jade Skin Gu + 2 primeval stones.", "icon": "white_jade"},
-				{"id": "boss_brew_veil", "title": "Wine Set & Fish Scale", "desc": "Receive 1 Four Flavor Wine Set + 1 Fish Scale Gu + 3 primeval stones.", "icon": "wine_set"},
+				{"id": "boss_brew_veil", "title": "Wine Set & Fish Scale", "desc": "Receive 1 Four Flavors Wine Set + 1 Fish Scale Gu + 3 primeval stones.", "icon": "wine_set"},
 			]
 		"c2_ridge", "c2_ford":
 			return [
 				{"id": "c2_small_light", "title": "Little Light ×2", "desc": "Stock up Little Light Gu to trigger Moon Mark or deduce a Killer Move.", "icon": "small_light"},
 				{"id": "c2_boar_scale", "title": "White Boar & Fish Scale", "desc": "Receive 1 White Boar Gu and 1 Fish Scale Gu.", "icon": "fish_scale"},
-				{"id": "c2_leaf_heal", "title": "Herbs & Rest", "desc": "Receive 2 Vital Leaves and restore 14 HP.", "icon": "vital_leaf"},
+				{"id": "c2_leaf_heal", "title": "Herbs & Rest", "desc": "Receive 2 Vitality Leaves and restore 14 HP.", "icon": "vital_leaf"},
 			]
 		"c2_elite_den":
 			return [
 				{"id": "relic_elite_fang", "title": "Elite Fang", "desc": Goods.RELICS.elite_fang[1], "icon": "elite_fang"},
-				{"id": "hunter_pouch", "title": "Hunter's Remedy Pouch", "desc": "Restore full HP and receive 2 Vital Leaves.", "icon": "vital_leaf"},
+				{"id": "hunter_pouch", "title": "Hunter's Remedy Pouch", "desc": "Restore full HP and receive 2 Vitality Leaves.", "icon": "vital_leaf"},
 			]
 		"c2_ambush", "c2_marsh":
 			return [
-				{"id": "c2_wine_pack", "title": "Wine Set & Liquor Worm", "desc": "Receive 1 Liquor Worm Gu + 1 Four Flavor Wine Set.", "icon": "four_flavors"},
+				{"id": "c2_wine_pack", "title": "Wine Set & Liquor Worm", "desc": "Receive 1 Liquor Worm + 1 Four Flavors Wine Set.", "icon": "four_flavors"},
 				{"id": "c2_qi_dew", "title": "Meridian Spirit Dew", "desc": "+1 Primeval Essence capacity and restore full Primeval Essence.", "icon": "essence_pin"},
 			]
 		"c2_boss":
@@ -452,16 +452,16 @@ func build_rewards_for(id: String) -> Array[Dictionary]:
 		"c3_wind":
 			return [
 				{"id": "relic_wind_seal", "title": "Wind Guide Seal", "desc": Goods.RELICS.wind_seal[1], "icon": "wind_seal"},
-				{"id": "c2_leaf_heal", "title": "Frost-Ward Remedy", "desc": "Restore 18 HP and receive 2 Vital Leaves.", "icon": "vital_leaf"},
+				{"id": "c2_leaf_heal", "title": "Frost-Ward Remedy", "desc": "Restore 18 HP and receive 2 Vitality Leaves.", "icon": "vital_leaf"},
 			]
 		"c3_altar":
 			return [
 				{"id": "stone_marrow", "title": "Stone Marrow Tempering", "desc": "Strike permanently deals +4 DMG in all battles.", "icon": "iron_hide"},
-				{"id": "altar_cache", "title": "Altar Supply Coffer", "desc": "Receive 6 primeval stones and 1 Vital Leaf.", "icon": "jade_token"},
+				{"id": "altar_cache", "title": "Altar Supply Coffer", "desc": "Receive 6 primeval stones and 1 Vitality Leaf.", "icon": "jade_token"},
 			]
 		"c3_nodo":
 			return [
-				{"id": "nodo_loot", "title": "Dog Control & Ironhide", "desc": "Receive Dog Control Gu and the Ironhide Armor Relic.", "icon": "dog_control"},
+				{"id": "nodo_loot", "title": "Dog Enslavement & Ironhide", "desc": "Receive Dog Enslavement Gu and the Ironhide Armor Relic.", "icon": "dog_control"},
 			]
 		"c3_boss":
 			return [
@@ -473,7 +473,7 @@ func build_rewards_for(id: String) -> Array[Dictionary]:
 			]
 		"c4_bao_1":
 			return [
-				{"id": "relic_blast_crest", "title": "Blast King Crest", "desc": Goods.RELICS.blast_crest[1] + " + Restore full Primeval Essence.", "icon": "blast_crest"},
+				{"id": "relic_blast_crest", "title": "King Bao Crest", "desc": Goods.RELICS.blast_crest[1] + " + Restore full Primeval Essence.", "icon": "blast_crest"},
 			]
 	return []
 
@@ -512,15 +512,15 @@ func claim_reward(reward_id: String) -> bool:
 			change_owned_gu("small_light", 2, "Elite Reward")
 			stones += 4
 		"boss_lunar_pack":
-			change_owned_gu("small_light", 2, "Mad Wolf Hoard")
+			change_owned_gu("small_light", 2, "Frenzy Wolf Hoard")
 			leaves += 1
 		"boss_ward_pack":
-			change_owned_gu("white_boar", 1, "Mad Wolf Hoard")
-			change_owned_gu("jade_skin", 1, "Mad Wolf Hoard")
+			change_owned_gu("white_boar", 1, "Frenzy Wolf Hoard")
+			change_owned_gu("jade_skin", 1, "Frenzy Wolf Hoard")
 			stones += 2
 		"boss_brew_veil":
 			wine_sets += 1
-			change_owned_gu("fish_scale", 1, "Mad Wolf Hoard")
+			change_owned_gu("fish_scale", 1, "Frenzy Wolf Hoard")
 			stones += 3
 		"c2_small_light":
 			change_owned_gu("small_light", 2, "Battle Spoils")
@@ -583,7 +583,7 @@ func act_tin_refinement(action: String) -> bool:
 		if node_id not in visited:
 			visited.append(node_id)
 		stones += int(current_node().get("stones", 6))
-		change_owned_gu("paper_crane", 1, "Crane King Forge Trial Win")
+		change_owned_gu("paper_crane", 1, "King Xin Refinement Trial Win")
 		add_relic("crane_crest")
 		qi = max_qi
 		phase = "map"
@@ -643,13 +643,13 @@ func shop_catalog() -> Array[Dictionary]:
 				break
 	var rel_info: Array = Goods.RELICS.get(rel, [rel, ""])
 	return [
-		{"id": "buy_leaf", "name": "Vital Leaf", "desc": "Restore %d HP in battle." % Rules.LEAF_HEAL, "price": Goods.LEAF_PRICE, "icon": "vital_leaf"},
+		{"id": "buy_leaf", "name": "Vitality Leaf", "desc": "Restore %d HP in battle." % Rules.LEAF_HEAL, "price": Goods.LEAF_PRICE, "icon": "vital_leaf"},
 		{"id": "buy_small_light", "name": "Little Light Gu ×2", "desc": Gu.equip_description("small_light"), "price": 3, "icon": "small_light"},
 		{"id": "buy_jade_skin", "name": "Jade Skin Gu", "desc": Gu.equip_description("jade_skin"), "price": 3, "icon": "jade_skin"},
-		{"id": "buy_brew", "name": "Liquor Worm Gu", "desc": Gu.equip_description("brew"), "price": 3, "icon": "brew"},
-		{"id": "buy_stone_veil", "name": "Stone Veil Gu", "desc": Gu.equip_description("stone_veil"), "price": 3, "icon": "stone_veil"},
+		{"id": "buy_brew", "name": "Liquor Worm", "desc": Gu.equip_description("brew"), "price": 3, "icon": "brew"},
+		{"id": "buy_stone_veil", "name": "Stealth Rock Gu", "desc": Gu.equip_description("stone_veil"), "price": 3, "icon": "stone_veil"},
 		{"id": "buy_white_boar", "name": "White Boar Gu", "desc": Gu.equip_description("white_boar"), "price": 3, "icon": "white_boar"},
-		{"id": "buy_wine_set", "name": "Four Flavor Wine Set", "desc": "Material to refine Four Flavor Liquor Worm Gu.", "price": 2, "icon": "wine_set"},
+		{"id": "buy_wine_set", "name": "Four Flavors Wine Set", "desc": "Material to refine Four Flavors Liquor Worm.", "price": 2, "icon": "wine_set"},
 		{"id": "buy_fish_scale", "name": "Fish Scale Gu", "desc": Gu.equip_description("fish_scale"), "price": 2, "icon": "fish_scale"},
 		{"id": "buy_relic", "name": str(rel_info[0]), "desc": str(rel_info[1]), "price": Goods.RELIC_PRICE, "icon": rel, "relic": rel},
 	]
@@ -730,7 +730,7 @@ func refine_unavailable(recipe_id: String) -> String:
 		if owned_gu.get(ing, 0) < int(needs[ing]):
 			return "Need %s (%d/%d)." % [Gu.gu_name(ing), owned_gu.get(ing, 0), int(needs[ing])]
 	if int(recipe.get("wine", 0)) > wine_sets:
-		return "Need Four Flavor Wine Set (0/1)."
+		return "Need Four Flavors Wine Set (0/1)."
 	var cost := int(recipe.get("stones", 0))
 	if stones < cost:
 		return "Need %d primeval stones." % cost

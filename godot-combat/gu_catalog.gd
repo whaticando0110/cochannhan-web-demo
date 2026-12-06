@@ -3,17 +3,17 @@ extends RefCounted
 const GU := {
 	"moon": {"name": "Moonlight Gu", "family": "lunar", "rank": 1, "slot": "attack"},
 	"small_light": {"name": "Little Light Gu", "family": "lunar", "rank": 1, "slot": "material"},
-	"moon_edge": {"name": "Moon Edge Gu", "family": "lunar", "rank": 2, "slot": "attack"},
+	"moon_edge": {"name": "Moonglow Gu", "family": "lunar", "rank": 2, "slot": "attack"},
 	"moon_link": {"name": "Moon Link", "family": "lunar", "rank": 2, "slot": "killer"},
 	"jade_skin": {"name": "Jade Skin Gu", "family": "ward", "rank": 1, "slot": "defense"},
 	"white_boar": {"name": "White Boar Gu", "rank": 1, "slot": "material"},
-	"dog_control": {"name": "Dog Control Gu", "family": "kennel", "rank": 1, "slot": "support"},
+	"dog_control": {"name": "Dog Enslavement Gu", "family": "kennel", "rank": 1, "slot": "support"},
 	"white_jade": {"name": "White Jade Gu", "family": "ward", "rank": 2, "slot": "defense"},
 	"white_light": {"name": "White Light Ward", "family": "ward", "rank": 2, "slot": "killer"},
-	"brew": {"name": "Liquor Worm Gu", "family": "brew", "rank": 1, "slot": "support"},
-	"four_flavors": {"name": "Four Flavor Liquor Worm Gu", "family": "brew", "rank": 2, "slot": "support"},
-	"stone_veil": {"name": "Stone Veil Gu", "family": "veil", "rank": 1, "slot": "support"},
-	"scale_veil": {"name": "Scale Veil Gu", "family": "veil", "rank": 2, "slot": "support"},
+	"brew": {"name": "Liquor Worm", "family": "brew", "rank": 1, "slot": "support"},
+	"four_flavors": {"name": "Four Flavors Liquor Worm", "family": "brew", "rank": 2, "slot": "support"},
+	"stone_veil": {"name": "Stealth Rock Gu", "family": "veil", "rank": 1, "slot": "support"},
+	"scale_veil": {"name": "Stealth Scales Gu", "family": "veil", "rank": 2, "slot": "support"},
 	"fish_scale": {"name": "Fish Scale Gu", "rank": 1, "slot": "material"},
 	"paper_crane": {"name": "Paper Crane Gu", "family": "crane", "rank": 2, "slot": "material"},
 	"exploding_egg": {"name": "Exploding Egg Gu", "family": "flame", "rank": 2, "slot": "attack"},
@@ -21,12 +21,12 @@ const GU := {
 
 const FAMILIES := {
 	"lunar": "Moon Path",
-	"ward": "Ward",
+	"ward": "Defensive",
 	"brew": "Liquor Path",
-	"veil": "Veil",
-	"kennel": "Dog Path",
-	"flame": "Flame Path",
-	"crane": "Crane Path",
+	"veil": "Stealth",
+	"kennel": "Enslavement Path",
+	"flame": "Fire Path",
+	"crane": "Information Path",
 }
 
 const SLOTS := {
@@ -54,29 +54,29 @@ const BOOK_ORDER := [
 
 const REFINEMENTS := {
 	"moon_edge": {
-		"title": "Refine Moon Edge Gu",
+		"title": "Refine Moonglow Gu",
 		"needs": {"moon": 1, "small_light": 1},
 		"stones": 2,
-		"desc": "Attack II · 30 DMG, range 6, triggers Mark (+12).",
+		"desc": "Attack 2 · 30 DMG, range 6, triggers Mark (+12).",
 	},
 	"white_jade": {
 		"title": "Refine White Jade Gu",
 		"needs": {"jade_skin": 1, "white_boar": 1},
 		"stones": 2,
-		"desc": "Defense II · Block 11 DMG, opens Counter (+10).",
+		"desc": "Defense 2 · Block 11 DMG, opens Counter (+10).",
 	},
 	"four_flavors": {
-		"title": "Refine Four Flavor Liquor Worm Gu",
+		"title": "Refine Four Flavors Liquor Worm",
 		"needs": {"brew": 1},
 		"wine": 1,
 		"stones": 2,
-		"desc": "Support II · Strike +12 DMG (×2 with Liquor).",
+		"desc": "Support 2 · Strike +12 DMG (×2 with Liquor).",
 	},
 	"scale_veil": {
-		"title": "Refine Scale Veil Gu",
+		"title": "Refine Stealth Scales Gu",
 		"needs": {"stone_veil": 1, "fish_scale": 1},
 		"stones": 2,
-		"desc": "Support II · Vanish to evade hits for 2 turns.",
+		"desc": "Support 2 · Conceal & evade hits (2 turns).",
 	},
 }
 
@@ -171,20 +171,20 @@ static func equip_description(id: String, revised_ward: bool = true) -> String:
 		"four_flavors":
 			return "%d PE · Empower next Strike by +%d DMG." % [FOUR_FLAVORS_COST, BREW_STRIKE_BONUS]
 		"stone_veil":
-			return "%d PE · Next move +1 tile (+2 with Veil synergy)." % STONE_VEIL_COST
+			return "%d PE · Next move +1 tile (+2 with Stealth synergy)." % STONE_VEIL_COST
 		"scale_veil":
-			return "%d PE · Vanish 2 turns, evading all direct hits." % SCALE_VEIL_COST
+			return "%d PE · Conceal 2 turns, evading all direct hits." % SCALE_VEIL_COST
 		"dog_control":
 			return "%d PE · Summon/heal ally hound (%d HP, %d DMG/turn)." % [
 				DOG_CONTROL_COST, ALLY_HOUND_HP, ALLY_HOUND_BITE]
 		"small_light":
-			return "Support Gu · Material for Moon Edge & Killer Moves."
+			return "Support Gu · Material for Moonglow Gu & Killer Moves."
 		"white_boar":
 			return "Material Gu · Boar might to refine White Jade Gu."
 		"fish_scale":
-			return "Material Gu · Water scales to refine Scale Veil Gu."
+			return "Material Gu · Water scales to refine Stealth Scales Gu."
 		"paper_crane":
-			return "Crane Path Gu · Forged at King Xin's altar."
+			return "Information Path Gu · Won at King Xin's refinement platform."
 		_:
 			return ""
 
@@ -192,12 +192,12 @@ static func equip_description(id: String, revised_ward: bool = true) -> String:
 static func synergy_text(family: String, revised_ward: bool = true) -> String:
 	match family:
 		"lunar":
-			return "Moonlight Gu or Strike sets Moon Mark; Moon Edge consumes it for +%d DMG." % MOON_MARK_BONUS
+			return "Moonlight Gu or Strike sets Moon Mark; Moonglow Gu consumes it for +%d DMG." % MOON_MARK_BONUS
 		"ward":
 			var counter := REVISED_COUNTER_BONUS if revised_ward else WARD_COUNTER_BONUS
 			return "Blocking with White Jade Gu readies Counter (+%d Strike DMG)." % counter
 		"brew":
-			return "Use Liquor Worm Gu first so Four Flavor Liquor Worm Gu empowers two Strikes in a row."
+			return "Use Liquor Worm first so Four Flavors Liquor Worm empowers two Strikes in a row."
 		"veil":
-			return "Use Stone Veil Gu first to cut Scale Veil Gu to 1 PE and boost stealth step."
+			return "Use Stealth Rock Gu first to cut Stealth Scales Gu to 1 PE and boost stealth step."
 	return ""

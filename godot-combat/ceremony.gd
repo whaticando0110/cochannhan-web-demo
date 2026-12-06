@@ -21,10 +21,10 @@ const GREEN := ThemeUI.GREEN
 const MUTE := ThemeUI.MUTE
 const BACKDROP := ThemeUI.BG_DEEP
 const TEXT := [
-	"In ancient times, the beasts of Predicament hunted the Human Ancestor everywhere.",
-	"The Human Ancestor traded his youth for Strength Gu, then his middle age for Wisdom Gu.",
-	"When both abandoned him, a tiny Gu came and asked the Human Ancestor to give it a heart.",
-	"The Human Ancestor agreed. Light from Hope Gu drove back the beasts of Predicament.",
+	"In ancient times, beasts called Predicaments hunted Renzu everywhere.",
+	"Renzu traded his youth for Strength Gu, then his middle age for Wisdom Gu.",
+	"When both abandoned him, a tiny Gu came and asked Renzu to give it his heart.",
+	"Renzu agreed. Endless light shone from Hope Gu, driving back the Predicaments.",
 	"Ever since, even in despair, humanity holds a spark of hope to press onward.",
 ]
 const KEYS := {
@@ -55,15 +55,15 @@ var result: Dictionary
 func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	state = Rules.new(fixed_limit)
-	ThemeUI.label(self, "GU YUE MOUNTAIN STRONGHOLD    /    MOON ORCHID CAVE", Rect2(34, 22, 870, 25), 16, CYAN)
-	ThemeUI.label(self, "Aperture Opening Ceremony", Rect2(32, 51, 830, 58), 46, GOLD, true)
+	ThemeUI.label(self, "GU YUE VILLAGE    /    MOON ORCHID CAVE", Rect2(34, 22, 870, 25), 16, CYAN)
+	ThemeUI.label(self, "Awakening Ceremony", Rect2(32, 51, 830, 58), 46, GOLD, true)
 	heading = ThemeUI.label(self, "0 steps  ·  Cross river", Rect2(810, 71, 354, 34), 20, PALE)
 	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	var back := ThemeUI.styled_button(self, "Back", Rect2(1001, 21, 165, 42), func(): back_requested.emit())
 	back.name = "ceremony_back"
 	ThemeUI.label(self, "Aptitude", Rect2(846, 108, 108, 22), 14, MUTE).horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	ThemeUI.styled_panel(self, Rect2(34, 614, 1132, 92), ThemeUI.PANEL_BG, ThemeUI.BORDER_JADE, 4, 1)
-	ThemeUI.label(self, "LEGEND OF HUMAN ANCESTOR", Rect2(50, 623, 270, 24), 14, GOLD)
+	ThemeUI.label(self, "THE LEGENDS OF RENZU", Rect2(50, 623, 320, 24), 14, GOLD)
 	story = ThemeUI.label(self, "Cross the underground river at the shallows to begin the ceremony.", Rect2(50, 650, 1100, 48), 19, PALE)
 	ThemeUI.label(self, "WASD / Arrow keys · Click a tile to move", Rect2(38, 716, 1122, 27), 15, MUTE)
 
@@ -284,9 +284,10 @@ func show_result() -> void:
 	aperture.target = result.sea_pct / 100.0
 	result_panel.add_child(aperture)
 	ThemeUI.label(result_panel, "%s  ·  %d steps" % [result.grade, result.depth], Rect2(242, 102, 348, 34), 24, PALE)
-	ThemeUI.label(result_panel, "Bronze Primeval Sea  %d%%" % result.sea_pct, Rect2(242, 144, 348, 32), 21, CYAN)
+	ThemeUI.label(result_panel, "Green Copper Primeval Sea  %d%%" % result.sea_pct, Rect2(242, 144, 348, 32), 21, CYAN)
 	ThemeUI.label(result_panel, "Starting capacity: %d PE" % result.max_qi, Rect2(242, 186, 348, 30), 18, PALE)
-	ThemeUI.label(result_panel, "Carried: %d primeval stones · %d Vital Leaf" % [result.stones, result.leaves],
+	var leaf_word := "Vitality Leaf" if int(result.leaves) == 1 else "Vitality Leaves"
+	ThemeUI.label(result_panel, "Carried: %d primeval stones · %d %s" % [result.stones, result.leaves, leaf_word],
 		Rect2(242, 226, 348, 44), 16, GREEN)
 	ThemeUI.label(result_panel, result.trait, Rect2(242, 278, 348, 54), 15, MUTE)
 	result_confirm = ThemeUI.styled_button(result_panel, "Begin Journey", Rect2(36, 354, 548, 52), Callable(), true, 20)

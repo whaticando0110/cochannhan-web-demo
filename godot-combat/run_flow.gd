@@ -159,12 +159,12 @@ func show_entry() -> void:
 	train.name = "training_entry"
 	var reborn := run != null and run.phase == "death"
 	text(menu, "Rebirth · Start a New Life" if reborn else "Conquer Qing Mao Mountain", Rect2(92, 86, 1000, 74), 52, GOLD, true)
-	var lead := "Cross Moon Orchid Cave for the Aperture Opening ceremony, collect Gu, refine killer moves, and claim the Three Kings inheritance."
+	var lead := "Cross Moon Orchid Cave for the Awakening Ceremony, collect Gu, refine killer moves, and claim the Three Kings Inheritance."
 	if reborn:
-		lead = "Repeat the Aperture Opening ceremony or keep your past aptitude for a new run."
+		lead = "Repeat the Awakening Ceremony or keep your past aptitude for a new run."
 	text(menu, lead, Rect2(94, 166, 1012, 60), 19, PALE)
 
-	hero_card("huyen-bao", "Black Robe", "Cold black-robed disciple skilled in Moonlight and agility.", HUYEN, 140 if reborn else 274)
+	hero_card("huyen-bao", "Black Robe", "Cold black-robed disciple skilled in Moonlight Gu and agility.", HUYEN, 140 if reborn else 274)
 	hero_card("ao-reu", "Moss Robe", "Calm rogue cultivator skilled in Guard and counterattacks.", REU, 464 if reborn else 618)
 
 	if reborn:
@@ -278,7 +278,7 @@ func draw_run_header(title_text: String, subtitle_text: String, allow_aperture: 
 	text(bar, vit, Rect2(640, 12, 472, 24), 15, PALE).horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 
 	if allow_aperture:
-		var ap_btn := button(bar, "Aperture & Refining", Rect2(676, 40, 248, 40), open_aperture.bind(run.phase == "battle"), true, 16)
+		var ap_btn := button(bar, "Aperture & Refinement", Rect2(676, 40, 248, 40), open_aperture.bind(run.phase == "battle"), true, 16)
 		ap_btn.name = "open_gu_book"
 	var train_btn := button(bar, "Training", Rect2(940, 40, 172, 40), open_training.bind(show_result.bind(false)), false, 16)
 	train_btn.name = "open_training"
@@ -300,10 +300,10 @@ func draw_map_screen(readonly_preview: bool) -> void:
 
 	# Chapter selector tabs
 	var chap_names := {
-		1: "I · Qing Mao",
-		2: "II · Thunder Spring",
-		3: "III · Gu Array",
-		4: "IV · Three Kings",
+		1: "1 · Qing Mao",
+		2: "2 · Thunder Spring",
+		3: "3 · Gu Formation",
+		4: "4 · Three Kings",
 	}
 	for ch in range(1, 5):
 		var active_tab := ch == chapter
@@ -380,8 +380,8 @@ func draw_map_screen(readonly_preview: bool) -> void:
 		], Rect2(14, 42, 292, 26), 15, MUTE)
 	elif sel.type == "tin":
 		var info_box := panel(info_panel, Rect2(20, 184, 320, 82), ThemeUI.PANEL_DARK, ThemeUI.BORDER_JADE)
-		text(info_box, "Refining Trial · Crane King", Rect2(14, 10, 292, 24), 17, CYAN)
-		text(info_box, "Spend your PE to guide flames and win Paper Crane Gu & Crane King Crest.", Rect2(14, 40, 292, 34), 14, MUTE)
+		text(info_box, "Refinement Trial · King Xin", Rect2(14, 10, 292, 24), 17, CYAN)
+		text(info_box, "Spend your PE to guide flames and win Paper Crane Gu & King Xin Crest.", Rect2(14, 40, 292, 34), 14, MUTE)
 	else:
 		var info_box := panel(info_panel, Rect2(20, 184, 320, 82), ThemeUI.PANEL_DARK, ThemeUI.BORDER_JADE)
 		text(info_box, "Rest Stop & Market", Rect2(14, 10, 292, 24), 17, GREEN)
@@ -492,7 +492,7 @@ func draw_camp_screen() -> void:
 		rite_btn.name = "pulse_rite"
 		rite_btn.disabled = run.pulse_rite or run.stones < 8
 
-	text(rest_card, "Tip: Click 'Aperture & Refining' in the top bar to refine Rank II Gu right here at camp!", Rect2(20, 326, 292, 82), 14, CYAN)
+	text(rest_card, "Tip: Click 'Aperture & Refinement' in the top bar to refine Rank 2 Gu right here at camp!", Rect2(20, 326, 292, 82), 14, CYAN)
 
 	var leave_btn := button(rest_card, "Leave Camp", Rect2(20, 514, 292, 52), func():
 		if run.leave_camp():
@@ -533,7 +533,7 @@ func draw_camp_screen() -> void:
 func draw_tin_trial_screen() -> void:
 	menu = make_menu("TinTrialScreen")
 	switch_to(menu)
-	draw_run_header("Misty Refining Terrace", "CRANE KING INHERITANCE · GU REFINING DUEL", false)
+	draw_run_header("Misty Refinement Platform", "KING XIN INHERITANCE · GU REFINEMENT DUEL", false)
 
 	var trial := run.tin_refinement
 	var bench := panel(menu, Rect2(96, 154, 648, 360), ThemeUI.PANEL_BG, CYAN)
@@ -596,7 +596,7 @@ func open_aperture(readonly_equip: bool = false) -> void:
 	drawer.add_child(shade)
 
 	var modal := panel(drawer, Rect2(44, 34, 1112, 692), ThemeUI.PANEL_BG, ThemeUI.BORDER_GOLD)
-	text(modal, "APERTURE · GU POUCH & REFINING", Rect2(26, 18, 700, 38), 28, GOLD, true)
+	text(modal, "APERTURE · GU POUCH & REFINEMENT", Rect2(26, 18, 700, 38), 28, GOLD, true)
 	var close := button(modal, "Close", Rect2(962, 16, 126, 40), func():
 		drawer.queue_free(), true, 16)
 	close.name = "close_aperture"
@@ -611,7 +611,7 @@ func open_aperture(readonly_equip: bool = false) -> void:
 	left.add_child(ap)
 	text(left, "%s · %d%%" % [run.profile.grade, run.profile.sea_pct], Rect2(16, 206, 228, 26), 17, CYAN).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	text(left, ThemeUI.realm_colors(run.realm).name, Rect2(16, 232, 228, 22), 14, GOLD).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	text(left, "HP: %d / %d\nPrimeval Essence: %d / %d\nPrimeval Stones: %d\nVital Leaf: %d\nFour Flavor Wine: %d" % [
+	text(left, "HP: %d / %d\nPrimeval Essence: %d / %d\nPrimeval Stones: %d\nVitality Leaf: %d\nFour Flavors Wine: %d" % [
 		run.hp, Rules.MAX_HP, run.qi, run.max_qi, run.stones, run.leaves, run.wine_sets
 	], Rect2(18, 268, 224, 130), 15, PALE)
 
@@ -670,7 +670,7 @@ func open_aperture(readonly_equip: bool = false) -> void:
 
 	# Right Column: Rank II Refinements & Killer Move Deduction
 	var right := panel(modal, Rect2(736, 72, 350, 594), ThemeUI.PANEL_DARK, ThemeUI.BORDER_JADE)
-	text(right, "REFINING & KILLER MOVES", Rect2(16, 14, 318, 26), 16, GOLD)
+	text(right, "REFINEMENT & KILLER MOVES", Rect2(16, 14, 318, 26), 16, GOLD)
 	var ry2 := 44.0
 	for recipe_id in Gu.RECIPES:
 		var spec: Dictionary = Gu.REFINEMENTS[recipe_id]
@@ -776,12 +776,12 @@ func dropdown(parent: Control, id: String, title: String, items: Array, selected
 
 func training_builds() -> Array:
 	return [
-		["Rank I · Moonlight Gu", "moon", "", "", ""],
-		["Rank II · Moon Path (Moon Link)", "moon_edge", "white_jade", "brew", "moon_link"],
-		["Rank II · Ward (White Light Ward)", "moon", "white_jade", "stone_veil", "white_light"],
-		["Rank III · Liquor Fist", "moon_edge", "jade_skin", "four_flavors", ""],
-		["Rank III · Stealth", "moon_edge", "white_jade", "scale_veil", ""],
-		["Inheritance · Exploding Egg & Dog Control", "exploding_egg", "white_jade", "dog_control", ""],
+		["Rank 1 · Moonlight Gu", "moon", "", "", ""],
+		["Rank 2 · Moon Path (Moon Link)", "moon_edge", "white_jade", "brew", "moon_link"],
+		["Rank 2 · Ward (White Light Ward)", "moon", "white_jade", "stone_veil", "white_light"],
+		["Rank 3 · Liquor Fist", "moon_edge", "jade_skin", "four_flavors", ""],
+		["Rank 3 · Stealth", "moon_edge", "white_jade", "scale_veil", ""],
+		["Inheritance · Exploding Egg & Dog Enslavement", "exploding_egg", "white_jade", "dog_control", ""],
 	]
 
 
@@ -829,7 +829,7 @@ func show_training_setup() -> void:
 
 	var leaf := CheckBox.new()
 	leaf.name = "training_leaf"
-	leaf.text = "Carry 2 Vital Leaves"
+	leaf.text = "Carry 2 Vitality Leaves"
 	leaf.position = Vector2(520, 286)
 	leaf.button_pressed = training_options.leaves > 0
 	card.add_child(leaf)
