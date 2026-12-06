@@ -190,7 +190,8 @@ func draw_chevron(center: Vector2, half_size: Vector2, tone: Color, width: float
 
 
 func draw_aptitude_bar() -> void:
-	var thresholds := [[0, 19], [20, 29], [30, 39], [40, 49]]
+	var thresholds := [[0, 19], [19, 29], [29, 39], [39, 49]]
+	var tier_unlocks: Array[int] = [12, 20, 30, 40]
 	var bar_start := Vector2(964, 115)
 	var seg_width := 46.0
 	var gap := 4.0
@@ -201,10 +202,8 @@ func draw_aptitude_bar() -> void:
 		var low := float(span[0])
 		var high := float(span[1])
 		var ratio := clampf((float(state.depth) - low) / (high - low), 0.0, 1.0)
-		if index == 0 and state.depth < 12:
-			ratio = clampf(float(state.depth) / 12.0, 0.0, 1.0)
 		if ratio > 0.0:
-			var reached_tier := (index == 0 and state.depth >= 12) or (index > 0 and state.depth >= int(span[0]))
+			var reached_tier: bool = state.depth >= tier_unlocks[index]
 			var fill_tone := GOLD if index == 3 and reached_tier else (CYAN if reached_tier else GREEN)
 			draw_rect(Rect2(box.position, Vector2(box.size.x * ratio, box.size.y)), fill_tone)
 		draw_rect(box, Color("#4a6158"), false, 1.0)
