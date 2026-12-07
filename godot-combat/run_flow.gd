@@ -90,7 +90,7 @@ func panel(parent: Control, box: Rect2, tint: Color, border: Color) -> Panel:
 	style.bg_color = tint
 	style.border_color = border
 	style.set_border_width_all(1)
-	style.set_corner_radius_all(6)
+	style.set_corner_radius_all(3)
 	node.add_theme_stylebox_override("panel", style)
 	parent.add_child(node)
 	return node
@@ -125,6 +125,11 @@ func button(parent: Control, value: String, box: Rect2, action: Callable) -> But
 func make_menu() -> Control:
 	var next := Control.new()
 	next.name = "RunMenu"
+	var background := ColorRect.new()
+	background.color = Color("#17231f")
+	background.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	next.add_child(background)
 	return next
 
 
@@ -135,10 +140,10 @@ func hero_card(id: String, title: String, image: Texture2D, x: float) -> void:
 	portrait.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	portrait.position = Vector2(68, 16)
-	portrait.size = Vector2(156, 156)
+	portrait.position = Vector2(93, 27)
+	portrait.size = Vector2(106, 106)
 	card.add_child(portrait)
-	var caption := text(card, title, Rect2(16, 166, 260, 39), 25, GOLD, true)
+	var caption := text(card, title, Rect2(16, 152, 260, 39), 25, GOLD, true)
 	caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var choose := button(card, "Vào Đại điển", Rect2(24, 211, 244, 42), func(): show_ceremony(id))
 	choose.name = id.replace("-", "_")
@@ -259,6 +264,8 @@ func show_result() -> void:
 		"reward":
 			title = "Chọn chiến lợi phẩm"
 			description = "Đã hạ %s. Chọn một món trước khi tới %s." % [floor.enemy, run.stage_at(run.floor + 1).name]
+			if run.version >= Run.EARLY_GU_VERSION:
+				description += " Cổ thưởng tùy mã lượt và lối đi."
 		"rest":
 			title = "Dừng chân trước cửa hang"
 			description = "Còn một khoảng yên tĩnh trước khi vào hang. Chọn một việc để chuẩn bị."
@@ -389,6 +396,9 @@ func show_result() -> void:
 		"kennel_seven_cleared":
 			title = "Vượt vòng bảy Khuyển Vương"
 			description = "Đã vượt khe phục kích. Chó sống sót giữ nguyên thương thế."
+		"kennel_eight_cleared":
+			title = "Vượt vòng tám Khuyển Vương"
+			description = "Đã mở cả hai lối ở ngã ba. Chó sống sót giữ nguyên thương thế."
 		"waypoint":
 			title = "Dừng chân bên Suối Sấm" if run.floor == Run.RIDGE_FLOOR else "Dừng chân dưới Hẻm Đá"
 			description = "Chọn một điểm dừng. Có thể xem trước chi phí và tài nguyên khi rời đi."
@@ -557,7 +567,7 @@ func show_result() -> void:
 			var enter := button(menu, "Vào vòng hai", Rect2(432, 480, 310, 54), advance_kennel.bind("second"))
 			enter.name = "enter_kennel_two"
 			enter.grab_focus()
-		elif run.phase in ["kennel_two_cleared", "kennel_three_cleared", "kennel_four_cleared", "kennel_five_cleared", "kennel_six_cleared", "kennel_seven_cleared"]:
+		elif run.phase in ["kennel_two_cleared", "kennel_three_cleared", "kennel_four_cleared", "kennel_five_cleared", "kennel_six_cleared", "kennel_seven_cleared", "kennel_eight_cleared"]:
 			var pack := run.battle as Run.Pack
 			var rows: PackedStringArray = []
 			for id in pack.living_dogs(true):
@@ -597,6 +607,14 @@ func show_result() -> void:
 				var enter := button(menu, "Vào Khe đá Hàm Sói", Rect2(432, 480, 338, 54), advance_kennel.bind("seventh"))
 				enter.name = "enter_kennel_seven"
 				enter.grab_focus()
+			elif run.phase == "kennel_seven_cleared":
+				text(menu, "Vòng tám · Qua hai lối đá trước khi chó dự bị thức dậy.", Rect2(96, 411, 1008, 40), 18)
+				var enter := button(menu, "Vào " + str(Run.KENNEL_EIGHT.name),
+					Rect2(432, 480, 338, 54), advance_kennel.bind("enter_eight"))
+				enter.name = "enter_kennel_eight"
+				enter.grab_focus()
+			elif run.phase == "kennel_eight_cleared":
+				text(menu, "Bạn đã đến vòng cuối hiện có trong bản thử.", Rect2(96, 411, 1008, 40), 18)
 	status = text(menu, "", Rect2(96, 713 if run.phase == "shop" else 674, 1000, 42), 17, PALE)
 	report_save_problem()
 
@@ -1195,6 +1213,8 @@ func advance_kennel(step: String) -> void:
 			changed = run.enter_kennel_six()
 		"seventh":
 			changed = run.enter_kennel_seven()
+		"enter_eight":
+			changed = run.enter_kennel_eight()
 		_:
 			changed = run.enter_kennel_four(step)
 	if changed:
@@ -1445,9 +1465,12 @@ func draw_routes() -> void:
 			benefit += "\nCó món tăng sức chứa chân nguyên."
 		elif run.version >= 3:
 			benefit += "\nCó thể nhận Sinh Cơ Diệp sau trận."
-		text(card, benefit, Rect2(24, 164, 441, 57), 18, GREEN if not elite else GOLD)
+		if run.version >= Run.EARLY_GU_VERSION:
+			benefit += "\nCổ có thể chọn sau trận: " + str(Run.REWARD_NAMES[Run.ROUTE_GU_OFFERS[id]])
+		var route_benefit := text(card, benefit, Rect2(24, 150, 441, 84), 18, GREEN if not elite else GOLD)
+		route_benefit.name = "route_benefit_" + str(id)
 		var choose := button(card, "Chọn tuyến tinh anh" if elite else "Đi qua khe đá",
-			Rect2(23, 231, 444, 45), choose_route.bind(id))
+			Rect2(23, 242, 444, 45), choose_route.bind(id))
 		choose.name = id
 		i += 1
 	draw_vitals(621)
@@ -1457,16 +1480,18 @@ func draw_rewards() -> void:
 	var options: Dictionary = run.reward_options()
 	var i := 0
 	var width := (1008.0 - 15.0 * (options.size() - 1)) / options.size()
+	var title_size := 24 if options.size() > 4 else 27
+	var delta_size := 16 if options.size() > 4 else 18
 	for id in options:
 		var option: Array = options[id]
 		var preview: Dictionary = run.reward_preview(id)
 		var card := panel(menu, Rect2(96 + i * (width + 15), 316, width, 269), Color("#1a2b25"), Color("#586c54"))
 		var inner := width - 36
-		text(card, option[0], Rect2(18, 18, inner, 66), 27, GOLD, true)
-		text(card, option[1], Rect2(18, 94, inner, 54), 17)
-		var delta := text(card, reward_delta(id, preview), Rect2(18, 160, inner, 44), 18, GREEN)
+		text(card, option[0], Rect2(18, 18, inner, 66), title_size, GOLD, true)
+		text(card, option[1], Rect2(18, 85, inner, 64), 17)
+		var delta := text(card, reward_delta(id, preview), Rect2(18, 162, inner, 48), delta_size, GREEN)
 		delta.name = id + "_delta"
-		var choose := button(card, "Nhận", Rect2(18, 207, inner, 44), choose_reward.bind(id))
+		var choose := button(card, "Nhận", Rect2(18, 217, inner, 44), choose_reward.bind(id))
 		choose.name = id
 		i += 1
 	draw_vitals(606)
@@ -1483,7 +1508,13 @@ func reward_delta(id: String, preview: Dictionary) -> String:
 		"expand":
 			return "Sức chứa %d → %d" % [run.battle.max_qi, preview.max_qi]
 		"jade_skin":
-			return "Mở lệnh Ngọc Bì cho lượt chơi"
+			return "Mở lệnh Ngọc Bì ở phím 5"
+		"brew":
+			return "+%d CN · %d lần/trận · phím 7" % [Gu.BREW_QI, Gu.BREW_CHARGES]
+		"stone_veil":
+			return "Lần đi kế tiếp: 3 ô · phím 7"
+		"small_light", "white_boar":
+			return "Sổ Cổ %d → %d" % [run.owned_gu.get(id, 0), run.owned_gu.get(id, 0) + 1]
 		"vital_leaf":
 			return "Số lá %d → %d" % [run.battle.leaves, preview.leaves]
 	return ""

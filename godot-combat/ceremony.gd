@@ -5,7 +5,6 @@ signal back_requested
 
 const Rules = preload("res://awakening_rules.gd")
 const Aperture = preload("res://aperture.gd")
-const CAVE = preload("res://assets/cave-tiles.png")
 const FLOWERS = preload("res://assets/nguyet-lan-tiles.png")
 const HOPE_ART = preload("res://assets/hy-vong-gu.png")
 const SPRING = preload("res://assets/cave-spring.png")
@@ -16,6 +15,15 @@ const TILE := 51.0
 const GOLD := Color("#f1d89f")
 const CYAN := Color("#91d8db")
 const PALE := Color("#d0e0d6")
+const GREEN := Color("#a9e2bb")
+const MUTE := Color("#95a89d")
+const BACKDROP := Color("#17231f")
+const ROCK_DARK := Color("#121b19")
+const PATH_BANK := Color("#23342f")
+const PATH_LANE := Color("#283f35")
+const PATH_SIDE := Color("#21342c")
+const WATER_COLOR := Color("#1e404e")
+const FORD_COLOR := Color("#365047")
 const TEXT := [
 	"Thuở hoang sơ, bầy thú Khốn Cảnh săn đuổi Nhân Tổ khắp mọi nẻo.",
 	"Nhân Tổ đổi tuổi trẻ lấy Sức Mạnh Cổ, rồi đổi tuổi trung niên lấy Trí Tuệ Cổ.",
@@ -52,15 +60,16 @@ func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	state = Rules.new(fixed_limit)
 	add_text("CỔ NGUYỆT SƠN TRẠI    /    HANG NGUYỆT LAN", Rect2(34, 22, 870, 25), 16, CYAN)
-	add_text("Đại điển Khai Khiếu", Rect2(32, 52, 830, 64), 49, GOLD, true)
-	heading = add_text("Độ sâu  0 bước", Rect2(850, 71, 310, 42), 20, PALE)
+	add_text("Đại điển Khai Khiếu", Rect2(32, 51, 830, 58), 46, GOLD, true)
+	heading = add_text("0 bước  ·  Qua sông", Rect2(830, 71, 330, 34), 20, PALE)
 	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	var back := add_button(self, "Quay lại", Rect2(1001, 21, 165, 42))
 	back.pressed.connect(func(): back_requested.emit())
+	add_text("Tư chất", Rect2(846, 108, 108, 22), 14, MUTE).horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	add_text("NHÂN TỔ TRUYỆN", Rect2(38, 623, 270, 24), 15, GOLD)
 	story = add_text("Qua sông ngầm ở đoạn nước nông để bắt đầu nghi lễ.", Rect2(38, 650, 1126, 46), 19, PALE)
 	story.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	add_text("WASD / Phím mũi tên · Bấm một ô để tự đi", Rect2(38, 716, 1122, 27), 15, PALE)
+	add_text("WASD / Phím mũi tên · Bấm một ô để tự đi", Rect2(38, 716, 1122, 27), 15, MUTE)
 
 
 func add_text(text: String, bounds: Rect2, font_size: int, tint: Color, serif: bool = false, parent: Control = null) -> Label:
@@ -106,6 +115,10 @@ func advance(point: Vector2i) -> void:
 	var rank := " · %s" % profile.grade if not profile.is_empty() else ""
 	if state.depth == 10 or state.depth == 11:
 		rank = " · Đinh đẳng"
+	elif state.depth == 0:
+		rank = " · Qua sông"
+	elif rank.is_empty():
+		rank = " · Cần 12 bước"
 	heading.text = "%d bước%s" % [state.depth, rank]
 	var line := -1
 	if state.depth >= 34:
@@ -168,56 +181,109 @@ func tile_art(atlas: Texture2D, src: Vector2, atlas_size: float, point: Vector2,
 	draw_texture_rect_region(atlas, Rect2(point, Vector2.ONE * span), Rect2(src * atlas_size, Vector2.ONE * atlas_size), tint)
 
 
+func draw_chevron(center: Vector2, half_size: Vector2, tone: Color, width: float = 2.0) -> void:
+	draw_polyline(PackedVector2Array([
+		center + Vector2(-half_size.x, -half_size.y),
+		center + Vector2(half_size.x, 0.0),
+		center + Vector2(-half_size.x, half_size.y),
+	]), tone, width, true)
+
+
+func draw_aptitude_bar() -> void:
+	var thresholds := [[0, 19], [19, 29], [29, 39], [39, 49]]
+	var tier_unlocks: Array[int] = [12, 20, 30, 40]
+	var bar_start := Vector2(964, 115)
+	var seg_width := 46.0
+	var gap := 4.0
+	for index in range(thresholds.size()):
+		var span: Array = thresholds[index]
+		var box := Rect2(bar_start + Vector2((seg_width + gap) * index, 0), Vector2(seg_width, 7))
+		draw_rect(box, Color("#20302b"))
+		var low := float(span[0])
+		var high := float(span[1])
+		var ratio := clampf((float(state.depth) - low) / (high - low), 0.0, 1.0)
+		if ratio > 0.0:
+			var reached_tier: bool = state.depth >= tier_unlocks[index]
+			var fill_tone := GOLD if index == 3 and reached_tier else (CYAN if reached_tier else GREEN)
+			draw_rect(Rect2(box.position, Vector2(box.size.x * ratio, box.size.y)), fill_tone)
+		draw_rect(box, Color("#4a6158"), false, 1.0)
+
+
 func draw_map() -> void:
+	draw_rect(Rect2(Vector2.ZERO, size), BACKDROP)
+	draw_aptitude_bar()
 	var offset := camera()
 	var first := floori(offset / TILE)
 	var last := mini(Rules.WIDTH - 1, ceili((offset + BOARD.size.x) / TILE))
 	for y in range(Rules.HEIGHT):
 		for x in range(first, last + 1):
 			var p := BOARD.position + Vector2(x * TILE - offset, y * TILE)
-			var v := (x * 13 + y * 11 + x * y) % 12
+			var rect := Rect2(p, Vector2.ONE * TILE)
+			var even := (x + y) % 2 == 0
 			var cell := Vector2i(x, y)
-			var src: Vector2
-			match Rules.terrain(cell):
-				"bank": src = Vector2(v % 3, 1)
-				"ford": src = Vector2(x + 2, 1)
-				"water": src = Vector2(3 + v % 2, 1)
-				"garden": src = Vector2(4 + v % 2 if y == 4 else v % 4, 2)
-				_: src = Vector2(v % 3, 0)
-			tile_art(CAVE, src, 32, p, TILE)
-			if y in [1, 7]:
-				tile_art(CAVE, Vector2(3 + v % 3 if y == 1 else 6 + v % 2, 0), 32, p, TILE)
-			if Rules.terrain(cell) == "garden" and x < 55 and (y != 4 or v % 2 == 0):
-				tile_art(FLOWERS, Vector2(v % 4, 0), 32, p + Vector2(4 + v, v % 4), TILE * (.70 if y == 4 else .91))
-				if y != 4 and v > 4:
-					tile_art(FLOWERS, Vector2((v + 1) % 4, 0), 32, p + Vector2(20, 13), TILE * .65)
+			var kind := Rules.terrain(cell)
+			match kind:
+				"bank":
+					draw_rect(rect, PATH_BANK.lightened(.025) if even else PATH_BANK)
+					draw_rect(rect, Color("#6e857a2e"), false)
+				"ford":
+					draw_rect(rect, FORD_COLOR.lightened(.03) if even else FORD_COLOR)
+					draw_line(p, p + Vector2(TILE, 0), Color("#88b7a4"), 2.0)
+					draw_line(p + Vector2(0, TILE), p + Vector2(TILE, TILE), Color("#88b7a4"), 2.0)
+					draw_chevron(rect.get_center(), Vector2(4, 6), Color("#a9e2bb9c"), 2.0)
+				"water":
+					draw_rect(rect, WATER_COLOR)
+					draw_rect(rect, Color("#49768740"), false)
+					var mid := rect.get_center()
+					for dy in [-7.0, 7.0]:
+						draw_line(mid + Vector2(-13, dy), mid + Vector2(13, dy), Color("#69aec2"), 2.0)
+				"garden":
+					var ground := PATH_LANE if y == 4 else PATH_SIDE
+					draw_rect(rect, ground.lightened(.02) if even else ground)
+					draw_rect(rect, Color("#6e857a2b"), false)
+					if x > 6 and x < 55 and y in [2, 6] and (x * 5 + y * 3) % 4 == 0:
+						var accent := TILE * 0.62
+						tile_art(FLOWERS, Vector2((x + y) % 4, 0), 32,
+							p + Vector2((TILE - accent) * .5, TILE - accent - 3.0), accent, Color(0.74, 0.86, 0.84, 0.55))
+				_:
+					draw_rect(rect, ROCK_DARK)
+					if y == 1:
+						draw_line(p + Vector2(0, TILE), p + Vector2(TILE, TILE), Color("#4b635a"), 2.0)
+					elif y == 7:
+						draw_line(p, p + Vector2(TILE, 0), Color("#4b635a"), 2.0)
 			if cell in Rules.HOPE and cell not in state.gathered:
-				var fly := p + Vector2(23 + sin(time * 3 + x) * 8, 15 + cos(time * 4 + x) * 9)
-				draw_circle(fly, 15, Color("#87ddd14c"))
+				draw_rect(rect.grow(-4), Color("#91d8db70"), false, 1.5)
+				var hover := sin(time * 3.0 + x) * 2.0
+				var fly := rect.get_center() + Vector2(0.0, hover)
 				tile_art(HOPE_ART, Vector2(floori(time * 8) % 4, 0), 16, fly - Vector2(13, 13), 26)
 	if last >= 55:
 		draw_texture_rect(SPRING, Rect2(BOARD.position + Vector2(55 * TILE - offset, 2 * TILE), Vector2(2, 5) * TILE), false)
+	elif not state.finished() and result_panel == null:
+		draw_chevron(Vector2(BOARD.end.x - 16.0, BOARD.position.y + 4.5 * TILE), Vector2(5, 8), Color("#a9e2bb75"), 2.0)
+	if not route.is_empty():
+		for step_index in range(route.size()):
+			var step_center := BOARD.position + (Vector2(route[step_index]) + Vector2(.5, .5)) * TILE - Vector2(offset, 0)
+			if step_index == route.size() - 1:
+				draw_colored_polygon(PackedVector2Array([
+					step_center + Vector2(0, -5), step_center + Vector2(5, 0),
+					step_center + Vector2(0, 5), step_center + Vector2(-5, 0),
+				]), GREEN)
+			else:
+				draw_circle(step_center, 2.5, Color("#a9e2bb66"))
 	var center := BOARD.position + (world_point + Vector2(.5, .5)) * TILE - Vector2(offset, 0)
-	draw_set_transform(center + Vector2(0, 14), 0, Vector2(1, .28))
-	draw_circle(Vector2.ZERO, 18, Color("#061512c7"))
+	draw_set_transform(center + Vector2(0, 14), 0, Vector2(1, .30))
+	draw_circle(Vector2.ZERO, 16.0, Color("#090f0bb8"))
+	draw_arc(Vector2.ZERO, 16.0, 0, TAU, 24, GREEN, 1.5, true)
 	draw_set_transform(center, 0, Vector2(facing, 1))
 	var anim := mini(7, floori(8.0 * (1 - remaining / duration))) if remaining > 0 else 0
 	tile_art(REU if hero_id == "ao-reu" else HERO, Vector2(anim, 0), 64, Vector2(-50, -72), 100)
 	draw_set_transform(Vector2.ZERO)
-	for i in range(state.gathered.size()):
-		var orbit := Vector2.from_angle(time * 2.3 + i * TAU / state.gathered.size())
-		var fly := center + Vector2(orbit.x * 33, orbit.y * 17 - 16)
-		tile_art(HOPE_ART, Vector2(floori(time * 8 + i) % 4, 0), 16, fly - Vector2(9, 9), 18)
 	if convergence > 0.0 and result_panel == null:
 		var progress := clampf(convergence / .62, 0, 1)
-		draw_circle(center - Vector2(0, 12), 18 + 37 * progress, Color("#b8edc924"))
-		for i in range(13):
-			var heading_angle := i * TAU / 13.0 + progress * 1.8
-			var fly := center - Vector2(0, 12) + Vector2.from_angle(heading_angle) * lerpf(104, 4, progress)
-			tile_art(HOPE_ART, Vector2((floori(time * 8) + i) % 4, 0), 16, fly - Vector2(10, 10), 20)
-	draw_rect(Rect2(0, BOARD.position.y, BOARD.position.x, BOARD.size.y), Color("#0b1210"))
-	draw_rect(Rect2(BOARD.end.x, BOARD.position.y, 34, BOARD.size.y), Color("#0b1210"))
-	draw_rect(BOARD, Color("#50766c"), false, 2)
+		draw_arc(center - Vector2(0, 22), 14.0 + 26.0 * progress, 0, TAU, 36, Color(CYAN, 1.0 - progress * 0.35), 1.5, true)
+	draw_rect(Rect2(0, BOARD.position.y, BOARD.position.x, BOARD.size.y), BACKDROP)
+	draw_rect(Rect2(BOARD.end.x, BOARD.position.y, 34, BOARD.size.y), BACKDROP)
+	draw_rect(BOARD, Color("#65756b"), false, 1)
 
 
 func _draw() -> void:
@@ -230,17 +296,17 @@ func show_result() -> void:
 	held.clear()
 	route.clear()
 	var shade := ColorRect.new()
-	shade.color = Color("#0b1513bf")
+	shade.color = Color("#0c1412cc")
 	shade.size = size
 	add_child(shade)
 	result_panel = Panel.new()
 	result_panel.position = Vector2(306, 177)
 	result_panel.size = Vector2(588, 409)
 	var box := StyleBoxFlat.new()
-	box.bg_color = Color("#152b27")
-	box.border_color = GOLD
+	box.bg_color = Color("#162822")
+	box.border_color = Color("#c8b282")
 	box.set_border_width_all(1)
-	box.set_corner_radius_all(7)
+	box.set_corner_radius_all(3)
 	result_panel.add_theme_stylebox_override("panel", box)
 	add_child(result_panel)
 	add_text("Không Khiếu đã mở", Rect2(34, 26, 524, 52), 37, GOLD, true, result_panel)

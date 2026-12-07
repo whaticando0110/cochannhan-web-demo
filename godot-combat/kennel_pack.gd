@@ -58,6 +58,14 @@ const CHARGE_PERIOD := 3
 const CHARGE_RANGE := 3
 const CHARGE_DAMAGE := 7
 
+const FORK_BOARD := [
+	{"rocks": [8, 11, 12, 15, 19, 20, 27, 28, 32, 39], "wild": [16, 23, 2, 6]},
+	{"rocks": [11, 12, 14, 19, 20, 24, 27, 28, 33, 39], "wild": [17, 23, 1, 5]},
+	{"rocks": [9, 11, 12, 15, 19, 20, 27, 28, 32, 38], "wild": [16, 22, 0, 7]},
+]
+const FORK_FORMATION := [35, 34, 36]
+const FORK_RESERVE_TURN := 4
+
 var round_number := 2
 var first_wild_id := 1
 var dogs: Array[Dictionary] = []
@@ -78,6 +86,8 @@ func _init(vitals: Dictionary = {}, layout: int = 0) -> void:
 		boards = COVER_BOARD
 	elif round_number == 7:
 		boards = CHARGE_BOARD
+	elif round_number == 8:
+		boards = FORK_BOARD
 	var board: Dictionary = boards[layout]
 	super({"hp": vitals.get("hp", MAX_HP), "qi": vitals.get("qi", MAX_QI),
 		"max_qi": vitals.get("max_qi", MAX_QI), "rocks": board.rocks,
@@ -90,6 +100,8 @@ func _init(vitals: Dictionary = {}, layout: int = 0) -> void:
 			formation = RIDGE_FORMATIONS[vitals.formation]
 		elif round_number in [6, 7]:
 			formation = COVER_FORMATION
+		elif round_number == 8:
+			formation = FORK_FORMATION
 		hero = formation[0]
 		gu_left = vitals.get("gu_left", 0)
 		var companions: Array = vitals.get("companions", [])
@@ -99,11 +111,14 @@ func _init(vitals: Dictionary = {}, layout: int = 0) -> void:
 		first_wild_id = companions.size()
 		if companions.size() == 2:
 			bound_id = 1
+		var active_dogs := 2 if round_number in [3, 8] else 3
 		for index in range(board.wild.size()):
-			var injury := index >= (2 if round_number == 3 else 3)
+			var injury := index >= active_dogs
 			var wake := 3 + (index % 2) if injury else 1
 			if round_number == 5 and injury:
 				wake = RESERVE_TURN
+			elif round_number == 8 and injury:
+				wake = FORK_RESERVE_TURN + index - active_dogs
 			dogs.append({"cell": board.wild[index], "hp": 8 if injury else DOG_HP, "max_hp": DOG_HP,
 				"allied": false, "wake_turn": wake})
 	else:

@@ -12,18 +12,23 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
-	var center := size / 2
-	draw_circle(center, 80, Color("#80c3b31e"), true, -1, true)
-	draw_circle(center, 71, Color("#101e25"), true, -1, true)
-	var horizon := 70.0 - fill * 140
-	for y in range(ceili(horizon), 70):
-		var span := sqrt(maxf(0, 70 * 70 - y * y))
-		var depth := clampf((y - horizon) / 110.0, 0, 1)
-		var shade := Color("#61b096").lerp(Color("#1a3b3c"), depth)
-		if y % 7 < 2:
-			shade = shade.lightened(.1 + sin(y + elapsed * 2) * .07)
-		draw_line(center + Vector2(-span, y), center + Vector2(span, y), shade, 1.4)
-	var breadth := sqrt(maxf(0, 70.0 * 70 - horizon * horizon))
-	draw_line(center + Vector2(-breadth, horizon), center + Vector2(breadth, horizon), Color("#bdeedc"), 2.0, true)
-	draw_arc(center, 72, 0, TAU, 100, Color("#aeece1"), 4, true)
-	draw_arc(center, 75, 0, TAU, 100, Color("#defaf0"), 1.5, true)
+	var center := size / 2.0
+	var radius := 70.0
+	draw_circle(center, radius, Color("#111d20"), true, -1, true)
+	var clamped := clampf(fill, 0.0, 1.0)
+	if clamped > 0.0:
+		var horizon := radius - clamped * radius * 2.0
+		var dy := clampf(horizon, -radius, radius)
+		var theta := asin(clampf(dy / radius, -1.0, 1.0))
+		var points := PackedVector2Array()
+		var steps := 40
+		for index in range(steps + 1):
+			var angle := lerpf(theta, PI - theta, float(index) / float(steps))
+			points.append(center + Vector2(cos(angle), sin(angle)) * radius)
+		if points.size() >= 3:
+			draw_colored_polygon(points, Color("#37826f"))
+		if clamped < 0.995:
+			var breadth := sqrt(maxf(0.0, radius * radius - dy * dy))
+			if breadth > 1.0:
+				draw_line(center + Vector2(-breadth, dy), center + Vector2(breadth, dy), Color("#bdeedc"), 2.0, true)
+	draw_arc(center, 71.0, 0.0, TAU, 72, Color("#a9d6c6"), 2.5, true)

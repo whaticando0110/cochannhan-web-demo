@@ -175,6 +175,94 @@ func check_third_save() -> void:
 	check(not fresh.battle.jade_skin and fresh.battle.leaves == 0, "A new run inherited Gu")
 
 
+func check_early_gu_rewards() -> void:
+	var early_moons := [["moon", -1], ["moon", -1], ["ravine"]]
+	for pair in [[0, "jade_skin"], [9, "brew"], [18, "stone_veil"]]:
+		var saved := {"version": Run.EARLY_GU_VERSION, "hero": "huyen-bao", "depth": 40,
+			"seed": pair[0], "journal": early_moons.duplicate(true)}
+		var selected: String = pair[1]
+		var run: RefCounted = Run.restore(saved)
+		check(run != null, "Could not load early Gu reward")
+		if run == null:
+			continue
+		var offered: Array = run.reward_options().keys().filter(func(id): return Run.EARLY_GU_OFFERS.has(id))
+		check(offered == [selected], "Early Gu did not match its seed")
+		check(run.reward_preview(selected).size() > 0 and run.owned_gu.get(selected, 0) == 0,
+			"Preview changed the Gu inventory")
+		check(run.reward(selected) and not run.reward(selected) and run.owned_gu.get(selected, 0) == 1,
+			"Early Gu must be acquired exactly once")
+		var reloaded: RefCounted = Run.restore(run.snapshot())
+		check(reloaded != null and reloaded.battle.moon_equipped and reloaded.owned_gu.get(selected, 0) == 1
+			and reloaded.battle.starter_gu == ("moon" if selected == "jade_skin" else selected),
+			"Journal did not preserve the acquired Gu or Nguyệt Quang")
+		check(not run.perform(selected).has("error"), "Awarded Gu is missing its battle action")
+		var replay: RefCounted = Run.restore(run.snapshot())
+		check(replay != null and replay.battle.qi == run.battle.qi and replay.battle.turn == run.battle.turn,
+			"Reload did not replay the early Gu action")
+
+	var legacy := {"version": 29, "hero": "huyen-bao", "depth": 40, "seed": 9, "journal": early_moons.duplicate(true)}
+	var old_run: RefCounted = Run.restore(legacy)
+	check(old_run != null and old_run.reward_options().has("jade_skin") and not old_run.reward_options().has("brew"),
+		"An existing v29 journal must retain its original Gu reward")
+	for version_number in [29, Run.EARLY_GU_VERSION]:
+		var fork := {"version": version_number, "hero": "huyen-bao", "depth": 12, "seed": 0,
+			"journal": [["moon", -1], ["moon", -1], ["ravine"], ["refine"], ["move", 19], ["move", 28],
+				["strike", -1], ["strike", -1], ["moon", -1]]}
+		var run: RefCounted = Run.restore(fork)
+		check(run != null and run.phase == "reward", "Could not replay the Khe đá reward checkpoint")
+		if run == null:
+			continue
+		check(run.reward_options().has("small_light") == (version_number == Run.EARLY_GU_VERSION),
+			"Tiểu Quang reward must be restricted to the new rules")
+		if version_number == Run.EARLY_GU_VERSION:
+			check(not run.reward_options().has("white_boar") and run.reward("small_light"),
+				"The Khe đá reward must grant Tiểu Quang and exclude Bạch Thỉ")
+			var reloaded: RefCounted = Run.restore(run.snapshot())
+			check(reloaded != null and reloaded.owned_gu.small_light == 1 and reloaded.phase == "rest",
+				"Route ingredient did not survive replay")
+
+	var elite_save := {"version": Run.EARLY_GU_VERSION, "hero": "huyen-bao", "depth": 40, "seed": 9,
+		"journal": [["moon", -1], ["moon", -1], ["elite"], ["brew"], ["brew", -1],
+			["moon", -1], ["moon", -1], ["guard", -1], ["moon", -1]]}
+	var elite: RefCounted = Run.restore(elite_save)
+	check(elite != null and elite.phase == "reward", "Could not replay the elite route with Tửu Trùng")
+	if elite != null:
+		check(not elite.reward_options().has("small_light") and elite.reward("white_boar"),
+			"The elite route must grant Bạch Thỉ and exclude Tiểu Quang")
+		var reloaded: RefCounted = Run.restore(elite.snapshot())
+		check(reloaded != null and reloaded.owned_gu.white_boar == 1 and reloaded.battle.starter_gu == "brew",
+			"Elite ingredient replay lost the early Cổ or the selected Bạch Thỉ")
+
+
+func play_early_gu_reward() -> void:
+	for pair in [[9, "brew"], [18, "stone_veil"]]:
+		var saved := {"version": Run.EARLY_GU_VERSION, "hero": "huyen-bao", "depth": 40,
+			"seed": pair[0], "journal": [["moon", -1], ["moon", -1]]}
+		var selected: String = pair[1]
+		flow.run = Run.restore(saved)
+		check(flow.run != null and flow.run.phase == "route", "Early Gu selection checkpoint failed")
+		if flow.run == null:
+			return
+		flow.show_run()
+		for route_id: String in Run.ROUTE_GU_OFFERS:
+			var benefit := flow.find_child("route_benefit_" + route_id, true, false) as Label
+			var gu_name: String = Run.REWARD_NAMES[Run.ROUTE_GU_OFFERS[route_id]]
+			check(benefit != null and benefit.text.contains(gu_name), "Route does not preview its Gu reward")
+		await click_button("elite")
+		await capture("godot-v30-thuong-%s.png" % selected)
+		await click_button(selected)
+		check(flow.current.actions.has("moon") and flow.current.actions.has(selected),
+			"The regular combat HUD must show both Cổ")
+		if not flow.current.actions.has(selected):
+			continue
+		check(flow.current.actions[selected].text.begins_with("7"), "The new Cổ must advertise key 7")
+		await shoot(KEY_7)
+		check(flow.run.journal.back() == [selected, -1], "Key 7 did not activate the selected Cổ")
+		await launch()
+		check(flow.run.battle.starter_gu == selected and flow.current.actions.has("moon"),
+			"Reopening the run did not restore both combat actions")
+
+
 func check_rank_two_gu() -> void:
 	var lunar := Rules.new({"refined_gu": "moon_edge", "wolf_hp": 110, "qi": 7, "max_qi": 7})
 	var sneak := Rules.new({"refined_gu": "moon_edge", "moon_equipped": false, "jade_skin": true, "qi": 3})
@@ -213,7 +301,7 @@ func check_rank_two_gu() -> void:
 func play_rank_two() -> void:
 	check(flow.run.version == 3 and flow.run.can_begin_chapter(), "v3 victory did not expose rank two")
 	await click_button("chapter_two")
-	check(flow.run.version == Run.CURRENT_VERSION and flow.run.phase == "refinement", "Opening the workshop did not upgrade/save the run")
+	check(flow.run.version == Run.KENNEL_EIGHT_VERSION and flow.run.phase == "refinement", "Opening the workshop did not preserve the legacy reward rules")
 	await launch()
 	check(flow.run.phase == "refinement" and not flow.run.equip_build("wrong", "moon"), "Reload lost the workshop or accepted an unknown Gu")
 	await capture("godot-rank2-bo-co.png")
@@ -1555,6 +1643,7 @@ func play_kennel_four() -> void:
 		await play_kennel_five(id)
 		await play_kennel_six(id)
 		await play_kennel_seven(id)
+		await play_kennel_eight(id)
 
 
 func play_kennel_five(formation: String) -> void:
@@ -1732,6 +1821,73 @@ func play_kennel_seven(formation: String) -> void:
 	check(flow.run.phase == "kennel_seven_cleared" and flow.run.battle.dogs == survivors,
 		"Both routes must win and reconstruct the surviving pack after reload")
 	await capture("godot-v28-vuot-vong-bay-%s.png" % formation)
+
+
+func play_kennel_eight(formation: String) -> void:
+	var previous := flow.run.battle as Pack
+	var checkpoint: Dictionary = flow.run.snapshot().duplicate(true)
+	var legacy := Run.restore(checkpoint) as Run
+	check(legacy != null and legacy.version == Run.KENNEL_SEVEN_VERSION
+		and legacy.phase == "kennel_seven_cleared", "The v28 result must restore without upgrading before entering round eight")
+	await click_button("enter_kennel_eight")
+	await launch()
+	var pack := flow.run.battle as Pack
+	check(flow.run.version == Run.KENNEL_EIGHT_VERSION and flow.run.floor == Run.KENNEL_EIGHT_FLOOR
+		and pack.round_number == 8 and pack.hp == previous.hp and pack.qi == previous.qi and pack.max_qi == previous.max_qi
+		and pack.gu_left == previous.gu_left and pack.unavailable("moon").contains("phong cấm"),
+		"Round eight must keep the party's vitals, Gu and restrictions")
+	if pack.round_number != 8:
+		return
+	for index in range(pack.first_wild_id):
+		check(pack.dogs[index].hp == previous.dogs[index].hp and pack.dogs[index].max_hp == previous.dogs[index].max_hp,
+			"The fork must retain the exact health of each dog")
+	var invalid_header: Dictionary = flow.run.snapshot().duplicate(true)
+	invalid_header.version = Run.KENNEL_SEVEN_VERSION
+	check(Run.restore(invalid_header) == null and not flow.run.enter_kennel_eight(),
+		"A v28 header cannot carry a round eight entry or enter the fork twice")
+	await capture("godot-v29-nga-ba-vach-da-%s.png" % formation)
+	await play_commands([[KEY_2, 26], [KEY_5, 17], [KEY_5, 2]])
+	var dogs := pack.dogs.duplicate(true)
+	var forecast := pack.intent.duplicate(true)
+	await launch()
+	pack = flow.run.battle as Pack
+	check(pack.turn == Pack.FORK_RESERVE_TURN and pack.dogs == dogs and pack.intent == forecast,
+		"Restarting on the first reserve turn must replay positions, HP and announced orders")
+	await play_commands([[KEY_2, 3], [KEY_5, 5], [KEY_5, 5], [KEY_5, 5], [KEY_5, 3]])
+	var survivors := pack.dogs.duplicate(true)
+	await launch()
+	check(flow.run.phase == "kennel_eight_cleared" and flow.run.battle.dogs == survivors,
+		"Both campaigns must reach a restorable round eight result")
+	await capture("godot-v29-vuot-vong-tam-%s.png" % formation)
+
+
+func check_kennel_eight_rules() -> void:
+	var profile := Awakening.profile_for("huyen-bao", 12)
+	var companions := [{"hp": 0, "max_hp": 32}, {"hp": 6, "max_hp": 18}]
+	for seed in range(Pack.FORK_BOARD.size()):
+		var run := Run.new(profile, seed, Run.KENNEL_SEVEN_VERSION)
+		check(not run.enter_kennel_eight(), "Round eight must open only after round seven")
+		run.battle = Pack.new({"round": 7, "hp": 13, "companions": companions})
+		run.phase = "kennel_seven_cleared"
+		check(run.enter_kennel_eight(), "The fork must accept a single surviving ally")
+		var pack := run.battle as Pack
+		check(pack.rocks == Pack.FORK_BOARD[seed].rocks and pack.hero == Pack.FORK_FORMATION[0]
+			and pack.living_dogs(true) == [1] and pack.dogs[0].hp == 0 and pack.dogs[0].max_hp == 32
+			and pack.actor_at(pack.dogs[0].cell) == Pack.NO_ACTOR,
+			"Each seed must use its own terrain and carry over the fallen dog without blocking a tile")
+		var living_cells := [pack.hero]
+		for id in pack.living_dogs(true) + pack.living_dogs(false):
+			var cell := pack.actor_cell(id)
+			check(cell not in pack.rocks and cell not in living_cells, "Living actors must spawn in distinct open cells")
+			living_cells.append(cell)
+		var first := pack.first_wild_id
+		var expected := [first, first + 1]
+		for turn in range(Pack.FORK_RESERVE_TURN - 1, Pack.FORK_RESERVE_TURN + 2):
+			pack.turn = turn
+			pack.forecast()
+			check(pack.intent.orders.map(func(order: Dictionary): return order.dog) == expected,
+				"Reinforcements must join one at a time on turns four and five")
+			expected.append(first + expected.size())
 
 
 func check_kennel_seven_rules() -> void:
@@ -2272,6 +2428,7 @@ func exercise() -> void:
 	check_owned_art_slots()
 	check_white_light_balance()
 	check_third_save()
+	check_early_gu_rewards()
 	check_rank_two_gu()
 	check_ford_gu()
 	check_ambush_kit()
@@ -2282,6 +2439,7 @@ func exercise() -> void:
 	check_kennel_five_carryover()
 	check_kennel_six_rules()
 	check_kennel_seven_rules()
+	check_kennel_eight_rules()
 	for row in [[12, 24, 4], [20, 40, 5], [30, 60, 6], [40, 80, 7], [49, 97, 7]]:
 		var profile := Awakening.profile_for("huyen-bao", row[0])
 		check(profile.sea_pct == row[1] and profile.max_qi == row[2], "Incorrect aptitude boundary")
@@ -2375,7 +2533,8 @@ func exercise() -> void:
 	await play_rest_and_leaf()
 	await play_rank_two()
 	await play_elite_detour()
+	await play_early_gu_reward()
 	DirAccess.remove_absolute(path)
 	if not failed:
-		print("Godot run passed: legacy journals, Rank III boss, Tam Xoa camp, lunge replay, both hide routes, Gu ledger, owned Gu recipes, both arts, seven Khuyển Vương trials, Tín Vương duel and Bạo Vương blast trial")
+		print("Godot run passed: seeded Gu rewards, legacy journals, Rank III boss, Tam Xoa camp, lunge replay, both hide routes, Gu ledger, owned Gu recipes, both arts, eight Khuyển Vương trials, Tín Vương duel and Bạo Vương blast trial")
 	quit(1 if failed else 0)

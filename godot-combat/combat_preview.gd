@@ -13,8 +13,6 @@ const Gu = preload("res://gu_catalog.gd")
 const Goods = preload("res://waypoint_goods.gd")
 const Arena = preload("res://arena.gd")
 const RunData = preload("res://run_state.gd")
-const PORTRAIT = preload("res://assets/huyen-bao-selection.png")
-const REU_PORTRAIT = preload("res://assets/ao-reu-selection.png")
 const GOLD := Color("#f1d89f")
 const IVORY := Color("#f0e8d6")
 const MUTE := Color("#aebfb4")
@@ -144,7 +142,7 @@ func label(text: String, x: float, y: float, w: float, h: float, text_size: int,
 
 func panel(x: float, y: float, w: float, h: float, tint: Color = Color("#162822")) -> void:
 	var node := Panel.new()
-	node.add_theme_stylebox_override("panel", style(tint, Color("#3e5749"), 6))
+	node.add_theme_stylebox_override("panel", style(tint, Color("#3e5749"), 3))
 	node.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_bounds(node, x, y, w, h)
 
@@ -182,7 +180,7 @@ func build_hud() -> void:
 		relic_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		relic_label.mouse_filter = Control.MOUSE_FILTER_PASS
 		relic_label.tooltip_text = Goods.RELICS[state.relic][1]
-	label(room_title, 34, 48, 790, 60, 54, GOLD, true)
+	label(room_title, 34, 51, 790, 55, 46, GOLD, true)
 	var mode := "Trận theo lượt"
 	if run != null and run.elite_room:
 		mode = "Nhánh tinh anh"
@@ -241,15 +239,8 @@ func build_hud() -> void:
 	field.exchange_cue.connect(show_exchange)
 
 	panel(860, 151, 306, 160)
-	var portrait := TextureRect.new()
-	portrait.texture = REU_PORTRAIT if field.skin == "ao-reu" else PORTRAIT
-	portrait.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	set_bounds(portrait, 869, 156, 55, 61)
-	label(hero_name, 925, 160, 228, 31, 26, GOLD, true)
-	label(grade, 926, 192, 223, 24, 15, MUTE)
+	label(hero_name, 880, 163, 267, 31, 26, GOLD, true)
+	label(grade, 880, 194, 267, 22, 15, MUTE)
 	label("Sinh lực", 880, 222, 220, 21, 16, IVORY)
 	hp_label = label("", 1054, 222, 94, 21, 16, GREEN)
 	hp_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -313,10 +304,13 @@ func build_hud() -> void:
 		descriptions.append(["strike", "2   Tay không\n%d sát thương · +1 CN" % (Rules.STRIKE_DAMAGE + state.strike_bonus)])
 	if state.moon_equipped:
 		descriptions.append(["moon", "3   Nguyệt Quang\nTầm %d ô · −%d CN" % [Rules.MOON_RANGE, Rules.MOON_COST]])
-	elif state.starter_gu == "brew":
-		descriptions.append(["brew", "3   Tửu Trùng\n+%d chân nguyên" % Gu.BREW_QI])
-	elif state.starter_gu == "stone_veil":
-		descriptions.append(["stone_veil", "3   Ẩn Thạch\nBước ẩn 3 ô · −%d CN" % Gu.STONE_VEIL_COST])
+	if not state.moon_equipped or state.refined_gu.is_empty():
+		var slot := 7 if state.moon_equipped else 3
+		match state.starter_gu:
+			"brew":
+				descriptions.append(["brew", "%d   Tửu Trùng\n+%d chân nguyên" % [slot, Gu.BREW_QI]])
+			"stone_veil":
+				descriptions.append(["stone_veil", "%d   Ẩn Thạch\nBước ẩn 3 ô · −%d CN" % [slot, Gu.STONE_VEIL_COST]])
 	descriptions.append(["guard", "4   Thủ thế\nGiảm %d%% · +1 CN" % roundi(Rules.GUARD_REDUCTION * 100)])
 	if state.jade_skin:
 		descriptions.append(["jade_skin", "5   Ngọc Bì Cổ\nChặn %d · −%d CN" % [Rules.JADE_ABSORB, Rules.JADE_COST]])
@@ -487,7 +481,8 @@ func update_hud() -> void:
 	report_label.text = "\n".join(report.slice(0, 3))
 	actions.move.text = "1   Di chuyển\nTối đa %d ô" % state.movement_range()
 	if actions.has("brew"):
-		actions.brew.text = "3   Tửu Trùng\n+%d CN · còn %d" % [Gu.BREW_QI, state.brew_left]
+		var slot := 7 if state.moon_equipped else 3
+		actions.brew.text = "%d   Tửu Trùng\n+%d CN · còn %d" % [slot, Gu.BREW_QI, state.brew_left]
 	if actions.has("white_jade"):
 		var block := state.white_jade_absorb() + (Gu.WHITE_JADE_BONUS if state.can_upgrade_ward() else 0)
 		actions.white_jade.text = "7   Bạch Ngọc\nChặn %d · −%d CN" % [block, state.white_jade_cost()]
@@ -905,15 +900,18 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			return
 		get_viewport().set_input_as_handled()
 		return
-	var third := state.starter_gu if state.starter_gu in ["brew", "stone_veil"] else "moon"
+	var third := state.starter_gu if not state.moon_equipped and state.starter_gu in ["brew", "stone_veil"] else "moon"
+	var seventh := state.refined_gu
+	if seventh.is_empty() and state.moon_equipped and state.starter_gu in ["brew", "stone_veil"]:
+		seventh = state.starter_gu
 	if state.tactic == "kennel":
 		third = "bind_hound"
 	var key_actions := {KEY_1: "move", KEY_2: "strike", KEY_3: third,
 		KEY_4: "guard", KEY_5: "jade_skin", KEY_6: "vital_leaf"}
 	if key_actions.has(event.keycode):
 		choose(key_actions[event.keycode])
-	elif event.keycode == KEY_7 and not state.refined_gu.is_empty():
-		choose(state.refined_gu)
+	elif event.keycode == KEY_7 and actions.has(seventh):
+		choose(seventh)
 	elif event.keycode == KEY_8 and (state.moon_link_equipped or state.white_light_equipped):
 		choose("white_light" if state.white_light_equipped else "moon_link")
 	elif event.keycode == KEY_R and run == null:

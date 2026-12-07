@@ -7,17 +7,11 @@ signal exchange_cue(cue: String)
 const Rules = preload("res://battle_rules.gd")
 const Pack = preload("res://kennel_pack.gd")
 const Art = preload("res://combat_art.gd")
-const TRAIL = preload("res://assets/trail.png")
-const KENNEL_GRASS = preload("res://assets/kennel-grass.png")
-const THICKET = preload("res://assets/thicket.png")
-const ROCK = preload("res://assets/rock-ridge.png")
 const HERO = preload("res://assets/huyen-bao.png")
 const TRAVEL = preload("res://assets/huyen-bao-travel.png")
 const CAST = preload("res://assets/huyen-bao-combat.png")
 const WOLF = preload("res://assets/dien-lang.png")
 const MOON = preload("res://assets/nguyet-quang.png")
-const MULCH = preload("res://assets/mulch.png")
-const STONE = preload("res://assets/stone.png")
 const WOLF_KING = preload("res://assets/cuong-dien-lang-motion.png")
 const REU_TRAVEL = preload("res://assets/ao-reu-travel.png")
 const REU_CAST = preload("res://assets/ao-reu-combat.png")
@@ -27,6 +21,9 @@ const TILE := Vector2(91, 82)
 const ORDINARY_DOG_SPAN := 56.0
 const GREEN := Color("#a9e2bb")
 const AMBER := Color("#efae82")
+const GROUNDS := [Color("#294034"), Color("#344237"), Color("#3c4036"), Color("#384234"),
+	Color("#303e39"), Color("#403d34")]
+const KENNEL_GROUND := Color("#3d4433")
 
 var rules: Rules
 var room := 0
@@ -63,7 +60,6 @@ var mark_visible := false
 var brew_prepared := false
 var brew_stacks := 0
 var stone_prepared := false
-var loop_time := 0.0
 var effects: Array[Dictionary] = []
 var warned_row := -1
 var charge_direction := 1
@@ -89,12 +85,6 @@ func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	focus_mode = Control.FOCUS_CLICK
 	mouse_exited.connect(point_to.bind(-1))
-	set_process(false)
-
-
-func _process(delta: float) -> void:
-	loop_time += delta * 1000.0
-	queue_redraw()
 
 
 func set_state(state: Rules) -> void:
@@ -140,7 +130,6 @@ func set_state(state: Rules) -> void:
 	flood_warning = rules.intent.get("pattern") == "water"
 	rubble_warning = rules.intent.get("pattern") == "rubble"
 	veiled = rules.veil_turns > 0
-	set_process(not ward_kind.is_empty() or mark_visible or brew_prepared or brew_stacks > 0 or stone_prepared or veiled or rules.hound_mark)
 	queue_redraw()
 
 
@@ -174,7 +163,6 @@ func clear_effects() -> void:
 	for effect in effects:
 		effect.tween.kill()
 	effects.clear()
-	loop_time = 0.0
 	queue_redraw()
 
 
@@ -217,128 +205,113 @@ func paint_marker(rect: Rect2, color: Color, striped: bool, destination: bool) -
 
 
 func paint_tiles() -> void:
-	draw_rect(Rect2(Vector2.ZERO, size), Color("#182a22"))
+	draw_rect(Rect2(Vector2.ZERO, size), Color("#17231f"))
 	var grid_rect := Rect2(ORIGIN, TILE * Vector2(Rules.COLUMNS, Rules.ROWS))
-	draw_rect(grid_rect.grow(5), Color("#65563b"))
-	var marsh := rules != null and rules.tactic == "marsh"
-	var wind_pass := rules != null and rules.tactic == "wind_pass"
+	draw_rect(grid_rect.grow(1), Color("#65756b"))
 	var kennel := rules != null and rules.tactic in ["kennel", "kennel_pack"]
-	var pit := rules is Pack and (rules as Pack).round_number == 3
+	var ground: Color = KENNEL_GROUND if kennel else GROUNDS[mini(room, GROUNDS.size() - 1)]
 	var charge_cells: Array = rules.intent.get("charge_cells", []) if rules is Pack else []
+	var hazard := hazard_style()
 	for cell in range(Rules.ROWS * Rules.COLUMNS):
 		var point := Rules.grid(cell)
 		var rect := Rect2(ORIGIN + Vector2(point) * TILE, TILE)
-		var variant := (point.x * 3 + point.y * 5 + point.x * point.y) % 8
-		var edge := mini(point.x, Rules.COLUMNS - point.x - 1)
-		var shade := 0.67 + 0.05 * mini(edge, 2)
-		var rock: bool = rules != null and cell in rules.rocks
-		var tint := Color(shade, shade, shade)
-		if room == 4:
-			var wet: bool = rules != null and cell in rules.water
-			terrain_frame(Art.FORD, rect, Vector2i(variant % 4, 0), tint * Color("#d5dfb3") if marsh else tint)
-			if wet or rock:
-				terrain_frame(Art.FORD, rect, Vector2i((2 if wet else 0) + variant % 2, 1), tint)
-			if wet:
-				var mask := water_mask(point)
-				@warning_ignore("integer_division")
-				terrain_frame(Art.WATER, rect, Vector2i(mask % 4, mask / 4), Color("#91a56b") if marsh else Color.WHITE)
-		elif room == 5:
-			var cracked: bool = rules != null and cell in rules.cracks
-			terrain_frame(Art.CANYON, rect, Vector2i(variant % 4, 0), tint * Color("#b4d7e9") if wind_pass else tint)
-			if cracked or rock:
-				terrain_frame(Art.CANYON, rect, Vector2i((2 if rock else 0) + variant % 2, 1), tint)
-		else:
-			var ground: Texture2D = KENNEL_GRASS if kennel else [TRAIL, MULCH, STONE][mini(room, 2)]
-			var sample := ground.get_width() / 8.0
-			draw_texture_rect_region(ground, rect, Rect2(variant * sample, 0, sample, ground.get_height()), Color(shade, shade, shade * .88) * (Color("#d8c996") if rules is Pack else Color.WHITE))
-		if pit and cell == Pack.PIT_CELL:
-			draw_rect(rect, Color("#31332680"))
-			draw_line(rect.position + Vector2(0, TILE.y - 3), rect.end - Vector2(0, 3), Color("#9f9077"), 3)
-		draw_rect(rect, Color("#a0ad793b"), false, 1.0)
-		if rock:
-			if rules.uses_cover():
-				terrain_frame(Art.TELEGRAPHS, rect, Vector2i.ZERO)
-			if room < 4:
-				draw_texture_rect(ROCK, Rect2(rect.get_center() - Vector2(39, 40), Vector2(78, 78)), false)
-		var danger := cell in threatened
+		var fill := ground.lightened(.025) if (point.x + point.y) % 2 == 0 else ground
+		draw_rect(rect, fill)
+		draw_rect(rect, Color("#74857969"), false)
+		if rules != null:
+			paint_terrain(cell, rect)
 		var accessible := selecting and cell in available
 		if cell in charge_cells:
-			draw_rect(rect.grow(-1), Color("#904ca16d"))
-			paint_marker(rect, Color("#f1baff"), false, accessible)
-		elif danger and point.y == warned_row:
-			var column := point.x if charge_direction > 0 else Rules.COLUMNS - 1 - point.x
-			var tile := 0 if column == 0 else 2 if column == Rules.COLUMNS - 1 else 1
-			terrain_frame(Art.TELEGRAPHS, rect, Vector2i(tile, 2 if room == 2 else 1), Color.WHITE, charge_direction > 0)
-			if accessible:
-				paint_marker(rect, Color("#ffc29a"), false, true)
-		elif danger and flood_warning:
-			var connected := water_mask(point)
-			var column := 3 if (connected & 5) != 0 and (connected & 10) != 0 else 2 if (connected & 5) != 0 else 1
-			draw_rect(rect.grow(-1), Color("#9766eaa6") if flood_active else Color("#9e70d65c"))
-			terrain_frame(Art.FLOOD, rect, Vector2i(0, 1) if flood_active else Vector2i(column, 0), Color("#f4c9ff"))
-			if accessible:
-				paint_marker(rect, Color("#cebcff"), false, true)
-		elif danger and rubble_warning:
-			var tile := 3 if rubble_progress >= .65 and rubble_progress < 1.0 else 2 if rubble_progress < 1.0 else variant % 2
-			terrain_frame(Art.ROCKFALL, rect, Vector2i(tile, 0))
-			if accessible:
-				paint_marker(rect, Color("#ffca87"), false, true)
-		elif danger and (thunder_warning or poison_warning):
-			var pulse := Color("#eff280ed") if poison_warning else Color("#aa78ffff")
-			var wash := Color("#c7cf5aa6") if poison_warning else Color("#9671e17d")
-			draw_rect(rect.grow(-1), pulse if area_active else wash)
-			var glyph_color := Color("#f5ee9a") if poison_warning else Color("#edcaff")
-			terrain_frame(Art.FLOOD, rect, Vector2i(0, 1) if area_active else Vector2i(1, 0), glyph_color)
-			if accessible:
-				paint_marker(rect, glyph_color if poison_warning else Color("#cebcff"), false, true)
-		elif danger and seal_warning:
-			draw_rect(rect.grow(-1), Color("#ff9699bf") if area_active else Color("#db697c7a"))
-			paint_marker(rect, Color("#ffc9d2"), true, accessible)
-		elif danger and pulse_warning:
-			draw_rect(rect.grow(-1), Color("#ffd287de") if area_active else Color("#d786546e"))
-			paint_marker(rect, Color("#ffe0af"), true, accessible)
-		elif danger and hound_warning:
-			draw_rect(rect.grow(-1), Color("#b0774a83"))
-			terrain_frame(Art.TELEGRAPHS, rect, Vector2i(1, 2), Color("#e9c495"), rules.hound_facing > 0)
-			if accessible:
-				paint_marker(rect, Color("#ffd49a"), false, true)
-		elif danger and wind_direction != 0:
-			draw_rect(rect.grow(-1), Color("#9be0f6bf") if area_active else Color("#65b6d86b"))
-			var center := rect.get_center()
-			var direction := Vector2(wind_direction, 0)
-			var arrow := center + direction * 12
-			draw_polyline(PackedVector2Array([arrow - direction * 10 - Vector2(0, 8), arrow,
-				arrow - direction * 10 + Vector2(0, 8)]), Color("#d9eff8"), 2.0)
-			if accessible:
-				paint_marker(rect, Color("#c7ebf7"), false, true)
-		elif danger and bolt_warning:
-			paint_marker(rect, Color("#a4d8ff") if accessible else Color("#87a6eb"), false, accessible)
-			var icon_at := rect.position + Vector2(16, 20)
-			draw_polyline(PackedVector2Array([icon_at + Vector2(3, -11), icon_at + Vector2(-5, -1),
-				icon_at + Vector2(4, -1), icon_at + Vector2(-2, 10)]), Color("#d6e7ffd0"), 2.0, true)
-		elif danger:
-			paint_marker(rect, Color("#ffc29a") if accessible else Color("#fb816a"), true, accessible)
+			paint_hazard(rect, Color("#efb6ff"), "LAO", 0, accessible, false)
+		elif cell in threatened:
+			paint_hazard(rect, hazard[0], hazard[1], hazard[2], accessible, hazard[3])
 		elif accessible:
 			paint_marker(rect, GREEN, false, true)
-		if rules != null and cell in rules.runes:
-			var center := rect.get_center()
-			var diamond := PackedVector2Array([center + Vector2(0, -17), center + Vector2(18, 0),
-				center + Vector2(0, 17), center + Vector2(-18, 0)])
-			draw_colored_polygon(diamond, Color("#564185d8"))
-			diamond.append(diamond[0])
-			draw_polyline(diamond, Color("#dbc3ff"), 2.0)
 		if mouse_cell == cell:
-			draw_rect(rect.grow(-3), Color("#f4dfbcb8"), false, 2.0)
-	if room < 2:
-		for x in range(52, 752, 84):
-			draw_texture_rect(THICKET, Rect2(x, 1, 84, 34), false, Color("#91a47e"))
-			draw_texture_rect(THICKET, Rect2(x - 10, 438, 90, 32), false, Color("#7c967a"))
+			draw_rect(rect.grow(-3), Color("#f4dfbc"), false, 2)
 	for index in range(Rules.COLUMNS):
-		draw_string(ThemeDB.fallback_font, Vector2(ORIGIN.x + TILE.x * index + 40, 27), char(65 + index),
-			HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("#f5dfb2"))
+		draw_string(ThemeDB.fallback_font, Vector2(ORIGIN.x + TILE.x * index, 26), char(65 + index),
+			HORIZONTAL_ALIGNMENT_CENTER, TILE.x, 14, Color("#e0dfcf"))
 	for index in range(Rules.ROWS):
-		draw_string(ThemeDB.fallback_font, Vector2(16, ORIGIN.y + TILE.y * index + 45), str(index + 1),
-			HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("#f5dfb2"))
+		draw_string(ThemeDB.fallback_font, Vector2(0, ORIGIN.y + TILE.y * index + 45), str(index + 1),
+			HORIZONTAL_ALIGNMENT_CENTER, ORIGIN.x, 14, Color("#e0dfcf"))
+
+
+func paint_terrain(cell: int, rect: Rect2) -> void:
+	var center := rect.get_center()
+	if cell in rules.rocks:
+		draw_rect(rect.grow(-3), Color("#50565b"))
+		var block := Rect2(center - Vector2(21, 16), Vector2(42, 32))
+		draw_rect(block, Color("#787f82"))
+		draw_line(block.position, block.position + Vector2(block.size.x, 0), Color("#aab1b2"), 2)
+		if rules.uses_cover():
+			tile_caption(rect, "CHẮN", Color("#e4e9e8"))
+	elif cell in rules.water:
+		draw_rect(rect.grow(-2), Color("#315769"))
+		var mask := water_mask(Rules.grid(cell))
+		var left := -23 if (mask & 8) != 0 else -13
+		var right := 23 if (mask & 2) != 0 else 13
+		for offset in [-5, 5]:
+			draw_line(center + Vector2(left, offset), center + Vector2(right, offset), Color("#96d0df"), 2)
+	elif cell in rules.cracks:
+		draw_rect(rect.grow(-2), Color("#4e4038"))
+		draw_polyline(PackedVector2Array([center + Vector2(-18, -8), center + Vector2(-5, 2),
+			center + Vector2(4, -3), center + Vector2(18, 8)]), Color("#d2ab8a"), 2, true)
+	if rules is Pack and (rules as Pack).round_number == 3 and cell == Pack.PIT_CELL:
+		draw_rect(rect.grow(-3), Color("#292b25"))
+		draw_arc(center, 17, 0, TAU, 20, Color("#c9b18e"), 2, true)
+		tile_caption(rect, "HỐ", Color("#e0ccac"))
+	if cell in rules.runes:
+		var rune := PackedVector2Array([center + Vector2(0, -12), center + Vector2(12, 0),
+			center + Vector2(0, 12), center + Vector2(-12, 0), center + Vector2(0, -12)])
+		draw_colored_polygon(rune.slice(0, 4), Color("#5e4b8c"))
+		draw_polyline(rune, Color("#dfcbff"), 2, true)
+
+
+func hazard_style() -> Array:
+	if warned_row >= 0:
+		return [AMBER, "LAO", charge_direction, false]
+	if flood_warning:
+		return [Color("#d9bdff"), "NƯỚC", 0, flood_active]
+	if rubble_warning:
+		return [AMBER, "ĐÁ RƠI", 0, rubble_progress >= .65 and rubble_progress < 1.0]
+	if thunder_warning or bolt_warning:
+		return [Color("#c1d4ff"), "SÉT", 0, area_active]
+	if poison_warning:
+		return [Color("#edf692"), "ĐỘC", 0, area_active]
+	if seal_warning:
+		return [Color("#ffc0d0"), "ẤN", 0, area_active]
+	if pulse_warning:
+		return [Color("#ffe0a0"), "SÓNG", 0, area_active]
+	if hound_warning:
+		return [AMBER, "VỒ", rules.hound_facing, false]
+	if wind_direction != 0:
+		return [Color("#aee5ff"), "GIÓ", wind_direction, area_active]
+	return [AMBER, "ĐÒN", 0, false]
+
+
+func paint_hazard(rect: Rect2, tone: Color, caption: String, direction: int, reachable: bool, active: bool) -> void:
+	paint_marker(rect, tone, true, false)
+	if active:
+		draw_rect(rect.grow(-4), Color(tone, .35))
+	tile_caption(rect, caption, tone)
+	var right := rect.end.x - 12
+	var top := rect.position.y + 12
+	if reachable:
+		var dest := Vector2(right, top)
+		draw_colored_polygon(PackedVector2Array([dest + Vector2(0, -5), dest + Vector2(5, 0),
+			dest + Vector2(0, 5), dest + Vector2(-5, 0)]), GREEN)
+	if direction != 0:
+		var tip := rect.position + Vector2(20 + direction * 7, 15)
+		draw_polyline(PackedVector2Array([tip + Vector2(-direction * 8, -5), tip,
+			tip + Vector2(-direction * 8, 5)]), tone, 2, true)
+
+
+func tile_caption(rect: Rect2, caption: String, tone: Color) -> void:
+	var label := Rect2(rect.position + Vector2(7, rect.size.y - 16), Vector2(rect.size.x - 14, 14))
+	draw_rect(label, Color("#141d1ee8"))
+	draw_string(ThemeDB.fallback_font, label.position + Vector2(0, 11), caption,
+		HORIZONTAL_ALIGNMENT_CENTER, label.size.x, 12, tone)
 
 
 func water_mask(point: Vector2i) -> int:
@@ -349,16 +322,6 @@ func water_mask(point: Vector2i) -> int:
 		if Rect2i(0, 0, Rules.COLUMNS, Rules.ROWS).has_point(neighbor) and neighbor.y * Rules.COLUMNS + neighbor.x in rules.water:
 			mask |= 1 << bit
 	return mask
-
-
-func terrain_frame(texture: Texture2D, rect: Rect2, cell: Vector2i, tint: Color = Color.WHITE, flip: bool = false) -> void:
-	var source := Rect2(Vector2(cell) * TILE, TILE)
-	if flip:
-		draw_set_transform(Vector2(rect.end.x, rect.position.y), 0, Vector2(-1, 1))
-		draw_texture_rect_region(texture, Rect2(Vector2.ZERO, TILE), source, tint)
-		draw_set_transform(Vector2.ZERO)
-	else:
-		draw_texture_rect_region(texture, rect, source, tint)
 
 
 func atlas_frame(texture: Texture2D, cols: int, rows: int, frame: int, center: Vector2, span: float, face: int, tint: Color) -> void:
@@ -372,16 +335,18 @@ func atlas_frame(texture: Texture2D, cols: int, rows: int, frame: int, center: V
 
 
 func actor_ring(center: Vector2, tone: Color) -> void:
-	draw_set_transform(center + Vector2(0, 24), 0, Vector2(1, .31))
-	draw_circle(Vector2.ZERO, 27.0, Color("#090f0bb8"))
-	draw_arc(Vector2.ZERO, 27.0, 0, TAU, 50, tone, 1.8, true)
+	draw_set_transform(center + Vector2(0, 19), 0, Vector2(1, .31))
+	draw_circle(Vector2.ZERO, 22.0, Color("#090f0bb8"))
+	draw_arc(Vector2.ZERO, 22.0, 0, TAU, 30, tone, 2.0, true)
 	draw_set_transform(Vector2.ZERO)
 
 
-func draw_effect(clip: Dictionary, elapsed: float, at: Vector2, span: float, face: int, loop: bool = false) -> void:
-	var pivot := Vector2(-span * .5, -span * float(clip.get("pivot", .77)))
+func draw_effect(clip: Dictionary, elapsed: float, at: Vector2, span: float, face: int) -> void:
+	var size := span * .72
+	var pivot := Vector2(-size * .5, -size * float(clip.get("pivot", .77)))
 	draw_set_transform(at, 0, Vector2(face, 1))
-	draw_texture_rect_region(clip.texture, Rect2(pivot, Vector2.ONE * span), Art.frame_region(clip, elapsed, loop))
+	draw_texture_rect_region(clip.texture, Rect2(pivot, Vector2.ONE * size), Art.frame_region(clip, elapsed),
+		Color(1, 1, 1, .85))
 	draw_set_transform(Vector2.ZERO)
 
 
@@ -422,7 +387,8 @@ func _draw() -> void:
 		if blocker >= 0 and Rules.distance(rules.hero, target) <= cover_ray:
 			var stop := cell_center(blocker)
 			draw_dashed_line(hero_point, stop, Color("#c5f7ffb0"), 2.0, 7.0, true, true)
-			terrain_frame(Art.TELEGRAPHS, Rect2(stop - TILE * .5, TILE), Vector2i(3, 0), Color.WHITE, hero_point.x > stop.x)
+			draw_line(stop - Vector2(7, 7), stop + Vector2(7, 7), Color("#c5f7ff"), 3, true)
+			draw_line(stop + Vector2(-7, 7), stop + Vector2(7, -7), Color("#c5f7ff"), 3, true)
 	var hero_tint := Color("#7f8b86") if rules.result == Rules.DEFEAT and hero_art == "ready" else Color.WHITE
 	if veiled:
 		hero_tint = Color("#b6e7e7a6")
@@ -467,7 +433,7 @@ func _draw() -> void:
 			var hound_face := 1 if hound_point.x < hero_point.x else -1
 			atlas_frame(WOLF, 4, 4, hound_frame, hound_point + Vector2(0, 11), 119, hound_face, Color("#cca986"))
 			if rules.hound_mark:
-				draw_effect(Art.LOOPS.moon_mark, loop_time, hound_point + Vector2(0, -39), 34, 1, true)
+				status_badges(hound_point, ["Ấn"])
 	elif room == 2:
 		atlas_frame(WOLF_KING, 4, 5, wolf_frame, wolf_point + Vector2(0, 25), 193, -direction, wolf_tint)
 	else:
@@ -477,24 +443,22 @@ func _draw() -> void:
 			wolf_tint = Color("#c6c7bc")
 		var face := rules.hound_facing if rules.tactic == "armored_hound" else -direction
 		atlas_frame(WOLF, 4, 4, wolf_frame, wolf_point + Vector2(0, 11), wolf_size, face, wolf_tint)
+	var statuses: Array[String] = []
 	if not ward_kind.is_empty():
-		draw_effect(Art.LOOPS[ward_kind], loop_time, hero_point, 112, direction, true)
-	if brew_stacks > 0:
-		draw_effect(Art.LOOPS.stack_two if brew_stacks == 2 else Art.LOOPS.stack_one, loop_time, hero_point, 112, direction, true)
-	elif brew_prepared:
-		draw_effect(Art.LOOPS.brew, loop_time, hero_point, 112, direction, true)
-	if veiled:
-		draw_effect(Art.LOOPS.scale_veil, loop_time, hero_point, 112, direction, true)
-	elif stone_prepared:
-		draw_effect(Art.LOOPS.stone_veil, loop_time, hero_point, 112, direction, true)
+		statuses.append("Hộ")
+	if brew_stacks > 0 or brew_prepared:
+		statuses.append("Rượu" if brew_stacks <= 1 else "Rượu ×%d" % brew_stacks)
+	if veiled or stone_prepared:
+		statuses.append("Ẩn" if veiled else "Bước")
+	if not statuses.is_empty():
+		status_badges(hero_point, statuses)
 	if mark_visible:
-		draw_effect(Art.LOOPS.moon_mark, loop_time, wolf_point + Vector2(0, -57), 42, 1, true)
+		status_badges(wolf_point, ["Ấn"])
 	for effect in effects:
 		draw_effect(effect.clip, effect.elapsed, effect.at, effect.span, effect.face)
 	if projectile != null:
-		draw_circle(projectile_point, 15, Color("#92ddf245"))
 		draw_set_transform(projectile_point, projectile_angle)
-		var span := Vector2.ONE * projectile_span
+		var span := Vector2.ONE * projectile_span * .78
 		draw_texture_rect(projectile, Rect2(-span * .5, span), false)
 		draw_set_transform(Vector2.ZERO)
 	if binding_progress >= 0.0:
@@ -507,7 +471,6 @@ func _draw() -> void:
 		draw_circle(spark, 7, Color("#74e7bc66"))
 		draw_circle(spark, 3, Color("#e0fff4"))
 	if not bolt.is_empty():
-		draw_polyline(bolt, Color("#7999eb99"), 7.0, true)
 		draw_polyline(bolt, Color("#e4f2ff"), 2.0, true)
 	if shock_progress < 1.0:
 		var tone := Color("#f8d68c") if shock_guarded else Color("#c5f7ff") if shock_cold else Color("#ffb994")
@@ -516,6 +479,16 @@ func _draw() -> void:
 		var marker := shock_caption if not shock_caption.is_empty() else ("Đỡ  −%d" % shock_damage if shock_guarded else "−%d" % shock_damage)
 		draw_string(ThemeDB.fallback_font, shock_point + Vector2(-12, -10 - 26 * shock_progress), marker,
 			HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color(tone, alpha))
+
+
+func status_badges(at: Vector2, statuses: Array[String]) -> void:
+	var caption := " · ".join(statuses)
+	var font := ThemeDB.fallback_font
+	var width := font.get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x + 12
+	var top := maxf(at.y - 43, ORIGIN.y + 2)
+	var box := Rect2(Vector2(at.x - width * .5, top), Vector2(width, 17))
+	draw_rect(box, Color("#152722ed"))
+	draw_string(font, box.position + Vector2(6, 13), caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, GREEN)
 
 
 func paint_pack() -> void:
@@ -530,7 +503,7 @@ func paint_pack() -> void:
 		actor_ring(center, tone)
 		atlas_frame(WOLF, 4, 4, dog.frame, center + Vector2(0, 9), ORDINARY_DOG_SPAN, face,
 			Color("#bfcabd") if dog.allied else Color("#d6c3aa") if id != 3 else Color("#c4c4bb"))
-		var hp_y := maxf(ORIGIN.y + 15.0, center.y - 39.0)
+		var hp_y := center.y - 24.0
 		var hp_bar := Rect2(Vector2(center.x - 22, hp_y), Vector2(44, 4))
 		draw_rect(hp_bar, Color("#16211b"))
 		hp_bar.size.x *= float(dog.hp) / float(dog.max_hp)
@@ -542,11 +515,12 @@ func paint_pack() -> void:
 		elif id == int(pack.intent.get("charger", Pack.NO_ACTOR)):
 			marker = "LAO"
 			draw_arc(center + Vector2(0, 4), 24, 0, TAU, 32, Color("#f1baff"), 2, true)
-		elif pack.round_number == 5 and not dog.allied and pack.turn < int(pack.dogs[id].get("wake_turn", 1)):
+		elif not dog.allied and pack.turn < int(pack.dogs[id].get("wake_turn", 1)):
 			marker = "CHỜ"
 		elif pack.round_number in [5, 7] and id == pack.first_wild_id and not dog.allied:
 			marker = "ĐẦU"
-		draw_string(ThemeDB.fallback_font, Vector2(center.x - 20, hp_y - 5), marker,
+		draw_rect(Rect2(Vector2(center.x - 24, hp_y - 16), Vector2(48, 15)), Color("#141d1ee8"))
+		draw_string(ThemeDB.fallback_font, Vector2(center.x - 20, hp_y - 4), marker,
 			HORIZONTAL_ALIGNMENT_CENTER, 40, 14, tone)
 
 
